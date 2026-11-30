@@ -170,9 +170,7 @@ function setup() {
   state.heads.clear();
   state.reads = [];
   state.renderStop.mockReset().mockReturnValue(null);
-  state.readContents
-    .mockReset()
-    .mockResolvedValue(AsyncResult.success({ oldContents: "before\n", newContents: "after\n" }));
+  state.readContents.mockReset();
   useGuideRunStore.setState({ progress: {} });
   useGuideRunStore
     .getState()
@@ -192,6 +190,13 @@ function setup() {
 describe("guide whole-PR diff revisions", () => {
   it("revalidates reused page cursors for head B while the guide and progress remain at A", async () => {
     using context = setup();
+    state.readContents
+      .mockResolvedValueOnce(
+        AsyncResult.success({ oldContents: "old\n", newContents: "A first\n" }),
+      )
+      .mockResolvedValueOnce(
+        AsyncResult.success({ oldContents: "old\n", newContents: "B first\n" }),
+      );
     await using loaded = await loadA(context.registry);
     const { screen } = loaded;
     const expandedA = await stop().loadDiffFiles(stop().files.get("a.ts")!);
@@ -251,7 +256,12 @@ describe("guide whole-PR diff revisions", () => {
     expect(screen.container.textContent).toContain("offline");
 
     await act(() =>
-      context.registry.refresh(pullRequestEnvironment.diff({ environmentId, input: reference })),
+      context.registry.refresh(
+        pullRequestEnvironment.diff({
+          environmentId,
+          input: { ...reference, cacheHeadSha: "head-B" },
+        }),
+      ),
     );
     await act(() => state.reads[3]!.resolve(page("b.ts", "B only")));
     expect(contents()).toEqual([["b.ts", "B only"]]);

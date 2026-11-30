@@ -106,6 +106,7 @@ it("shows a failed guide read instead of the last running status", async () => {
     <PullRequestGuideTab
       environmentId={EnvironmentId.make("environment")}
       reference={reference}
+      headSha="head"
       title="Test pull request"
       workspaceRoot="/workspace"
       active
