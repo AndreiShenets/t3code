@@ -16,7 +16,6 @@ import {
   findProjectForRepository,
   findScopedProject,
   matchesPullRequestFilters,
-  matchesPullRequestQuery,
   mergePullRequestLists,
   pullRequestEntryKey,
   pullRequestListAnsweredEmpty,
