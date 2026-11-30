@@ -2488,7 +2488,13 @@ describe("UsageService", () => {
         );
       }
       const service = yield* UsageService.make.pipe(
-        Effect.provide(layerService({ prefix: "usage-service-opencode-upstream", home, settings })),
+        Effect.provide(
+          layerService({
+            prefix: "usage-service-opencode-upstream",
+            home,
+            settings: withDefaultInstances(settings, "opencode"),
+          }),
+        ),
       );
       const summary = yield* service.readSummary(WINDOW);
       assert.deepStrictEqual(summary.buckets.map((bucket) => bucket.upstreamProvider).sort(), [
