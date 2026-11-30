@@ -657,7 +657,11 @@ it.effect("shell resume keeps a repeated unpin receipt from a later replay batch
         ) RETURNING sequence
       `.pipe(Effect.map(([row]) => row!.sequence)),
     );
-    const shell = { id: threadId, archivedAt: null } as unknown as OrchestrationV2ThreadShell;
+    const shell = {
+      id: threadId,
+      archivedAt: null,
+      lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
+    } as unknown as OrchestrationV2ThreadShell;
     const items = yield* subscribeOrchestrationV2Shell({
       afterSequence: sequences[0]!,
       requestCompletionMarker: true,
