@@ -292,7 +292,7 @@ export function matchesPullRequestQuery(entry: PullRequestListEntry, query: stri
   const normalizedQuery = query.trim().toLowerCase();
   if (normalizedQuery.length === 0) return true;
   const haystack =
-    `#${entry.number} ${entry.title} ${entry.repository} ${entry.headBranch} ${entry.author?.login ?? ""}`.toLowerCase();
+    `#${entry.number} ${entry.title} ${entry.repository} ${entry.headBranch} ${entry.author?.login ?? ""} ${entry.author?.name ?? ""}`.toLowerCase();
   return normalizedQuery.split(/\s+/u).every((term) => haystack.includes(term));
 }
 
@@ -763,7 +763,11 @@ export function scorePullRequestMatch(entry: PullRequestListEntry, query: string
   if (title.includes(needle)) return 80;
   if (terms.length > 1 && terms.every((term) => title.includes(term))) return 70;
   if (entry.headBranch.toLowerCase().includes(needle)) return 60;
-  if ((entry.author?.login ?? "").toLowerCase().includes(needle)) return 50;
+  if (
+    (entry.author?.login ?? "").toLowerCase().includes(needle) ||
+    (entry.author?.name ?? "").toLowerCase().includes(needle)
+  )
+    return 50;
   if (entry.repository.toLowerCase().includes(needle)) return 40;
   if (terms.some((term) => title.includes(term))) return 30;
   return 10;
