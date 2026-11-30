@@ -62,7 +62,6 @@ import {
   useState,
   type ComponentProps,
   type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
 } from "react";
 
