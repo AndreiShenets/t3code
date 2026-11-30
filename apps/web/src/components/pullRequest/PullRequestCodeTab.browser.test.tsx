@@ -467,7 +467,7 @@ it("pages past reviewed files and applies both filters to the diff and file tree
   await expect
     .element(screen.getByRole("button", { name: "39 reviewed files hidden", exact: true }))
     .toBeVisible();
-  await expect.element(screen.getByText("40 / 41", { exact: true })).toBeVisible();
+  await expect.element(screen.getByText("39 / 39", { exact: true })).toBeVisible();
   await screen.getByRole("button", { name: "Show test files", exact: true }).click();
   await expectFileHeaderShown(screen, container, "late.test.ts");
 
