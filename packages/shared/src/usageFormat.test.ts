@@ -417,6 +417,14 @@ describe("multi-day usage windows", () => {
   });
 });
 
+describe("percent formatting", () => {
+  it("keeps a share short of the whole below 100%", () => {
+    expect(formatPercent(0.9996)).toBe(">99.9%");
+    expect(formatPercent(0.999)).toBe("99.9%");
+    expect(formatPercent(1)).toBe("100.0%");
+  });
+});
+
 describe("token formatting", () => {
   it("moves to the next unit when rounding reaches it", () => {
     expect(formatTokens(999_999)).toBe("1M");
