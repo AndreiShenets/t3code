@@ -1220,6 +1220,12 @@ it.effect.skipIf(windowsHost)("does not open Zed with the OpenZFS zed daemon on 
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
+// POSIX command lookup treats backslashes as filename characters, even on a Windows test host.
+const posixFixturePath = (path: Path.Path): Path.Path =>
+  windowsHost
+    ? { ...path, sep: "/", join: (...parts) => path.join(...parts).replaceAll("\\", "/") }
+    : path;
+
 it.effect.each([
   { editor: "webstorm", installPath: "Applications/WebStorm 2026.2.app/Contents/MacOS/webstorm" },
   { editor: "idea", installPath: "Applications/IntelliJ IDEA 2026.1.4.app/Contents/MacOS/idea" },
@@ -1228,7 +1234,7 @@ it.effect.each([
   ({ editor, installPath }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
+      const path = posixFixturePath(yield* Path.Path);
       const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-versioned-" });
       const executable = path.join(home, installPath);
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
@@ -1248,6 +1254,7 @@ it.effect.each([
         Effect.provide(
           layerTest({
             platform: "darwin",
+            path,
             env: { HOME: home, PATH: path.join(home, "empty") },
             onSpawn: (command) => {
               spawned = command;
@@ -1272,7 +1279,7 @@ it.effect.each([
 it.effect("matches macOS bundles on the name boundary only", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
+    const path = posixFixturePath(yield* Path.Path);
     const unrelatedHome = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-unrelated-" });
     const unrelated = path.join(
       unrelatedHome,
@@ -1288,7 +1295,11 @@ it.effect("matches macOS bundles on the name boundary only", () =>
         return yield* launcher.resolveAvailableEditors();
       }).pipe(
         Effect.provide(
-          layerTest({ platform: "darwin", env: { HOME: home, PATH: path.join(home, "bin") } }),
+          layerTest({
+            platform: "darwin",
+            path,
+            env: { HOME: home, PATH: path.join(home, "bin") },
+          }),
         ),
       );
 
@@ -1307,7 +1318,7 @@ it.effect("matches macOS bundles on the name boundary only", () =>
 it.effect("keeps the macOS VS Code Insiders bundle out of stable VS Code", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
+    const path = posixFixturePath(yield* Path.Path);
     const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-insiders-" });
     // The real Insiders bundle ships both `code-insiders` and `code`.
     const bin = path.join(
@@ -1330,6 +1341,7 @@ it.effect("keeps the macOS VS Code Insiders bundle out of stable VS Code", () =>
       Effect.provide(
         layerTest({
           platform: "darwin",
+          path,
           env: { HOME: home, PATH: path.join(home, "empty") },
           onSpawn: (command) => {
             spawned = command;
@@ -1455,8 +1467,10 @@ it.effect.each([
   ({ platform, scripts, suffix, ...row }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-toolbox-numbered-" });
+      const hostPath = yield* Path.Path;
+      const path = platform === "win32" ? hostPath : posixFixturePath(hostPath);
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-toolbox-numbered-" });
+      const home = path.join(directory);
       const dir = path.join(home, scripts);
       yield* fs.makeDirectory(dir, { recursive: true });
       for (const name of ["idea10", "idea2"]) {
@@ -1477,6 +1491,7 @@ it.effect.each([
         PATHEXT: ".COM;.EXE;.BAT;.CMD",
       }).pipe(
         Effect.provideService(HostProcess.Platform, platform),
+        Effect.provideService(Path.Path, path),
         // Keep IDEs installed on the host out of system locations such as /Applications.
         Effect.provideService(FileSystem.FileSystem, {
           ...fs,
