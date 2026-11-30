@@ -507,9 +507,10 @@ function PullRequestCodeTab({
     savedCode?.wordWrap ?? null,
   );
   const wordWrap = wordWrapOverride ?? settings.wordWrap;
-  const [ignoreWhitespace, setIgnoreWhitespace] = useState(
-    savedCode?.ignoreWhitespace ?? settings.diffIgnoreWhitespace,
+  const [ignoreWhitespaceOverride, setIgnoreWhitespaceOverride] = useState<boolean | null>(
+    savedCode?.ignoreWhitespace ?? null,
   );
+  const ignoreWhitespace = ignoreWhitespaceOverride ?? settings.diffIgnoreWhitespace;
   const [fileTreeOpen, setFileTreeOpen] = useLocalStorage(
     PULL_REQUEST_FILE_TREE_STORAGE_KEY,
     false,
@@ -637,7 +638,7 @@ function PullRequestCodeTab({
   const [withheldLoads, setWithheldLoads] = useState<{
     readonly scope: string;
     readonly paths: ReadonlyArray<string>;
-    /** The render key each loaded file was last shown under; a changed patch gets a new one. */
+    /** The fold key each loaded file was last shown under. */
     readonly shownKeys: ReadonlyMap<string, string>;
   }>({ scope: "", paths: NO_PATHS, shownKeys: new Map() });
   const withheldPaths = withheldLoads.scope === scopeKey ? withheldLoads.paths : NO_PATHS;
@@ -694,7 +695,7 @@ function PullRequestCodeTab({
         folds,
         visibleCommitCount,
         wordWrap: wordWrapOverride,
-        ignoreWhitespace,
+        ignoreWhitespace: ignoreWhitespaceOverride,
         draft,
         draftText: state.code?.draft === draft ? (state.code.draftText ?? "") : "",
         selectedLines,
@@ -707,7 +708,7 @@ function PullRequestCodeTab({
     folds,
     visibleCommitCount,
     wordWrapOverride,
-    ignoreWhitespace,
+    ignoreWhitespaceOverride,
     draft,
     selectedLines,
   ]);
@@ -1510,7 +1511,7 @@ function PullRequestCodeTab({
         })
       : null;
   const changeIgnoreWhitespace = (next: boolean) => {
-    setIgnoreWhitespace(next);
+    setIgnoreWhitespaceOverride(next);
     setDraft(null);
     setSelectedLines(null);
   };

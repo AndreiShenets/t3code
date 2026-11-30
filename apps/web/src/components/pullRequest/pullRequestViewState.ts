@@ -30,7 +30,7 @@ export interface PullRequestViewState {
     folds: PullRequestDiffFolds;
     visibleCommitCount: number;
     wordWrap: boolean | null;
-    ignoreWhitespace: boolean;
+    ignoreWhitespace: boolean | null;
     draft?: PullRequestDraftAnchor | null;
     draftText?: string;
     selectedLines?: { id: string; range: SelectedLineRange } | null;
