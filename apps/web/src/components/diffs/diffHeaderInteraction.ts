@@ -1,4 +1,6 @@
-export function diffHeaderTogglePath(event: Event): string | null {
+import { getDiffHeaderFileKey } from "./diffHeaderClick";
+
+export function diffHeaderToggleFileKey(event: Event): string | null {
   // Pierre's headers live in a shadow root; event.target only identifies the host.
   const path = event.composedPath();
   for (const node of path) {
@@ -13,7 +15,7 @@ export function diffHeaderTogglePath(event: Event): string | null {
       return null;
     }
     if (node.hasAttribute("data-diffs-header")) {
-      return node.querySelector("[data-title]")?.textContent?.trim() || null;
+      return getDiffHeaderFileKey(node);
     }
   }
   return null;

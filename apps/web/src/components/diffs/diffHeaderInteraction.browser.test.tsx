@@ -4,7 +4,7 @@ import { act, render } from "../../../test/render";
 import { TooltipProvider } from "../ui/tooltip";
 import { RiderIcon } from "../JetBrainsIcons";
 import { DiffFileHeaderActions } from "./DiffFileHeaderActions";
-import { diffHeaderTogglePath } from "./diffHeaderInteraction";
+import { diffHeaderToggleFileKey } from "./diffHeaderInteraction";
 
 describe("diff file header interactions across the shadow boundary", () => {
   async function setup() {
@@ -16,11 +16,16 @@ describe("diff file header interactions across the shadow boundary", () => {
     stack.defer(() => container.remove());
     document.body.append(container);
     const shadow = container.attachShadow({ mode: "open" });
+    const fileKey = "file-1";
+    const prefix = document.createElement("span");
+    prefix.slot = "header-prefix";
+    prefix.dataset.diffFileKey = fileKey;
+    container.append(prefix);
     container.addEventListener(
       "click",
       (event) => {
-        const path = diffHeaderTogglePath(event);
-        if (path !== null) toggle(path);
+        const key = diffHeaderToggleFileKey(event);
+        if (key !== null) toggle(key);
       },
       true,
     );
@@ -30,7 +35,8 @@ describe("diff file header interactions across the shadow boundary", () => {
       await render(
         <TooltipProvider>
           <div data-diffs-header>
-            <button aria-label="Collapse diff" onClick={() => toggle("src/new.ts")}>
+            <slot name="header-prefix" />
+            <button aria-label="Collapse diff" onClick={() => toggle(fileKey)}>
               Chevron
             </button>
             <span data-prev-name>
@@ -90,9 +96,9 @@ describe("diff file header interactions across the shadow boundary", () => {
     await using screen = await setup();
     const { click, toggle } = screen;
     await click("[data-stat]");
-    expect(toggle.mock.calls).toEqual([["src/new.ts"]]);
+    expect(toggle.mock.calls).toEqual([["file-1"]]);
     await click('[aria-label="Collapse diff"]');
-    expect(toggle.mock.calls).toEqual([["src/new.ts"], ["src/new.ts"]]);
+    expect(toggle.mock.calls).toEqual([["file-1"], ["file-1"]]);
   });
 
   it("opens the file without collapsing its diff", async () => {
