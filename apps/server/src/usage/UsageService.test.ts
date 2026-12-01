@@ -4370,8 +4370,12 @@ describe("UsageService", () => {
   it.effect("keeps a newer cached read when a slower scan of another window finishes later", () =>
     Effect.gen(function* () {
       const { transcript, settings, home } = yield* setup;
-      yield* Effect.promise(() => NodeFSP.writeFile(transcript, claudeLine(1, 5)));
-      // The wide scan opens the old file, then waits until the narrow scan has cached the new one.
+      const oldTranscript = `${transcript}.snapshot`;
+      yield* Effect.promise(async () => {
+        await NodeFSP.writeFile(transcript, claudeLine(1, 5));
+        await NodeFSP.copyFile(transcript, oldTranscript);
+      });
+      // Use a snapshot for the wide scan so Windows can replace the live transcript.
       const opened = Promise.withResolvers<void>();
       const release = Promise.withResolvers<void>();
       const { open: realOpen } = yield* Effect.promise(() =>
@@ -4379,13 +4383,14 @@ describe("UsageService", () => {
       );
       let held = false;
       const open = vi.spyOn(NodeFSP, "open").mockImplementation(async (path, flags, mode) => {
-        const handle = await realOpen(path, flags, mode);
         if (path === transcript && !held) {
           held = true;
+          const handle = await realOpen(oldTranscript, flags, mode);
           opened.resolve();
           await release.promise;
+          return handle;
         }
-        return handle;
+        return realOpen(path, flags, mode);
       });
       yield* Effect.addFinalizer(() => Effect.sync(() => open.mockRestore()));
       yield* Effect.gen(function* () {
