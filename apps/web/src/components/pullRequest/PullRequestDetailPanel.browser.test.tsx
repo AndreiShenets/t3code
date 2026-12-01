@@ -59,9 +59,9 @@ vi.mock(import("~/state/use-atom-command"), async (original) => ({
 }));
 vi.mock(import("~/state/pullRequests"), async (original) => {
   const actual = await original();
-  const { Atom } = await import("effect/reactivity");
+  const { AsyncResult, Atom } = await import("effect/reactivity");
   const cannotWriteGuides = Atom.make(false);
-  codeTest.emptyDiff = Atom.make(null);
+  codeTest.emptyDiff = Atom.make(AsyncResult.initial(false));
   return {
     ...actual,
     usePullRequestTurnRefresh: () => codeTest.turnRefresh,
@@ -85,9 +85,10 @@ vi.mock(import("~/state/query"), async (original) => {
   return {
     ...actual,
     useEnvironmentQuery: ((query: unknown) => {
-      if (query === codeTest.emptyDiff || [...codeTest.pages.values()].includes(query as never)) {
-        return actual.useEnvironmentQuery(query as never);
-      }
+      const isDiff =
+        query === codeTest.emptyDiff || [...codeTest.pages.values()].includes(query as never);
+      const diff = actual.useEnvironmentQuery(isDiff ? (query as never) : null);
+      if (isDiff) return diff;
       return {
         data: query === "detail" ? codeTest.detail : null,
         dataUpdatedAt: 0,
