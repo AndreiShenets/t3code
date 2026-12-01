@@ -306,6 +306,7 @@ it("counts a one-line excerpt as one diff line", async () => {
     <GuideTour
       environmentId={EnvironmentId.make("environment")}
       reference={{ ...reference, number: 3 }}
+      headSha="head"
       guide={{
         ...threeStopGuide,
         stops: [
