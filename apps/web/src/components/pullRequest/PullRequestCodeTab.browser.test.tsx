@@ -299,7 +299,7 @@ it("can show test files again from the narrow Code tab empty state", async () =>
   await expect.element(screen.getByText("a.test.ts", { exact: true }).first()).toBeVisible();
 });
 
-it("folds only the diff whose title has a leading space", async () => {
+it("folds the clicked header by file identity and leaves its title inert", async () => {
   setup({ paged: false });
   mocks.withLeadingSpaceFile = true;
   const container = document.createElement("div");
@@ -323,7 +323,13 @@ it("folds only the diff whose title has a leading space", async () => {
   await act(() => {
     titles[0]!.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
   });
+  await expect.element(toggles.nth(0)).toHaveAttribute("aria-expanded", "true");
 
+  const header = titles[0]!.closest("[data-diffs-header]");
+  if (header === null) throw new Error("Expected the first file's diff header.");
+  await act(() => {
+    header.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+  });
   await expect.element(toggles.nth(0)).toHaveAttribute("aria-expanded", "false");
   await expect.element(toggles.nth(1)).toHaveAttribute("aria-expanded", "true");
 });
