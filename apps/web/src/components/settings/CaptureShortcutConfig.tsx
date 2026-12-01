@@ -12,7 +12,7 @@ import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";
 import { useState } from "react";
 import { getDesktopSnapShotBridge } from "../../lib/desktopSnapShot";
-import { resolveDiffThemeName } from "../../lib/diffRendering";
+import { useDiffThemeName } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
@@ -41,6 +41,7 @@ export function CaptureShortcutConfig({
   const gt = useGT();
   const bridge = getDesktopSnapShotBridge();
   const resolvedTheme = useRenderedAppearance();
+  const diffThemeName = useDiffThemeName(resolvedTheme);
   const { copyToClipboard, isCopied } = useCopyToClipboard();
   const [preview, setPreview] = useState<DesktopCaptureConfigPreview | null>(null);
   const [result, setResult] = useState<DesktopCaptureConfigApplied | null>(null);
@@ -78,7 +79,7 @@ export function CaptureShortcutConfig({
   const { onPostRender: onCodePostRender } = useCodeDisplay(null, []);
   const diffOptions: FileDiffOptions<undefined, undefined> = {
     diffStyle: "unified",
-    theme: resolveDiffThemeName(resolvedTheme),
+    theme: diffThemeName,
     overflow: "wrap",
     preferredHighlighter: PREFERRED_HIGHLIGHTER,
     unsafeCSS: CODE_WHITESPACE_UNSAFE_CSS,

@@ -14,7 +14,7 @@ import { useCodeDisplay } from "~/hooks/useCodeDisplay";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 import {
   getRenderablePatch,
-  resolveDiffThemeName,
+  useDiffThemeName,
   resolveFileDiffPreviousPath,
 } from "~/lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "~/lib/syntaxHighlighting";
@@ -187,6 +187,7 @@ function ExcerptDiff({
   onOpenFile: (path: string) => void;
 }) {
   const resolvedTheme = useRenderedAppearance();
+  const diffThemeName = useDiffThemeName(resolvedTheme);
   const workspace = useContext(GuideProseContext);
   const { onPostRender: onCodePostRender } = useCodeDisplay(workspace, [excerpt.path]);
   const loadExcerptFiles = excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
@@ -248,7 +249,7 @@ function ExcerptDiff({
     diffStyle: "unified" as const,
     lineDiffType: "none" as const,
     overflow: "scroll" as const,
-    theme: resolveDiffThemeName(resolvedTheme),
+    theme: diffThemeName,
     themeType: resolvedTheme,
     preferredHighlighter: PREFERRED_HIGHLIGHTER,
     unsafeCSS: EXCERPT_UNSAFE_CSS,
@@ -304,14 +305,14 @@ function ExcerptDiff({
             <span className="tabular-nums">
               {excerpt.side === "old"
                 ? gt(
-                    "{total, plural, one {removed code, showing {shown} of {total} diff lines} other {removed code, showing {shown} of {total} diff lines}}",
+                    "{total, plural, one {removed code, showing {shown} of {total} diff line} other {removed code, showing {shown} of {total} diff lines}}",
                     {
                       shown: slice.shown,
                       total: slice.total,
                     },
                   )
                 : gt(
-                    "{total, plural, one {showing {shown} of {total} diff lines} other {showing {shown} of {total} diff lines}}",
+                    "{total, plural, one {showing {shown} of {total} diff line} other {showing {shown} of {total} diff lines}}",
                     {
                       shown: slice.shown,
                       total: slice.total,

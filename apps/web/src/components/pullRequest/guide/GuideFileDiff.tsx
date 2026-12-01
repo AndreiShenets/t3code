@@ -10,7 +10,7 @@ import { useContext, useState } from "react";
 
 import { useCodeDisplay } from "~/hooks/useCodeDisplay";
 import { useRenderedAppearance } from "~/hooks/useTheme";
-import { resolveDiffThemeName, resolveFileDiffPath } from "~/lib/diffRendering";
+import { resolveFileDiffPath, useDiffThemeName } from "~/lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "~/lib/syntaxHighlighting";
 
 import { DIFF_VIEW_UNSAFE_CSS } from "../../diffs/StyledDiffCodeView";
@@ -45,6 +45,7 @@ export function GuideFileDiff({
   loadDiffFiles: FileDiffContentsLoader;
 }) {
   const resolvedTheme = useRenderedAppearance();
+  const diffThemeName = useDiffThemeName(resolvedTheme);
   const workspace = useContext(GuideProseContext);
   const filePath = resolveFileDiffPath(file);
   const { onPostRender: onCodePostRender } = useCodeDisplay(workspace, [filePath]);
@@ -94,7 +95,7 @@ export function GuideFileDiff({
     lineDiffType: "none" as const,
     overflow: "scroll" as const,
     disableFileHeader: true,
-    theme: resolveDiffThemeName(resolvedTheme),
+    theme: diffThemeName,
     themeType: resolvedTheme,
     preferredHighlighter: PREFERRED_HIGHLIGHTER,
     unsafeCSS: DIFF_VIEW_UNSAFE_CSS,
