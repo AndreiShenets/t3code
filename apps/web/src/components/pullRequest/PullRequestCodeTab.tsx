@@ -922,7 +922,7 @@ function PullRequestCodeTab({
     const placed = new Set<string>();
     // Commit diffs use different line coordinates; list conversations separately.
     if (commit !== null) return placed;
-    for (const file of testFilteredFiles) {
+    for (const file of reviewedFilteredFiles) {
       for (const thread of threadsByPath.get(resolveFileDiffPath(file)) ?? []) {
         if (thread.line !== null && isLineInFileDiff(file, thread.side, thread.line)) {
           placed.add(thread.id);
