@@ -21981,5 +21981,10 @@
   "d1c329266928ad02": "Custom build update failed",
   "ac5f82b6c23b35df": "Check Again",
   "b135ac218f849ee0": "Custom build",
-  "9907342f4753e419": ["Custom build: ", ["status"]]
+  "9907342f4753e419": ["Custom build: ", ["status"]],
+  "dab12df0cf8228c0": "Open file in current checkout",
+  "bb9d6586f64d5d33": "This file is outside the project checkout.",
+  "8b1104bea547a5fe": "Current checkout. Changes are saved automatically.",
+  "94685b799a62ea47": "Current checkout. Read-only connection.",
+  "49f6c3cca80415f1": "This file is too large to edit. Showing a partial preview."
 }

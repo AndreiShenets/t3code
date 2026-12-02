@@ -22285,5 +22285,10 @@
   "d1c329266928ad02": "Falha ao atualizar a compilação personalizada",
   "ac5f82b6c23b35df": "Verificar novamente",
   "b135ac218f849ee0": "Compilação personalizada",
-  "9907342f4753e419": ["Compilação personalizada: ", ["status"]]
+  "9907342f4753e419": ["Compilação personalizada: ", ["status"]],
+  "dab12df0cf8228c0": "Abrir arquivo na cópia de trabalho atual",
+  "bb9d6586f64d5d33": "Este arquivo está fora da cópia de trabalho do projeto.",
+  "8b1104bea547a5fe": "Cópia de trabalho atual. As alterações são salvas automaticamente.",
+  "94685b799a62ea47": "Cópia de trabalho atual. Conexão somente leitura.",
+  "49f6c3cca80415f1": "Este arquivo é grande demais para editar. Mostrando uma prévia parcial."
 }

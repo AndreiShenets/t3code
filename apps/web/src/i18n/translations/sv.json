@@ -22135,5 +22135,10 @@
   "d1c329266928ad02": "Det gick inte att uppdatera den anpassade versionen",
   "ac5f82b6c23b35df": "Kontrollera igen",
   "b135ac218f849ee0": "Anpassad version",
-  "9907342f4753e419": ["Anpassad version: ", ["status"]]
+  "9907342f4753e419": ["Anpassad version: ", ["status"]],
+  "dab12df0cf8228c0": "Öppna filen i den aktuella arbetskopian",
+  "bb9d6586f64d5d33": "Filen ligger utanför projektets arbetskopia.",
+  "8b1104bea547a5fe": "Aktuell arbetskopia. Ändringar sparas automatiskt.",
+  "94685b799a62ea47": "Aktuell arbetskopia. Anslutningen är skrivskyddad.",
+  "49f6c3cca80415f1": "Filen är för stor för att redigera. En delvis förhandsvisning visas."
 }

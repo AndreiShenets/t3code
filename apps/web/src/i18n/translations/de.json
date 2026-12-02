@@ -22339,5 +22339,10 @@
   "d1c329266928ad02": "Aktualisierung des benutzerdefinierten Builds fehlgeschlagen",
   "ac5f82b6c23b35df": "Erneut prüfen",
   "b135ac218f849ee0": "Benutzerdefinierter Build",
-  "9907342f4753e419": ["Benutzerdefinierter Build: ", ["status"]]
+  "9907342f4753e419": ["Benutzerdefinierter Build: ", ["status"]],
+  "dab12df0cf8228c0": "Datei im aktuellen Checkout öffnen",
+  "bb9d6586f64d5d33": "Diese Datei liegt außerhalb des Projekt-Checkouts.",
+  "8b1104bea547a5fe": "Aktueller Checkout. Änderungen werden automatisch gespeichert.",
+  "94685b799a62ea47": "Aktueller Checkout. Schreibgeschützte Verbindung.",
+  "49f6c3cca80415f1": "Diese Datei ist zu groß zum Bearbeiten. Es wird nur ein Teil angezeigt."
 }
