@@ -70,7 +70,7 @@ export function ComposerMcpSheet(props: {
     server.name.toLowerCase().includes(query.toLowerCase()),
   );
   return (
-    <Sheet title={gt("MCP servers")} onClose={props.onClose}>
+    <Sheet title={gt`MCP servers`} onClose={props.onClose}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
@@ -79,8 +79,8 @@ export function ComposerMcpSheet(props: {
         <Text className="text-sm text-foreground-muted">{messages(MCP_WORKSPACE_NOTICE)}</Text>
         <Text className="text-xs text-foreground-muted">{target.cwd}</Text>
         <TextInput
-          accessibilityLabel={gt("Search MCP servers")}
-          placeholder={gt("Search servers…")}
+          accessibilityLabel={gt`Search MCP servers`}
+          placeholder={gt`Search servers…`}
           value={query}
           onChangeText={setQuery}
           className="rounded-lg border border-border-subtle p-3 text-foreground"
@@ -110,8 +110,8 @@ export function ComposerMcpSheet(props: {
         {!busy && !error && visible.length === 0 ? (
           <Text className="text-sm text-foreground-muted">
             {servers.length
-              ? gt("No matching servers.")
-              : gt("No configured MCP servers in this workspace.")}
+              ? gt`No matching servers.`
+              : gt`No configured MCP servers in this workspace.`}
           </Text>
         ) : null}
         {visible.map((server) => (
@@ -120,12 +120,12 @@ export function ComposerMcpSheet(props: {
               <Text className="text-sm font-medium text-foreground">{server.name}</Text>
               <Text className="text-xs text-foreground-muted">
                 {server.status === "needs-auth"
-                  ? gt("Needs authentication. Sign in using OpenCode /mcps.")
+                  ? gt`Needs authentication. Sign in using OpenCode /mcps.`
                   : server.status}
               </Text>
             </View>
             <ThemedSwitch
-              accessibilityLabel={gt("Enable {name}", { name: server.name })}
+              accessibilityLabel={gt`Enable ${{ name: server.name }}`}
               value={server.status !== "disabled"}
               disabled={busy || !canManage}
               onValueChange={(enabled) => {

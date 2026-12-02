@@ -73,8 +73,8 @@ export function McpServerList(props: McpManagementRequest) {
     <div className="space-y-4">
       <p className="break-all text-xs text-muted-foreground">{target.cwd}</p>
       <Input
-        aria-label={gt("Search MCP servers")}
-        placeholder={gt("Search servers…")}
+        aria-label={gt`Search MCP servers`}
+        placeholder={gt`Search servers…`}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
@@ -102,8 +102,8 @@ export function McpServerList(props: McpManagementRequest) {
       {!busy && !error && visible.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {servers.length
-            ? gt("No matching servers.")
-            : gt("No configured MCP servers in this workspace.")}
+            ? gt`No matching servers.`
+            : gt`No configured MCP servers in this workspace.`}
         </p>
       ) : null}
       {visible.map((server) => (
@@ -123,13 +123,13 @@ export function McpServerList(props: McpManagementRequest) {
             <p className="break-all text-sm font-medium">{server.name}</p>
             <p className="text-xs text-muted-foreground">
               {server.status === "needs-auth"
-                ? gt("Needs authentication. Sign in using OpenCode /mcps.")
+                ? gt`Needs authentication. Sign in using OpenCode /mcps.`
                 : server.status}
             </p>
           </div>
           <Switch
             size="sm"
-            aria-label={gt("Enable {name}", { name: server.name })}
+            aria-label={gt`Enable ${{ name: server.name }}`}
             checked={server.status !== "disabled"}
             disabled={busy || !canManage}
             onCheckedChange={(enabled) => {
