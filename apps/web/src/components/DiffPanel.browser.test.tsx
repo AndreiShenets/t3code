@@ -416,6 +416,9 @@ it("explains a branch diff whose only changes are hidden test files", async () =
     </RegistryContext.Provider>,
   );
   await expect.element(screen.getByText(path, { exact: true })).toBeVisible();
+  await screen.getByRole("searchbox", { name: "Filter files" }).fill("no-such-file");
+  await expect.element(screen.getByText("No matching files.")).toBeVisible();
+  await screen.getByRole("button", { name: "Clear file filter" }).click();
   await userEvent.click(screen.getByRole("button", { name: "Hide test files", exact: true }));
   await expect.element(screen.getByText(path, { exact: true })).not.toBeInTheDocument();
   await expect.element(screen.getByText("1 test file hidden", { exact: true })).toBeVisible();

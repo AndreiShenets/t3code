@@ -1636,7 +1636,11 @@ export default function DiffPanel({
   return (
     <DiffPanelShell mode={mode} header={headerRow}>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-b border-border/60 px-4 py-1">
-        {fileFilter.active && selectedFilePath && !fileFilter.matches(selectedFilePath) ? (
+        {fileFilter.active &&
+        shownFileEntries.some(
+          ({ fileDiff }) =>
+            resolveFileDiffPath(fileDiff) === selectedFilePath && !fileFilter.matchesFile(fileDiff),
+        ) ? (
           <span className="text-xs text-muted-foreground">
             <T>Selected file shown outside filter</T>
           </span>
@@ -1735,7 +1739,10 @@ export default function DiffPanel({
                   </p>
                 </div>
               )
-            ) : shownFileEntries.length === 0 && testFileCount > 0 ? (
+            ) : hideTestFiles &&
+              !fileFilter.active &&
+              shownFileEntries.length === 0 &&
+              testFileCount > 0 ? (
               <div className="flex h-full flex-wrap items-center justify-center gap-2 px-3 py-2 text-xs text-muted-foreground/70">
                 <p>
                   {gt`${plural(
