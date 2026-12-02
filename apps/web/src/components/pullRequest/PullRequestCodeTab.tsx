@@ -2018,9 +2018,12 @@ function PullRequestCodeTab({
   }
 
   if (items.length === 0 && nextCursor === null) {
-    if (hiddenTestFilesLabel !== null && hiddenReviewedFileCount === 0 && files.length === 0) {
+    if (hiddenTestFilesLabel !== null && files.length === 0) {
       return withToolbar(
         <div className="flex flex-wrap items-center gap-2 px-4 py-5 text-sm text-muted-foreground">
+          {hiddenReviewedFileCount > 0 ? (
+            <p>{gt`All files are hidden by the current filters.`}</p>
+          ) : null}
           <p>{hiddenTestFilesLabel}</p>
           <InlineButton onClick={() => setHideTestFiles(false)}>{gt`Show test files`}</InlineButton>
         </div>,
