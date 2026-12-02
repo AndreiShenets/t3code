@@ -23838,5 +23838,30 @@
   "705521aef399b4fe": "Review feedback posted; vote not confirmed",
   "87cf82b7892a83d5": "Some review feedback was not posted",
   "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
-  "989ff012ff56fd1f": "I checked the PR; allow retry"
+  "989ff012ff56fd1f": "I checked the PR; allow retry",
+  "21e3ad9de9b2882b": [
+    "Use ",
+    ["list"],
+    ", ",
+    ["listExplicit"],
+    ", ",
+    ["enable"],
+    ", or ",
+    ["disable"],
+    "."
+  ],
+  "33c0777a2ec99341": "Changes affect all sessions using this OpenCode workspace. They last until OpenCode reloads or restarts. No configuration files are changed.",
+  "b9d7dbc4d551958a": "MCP management requires OpenCode V2 and a workspace.",
+  "385ce8e37c1ab782": "Remove attachments before running an MCP command.",
+  "9b8052ff672a7d94": "Search MCP servers",
+  "a029645b8920da79": "Search servers…",
+  "4804e6f870c6a182": "No matching servers.",
+  "0fbe473cd1847cb6": "No configured MCP servers in this workspace.",
+  "f0fb63dfc415ceb0": "Needs authentication. Sign in using OpenCode /mcps.",
+  "30b133720579fb9e": "Updating MCP connections…",
+  "0312322e51fa51ac": "Provider management permission is required to change connections.",
+  "d11beda88dc3fc1a": "MCP servers",
+  "66029954dc3532cb": "MCP servers",
+  "967114a0e0bec53c": "Configured MCP servers",
+  "871fb3b9d83440ce": "Manage MCP connections for this workspace"
 }
