@@ -22269,5 +22269,21 @@
   "d11beda88dc3fc1a": "Servidores MCP",
   "66029954dc3532cb": "Servidores MCP",
   "967114a0e0bec53c": "Servidores MCP configurados",
-  "871fb3b9d83440ce": "Gerenciar conexões MCP deste espaço de trabalho"
+  "871fb3b9d83440ce": "Gerenciar conexões MCP deste espaço de trabalho",
+  "bde9a6a2b89b5832": "Verificar compilação personalizada",
+  "ff1b9a3a4c5fb335": "Baixar compilação personalizada",
+  "1212e3da3a8ff18f": "Instalar compilação personalizada",
+  "e8fda13de251fceb": "Não há uma compilação personalizada mais recente para Windows.",
+  "c799d6552e723f6e": ["Compilação personalizada ", ["build"], "."],
+  "db0bfe85f6f725aa": ["Versões de AndreiShenets/t3code. Instalada: ", ["build"], "."],
+  "6e6eb49e327b1f6b": "Versões de AndreiShenets/t3code.",
+  "5a57b92043809565": [
+    "Instalar a compilação personalizada ",
+    ["build"],
+    "? O T3 Code fechará e abrirá o instalador do Windows. Os agentes em execução serão interrompidos."
+  ],
+  "d1c329266928ad02": "Falha ao atualizar a compilação personalizada",
+  "ac5f82b6c23b35df": "Verificar novamente",
+  "b135ac218f849ee0": "Compilação personalizada",
+  "9907342f4753e419": ["Compilação personalizada: ", ["status"]]
 }

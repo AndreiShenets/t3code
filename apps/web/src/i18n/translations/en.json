@@ -21965,5 +21965,21 @@
   "d11beda88dc3fc1a": "MCP servers",
   "66029954dc3532cb": "MCP servers",
   "967114a0e0bec53c": "Configured MCP servers",
-  "871fb3b9d83440ce": "Manage MCP connections for this workspace"
+  "871fb3b9d83440ce": "Manage MCP connections for this workspace",
+  "bde9a6a2b89b5832": "Check for Custom Build",
+  "ff1b9a3a4c5fb335": "Download Custom Build",
+  "1212e3da3a8ff18f": "Install Custom Build",
+  "e8fda13de251fceb": "No newer custom Windows build is available.",
+  "c799d6552e723f6e": ["Custom build ", ["build"], "."],
+  "db0bfe85f6f725aa": ["Releases from AndreiShenets/t3code. Installed: ", ["build"], "."],
+  "6e6eb49e327b1f6b": "Releases from AndreiShenets/t3code.",
+  "5a57b92043809565": [
+    "Install custom build ",
+    ["build"],
+    "? T3 Code will close and open the Windows installer. Running agents will be interrupted."
+  ],
+  "d1c329266928ad02": "Custom build update failed",
+  "ac5f82b6c23b35df": "Check Again",
+  "b135ac218f849ee0": "Custom build",
+  "9907342f4753e419": ["Custom build: ", ["status"]]
 }
