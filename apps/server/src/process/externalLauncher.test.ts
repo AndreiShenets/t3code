@@ -1788,7 +1788,11 @@ it.effect.each([
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-devin-editor-" });
-    const executable = path.join(home, install);
+    const join = (...parts: string[]) => {
+      const joined = path.join(...parts);
+      return platform === "win32" ? joined : joined.replaceAll("\\", "/");
+    };
+    const executable = join(home, install);
     yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
     yield* fs.writeFileString(executable, "#!/bin/sh\n");
     yield* fs.chmod(executable, 0o755);
@@ -1802,7 +1806,7 @@ it.effect.each([
         layerTest({
           platform,
           env: { HOME: home, LOCALAPPDATA: home, PATH: "", PATHEXT: ".CMD" },
-          path: withSystemBin(path, path.join(home, "system-bin")),
+          path: withSystemBin({ ...path, join }, join(home, "system-bin")),
           onSpawn: (command) => {
             spawned = command;
           },
