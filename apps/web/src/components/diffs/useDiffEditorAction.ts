@@ -31,7 +31,7 @@ export function useDiffEditorAction(
     if (absolutePath === null) return null;
     return {
       Icon: primaryOption.Icon,
-      label: gt("Open in {editor}", { editor: primaryOption.label }),
+      label: gt`Open in ${{ editor: primaryOption.label }}`,
       iconClassName: getOpenInIconClass(primaryOption.kind),
       disabled: !canOpenEditor,
       onOpen: () => {

@@ -36,7 +36,7 @@ export function DiffFileHeaderActions({
               <Button
                 size="icon-micro"
                 variant="ghost-muted"
-                aria-label={gt("Open file")}
+                aria-label={gt`Open file`}
                 onClick={(event) => {
                   event.stopPropagation();
                   onOpenFile(filePath);
@@ -46,7 +46,7 @@ export function DiffFileHeaderActions({
           >
             <FilePenLine className="size-3" />
           </TooltipTrigger>
-          <TooltipPopup>{gt("Open file in current checkout")}</TooltipPopup>
+          <TooltipPopup>{gt`Open file in current checkout`}</TooltipPopup>
         </Tooltip>
       ) : null}
       {editorAction ? (

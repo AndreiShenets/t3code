@@ -45,8 +45,8 @@ export default function PullRequestFileEditor({
           <DialogTitle>{relativePath}</DialogTitle>
           <DialogDescription>
             {canWrite
-              ? gt("Current checkout. Changes are saved automatically.")
-              : gt("Current checkout. Read-only connection.")}
+              ? gt`Current checkout. Changes are saved automatically.`
+              : gt`Current checkout. Read-only connection.`}
           </DialogDescription>
         </DialogHeader>
         <div className="flex h-[70dvh] min-h-0 flex-col overflow-hidden">
