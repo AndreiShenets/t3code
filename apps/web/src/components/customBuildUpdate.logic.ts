@@ -30,12 +30,10 @@ export function customBuildUpdatePresentation(
       (status === "up-to-date"
         ? resolve(msg("No newer custom Windows build is available."))
         : state?.availableBuild
-          ? resolve(msg("Custom build {build}.", { build: state.availableBuild }))
+          ? resolve(msg`Custom build ${{ build: state.availableBuild }}.`)
           : state?.currentBuild
             ? resolve(
-                msg("Releases from AndreiShenets/t3code. Installed: {build}.", {
-                  build: state.currentBuild,
-                }),
+                msg`Releases from AndreiShenets/t3code. Installed: ${{ build: state.currentBuild }}.`,
               )
             : resolve(msg("Releases from AndreiShenets/t3code."))),
   };
@@ -64,10 +62,7 @@ export async function performCustomBuildUpdate({
     action === "install" &&
     !(await confirm(
       m(
-        msg(
-          "Install custom build {build}? T3 Code will close and open the Windows installer. Running agents will be interrupted.",
-          { build: state.availableBuild ?? "" },
-        ),
+        msg`Install custom build ${{ build: state.availableBuild ?? "" }}? T3 Code will close and open the Windows installer. Running agents will be interrupted.`,
       ),
     ))
   )

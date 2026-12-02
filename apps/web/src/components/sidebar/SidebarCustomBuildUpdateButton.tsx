@@ -25,7 +25,7 @@ export function SidebarCustomBuildUpdateButton() {
           render={
             <SidebarMenuButton
               size="icon"
-              aria-label={busy ? gt("Custom build: {status}", { status: label }) : label}
+              aria-label={busy ? gt`Custom build: ${{ status: label }}` : label}
               aria-busy={busy}
               disabled={disabled}
               isActive={hasUpdate}
@@ -44,7 +44,7 @@ export function SidebarCustomBuildUpdateButton() {
           }
         />
         <TooltipPopup side="top">
-          <div>{busy ? gt("Custom build: {status}", { status: label }) : label}</div>
+          <div>{busy ? gt`Custom build: ${{ status: label }}` : label}</div>
           <div>{description}</div>
         </TooltipPopup>
       </Tooltip>
