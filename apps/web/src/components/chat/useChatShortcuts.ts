@@ -137,6 +137,14 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       context: shortcutContext,
     });
     if (!command || (inSideChatPane && !SIDE_CHAT_PANE_COMMANDS.has(command))) return;
+    // A focused diff owns find; its handler may run after this capture listener.
+    if (
+      command === "chat.find" &&
+      event
+        .composedPath()
+        .some((node) => node instanceof Element && node.hasAttribute("data-diff-search-scope"))
+    )
+      return;
     if (isRightPanelShortcutBlockedByContextMenu(command)) return;
     const isBlockedByOpenLayer =
       command === "rightPanel.close" ||

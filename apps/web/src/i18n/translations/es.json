@@ -22295,5 +22295,12 @@
   "19b63b33f06a34ff": "Mostrar archivos revisados",
   "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
   "a18aeb350ec17a8b": "Uso de Codex",
-  "4dcf5b7296eaadf5": "Fuente de los límites de Codex"
+  "4dcf5b7296eaadf5": "Fuente de los límites de Codex",
+  "ad53ee520e569628": "Se muestra el archivo seleccionado aunque no coincida con el filtro",
+  "977dc9dcf9c6d740": "Filtrar archivos modificados",
+  "88e9bcc48e0e7c11": "Filtrar archivos",
+  "21075446120d457a": "Borrar el filtro de archivos",
+  "fc717ea963027bc1": [["count"], " de ", ["total"], " archivos cargados"],
+  "b431c388c1ddb203": "Cargar más archivos",
+  "d8a7f99f353ef4e9": "Se muestra el archivo enlazado aunque no coincida con el filtro"
 }
