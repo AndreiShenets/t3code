@@ -12852,5 +12852,7 @@
   "b9d7dbc4d551958a": "Para gestionar MCP se necesitan OpenCode V2 y un espacio de trabajo.",
   "be0b1a00fc8a45a7": "Comando MCP",
   "385ce8e37c1ab782": "Quita los archivos adjuntos antes de ejecutar un comando MCP.",
-  "871fb3b9d83440ce": "Gestionar las conexiones MCP de este espacio de trabajo"
+  "871fb3b9d83440ce": "Gestionar las conexiones MCP de este espacio de trabajo",
+  "449d7c48b8113f6a": "Hoy",
+  "372dedf5f8ad5111": "Hoy desde medianoche"
 }

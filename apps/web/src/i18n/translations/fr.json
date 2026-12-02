@@ -22416,5 +22416,6 @@
   "5fd8e12b83f535c4": "Inclut les coûts déclarés des agents délégués.",
   "84059354257974b9": "Le serveur de cet environnement ne peut pas indiquer l’utilisation d’un seul fil.",
   "46112fd002da2ab2": "Utilisation du fil",
-  "42f4f2c212b1c97c": ["Depuis ", ["start"], " · Sous-agents inclus"]
+  "42f4f2c212b1c97c": ["Depuis ", ["start"], " · Sous-agents inclus"],
+  "e06d5ad0cf3e00ae": "Utilisation : période : aujourd’hui"
 }
