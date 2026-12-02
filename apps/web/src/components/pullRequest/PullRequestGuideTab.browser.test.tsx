@@ -197,6 +197,7 @@ it("steps with J and K beside a chat, also after a stop button or while the chat
       <PullRequestGuideTab
         environmentId={EnvironmentId.make("environment")}
         reference={reference}
+        headSha="head"
         title="Test pull request"
         workspaceRoot="/workspace"
         active
@@ -305,6 +306,7 @@ it("counts a one-line excerpt as one diff line", async () => {
     <GuideTour
       environmentId={EnvironmentId.make("environment")}
       reference={{ ...reference, number: 3 }}
+      headSha="head"
       guide={{
         ...threeStopGuide,
         stops: [

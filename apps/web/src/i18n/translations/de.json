@@ -22294,5 +22294,9 @@
   "6837963e9a802a65": "Aktueller Ordner",
   "cf13d3cec58613fb": "Kein Projekt",
   "dbdefddd97dbdbac": "Thread verschieben",
-  "eb90ea210a721058": ["inoffizieller ", ["upstream"], "-Fork"]
+  "eb90ea210a721058": ["inoffizieller ", ["upstream"], "-Fork"],
+  "705521aef399b4fe": "Review-Feedback veröffentlicht, Stimme nicht bestätigt",
+  "87cf82b7892a83d5": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht",
+  "c195cb3fc2835367": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
+  "989ff012ff56fd1f": "Ich habe die Pull Request geprüft; erneuten Versuch erlauben"
 }

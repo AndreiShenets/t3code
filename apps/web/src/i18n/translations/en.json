@@ -21936,5 +21936,9 @@
   "6837963e9a802a65": "Current folder",
   "cf13d3cec58613fb": "No project",
   "dbdefddd97dbdbac": "Move thread",
-  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"]
+  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"],
+  "705521aef399b4fe": "Review feedback posted; vote not confirmed",
+  "87cf82b7892a83d5": "Some review feedback was not posted",
+  "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
+  "989ff012ff56fd1f": "I checked the PR; allow retry"
 }

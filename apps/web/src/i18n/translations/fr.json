@@ -22335,5 +22335,9 @@
   "6837963e9a802a65": "Dossier actuel",
   "cf13d3cec58613fb": "Aucun projet",
   "dbdefddd97dbdbac": "Déplacer le fil",
-  "eb90ea210a721058": ["fork non officiel de ", ["upstream"]]
+  "eb90ea210a721058": ["fork non officiel de ", ["upstream"]],
+  "705521aef399b4fe": "Commentaires de revue publiés ; vote non confirmé",
+  "87cf82b7892a83d5": "Certains commentaires de revue n’ont pas été publiés",
+  "c195cb3fc2835367": "L’hébergeur a peut-être accepté d’autres éléments de cette revue. Actualisez et vérifiez la pull request avant de réessayer pour éviter les doublons.",
+  "989ff012ff56fd1f": "J’ai vérifié la pull request ; autoriser une nouvelle tentative"
 }
