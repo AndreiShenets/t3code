@@ -22385,5 +22385,9 @@
   "bb9d6586f64d5d33": "Ce fichier se trouve hors de la copie de travail du projet.",
   "8b1104bea547a5fe": "Copie de travail actuelle. Les modifications sont enregistrées automatiquement.",
   "94685b799a62ea47": "Copie de travail actuelle. Connexion en lecture seule.",
-  "49f6c3cca80415f1": "Ce fichier est trop volumineux pour être modifié. L’aperçu est partiel."
+  "49f6c3cca80415f1": "Ce fichier est trop volumineux pour être modifié. L’aperçu est partiel.",
+  "4d9badb7b6eef288": "Afficher les caractères d’espacement",
+  "02862b2fb834c0c0": "Affiche les espaces sous forme de points et les tabulations sous forme de flèches dans les fichiers et les vues de différences.",
+  "efec9a15447ce789": "Rétablir l’affichage par défaut des caractères d’espacement",
+  "6744f5461ba8328f": "espaces tabulations points flèches invisibles retrait fichier différences affichage"
 }

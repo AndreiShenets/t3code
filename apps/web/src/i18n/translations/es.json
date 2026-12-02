@@ -22276,5 +22276,9 @@
   "bb9d6586f64d5d33": "Este archivo está fuera de la copia de trabajo del proyecto.",
   "8b1104bea547a5fe": "Copia de trabajo actual. Los cambios se guardan automáticamente.",
   "94685b799a62ea47": "Copia de trabajo actual. Conexión de solo lectura.",
-  "49f6c3cca80415f1": "El archivo es demasiado grande para editarlo. Se muestra una vista previa parcial."
+  "49f6c3cca80415f1": "El archivo es demasiado grande para editarlo. Se muestra una vista previa parcial.",
+  "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
+  "02862b2fb834c0c0": "Muestra espacios como puntos y tabulaciones como flechas en las vistas de archivos y diferencias.",
+  "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
+  "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas"
 }
