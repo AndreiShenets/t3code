@@ -29,15 +29,15 @@ export function DiffFileFilter({
   const { error } = createDiffFileMatcher(value);
   return (
     <div>
-      <InputGroup role="search" aria-label={gt("Filter changed files")}>
+      <InputGroup role="search" aria-label={gt`Filter changed files`}>
         <InputGroupAddon>
           <SearchIcon className="size-3.5" />
         </InputGroupAddon>
         <InputGroupInput
           type="search"
           size="sm"
-          aria-label={gt("Filter files")}
-          placeholder={gt("Filter files")}
+          aria-label={gt`Filter files`}
+          placeholder={gt`Filter files`}
           aria-invalid={error !== null}
           aria-describedby={error === null ? undefined : errorId}
           value={value.query}
@@ -54,9 +54,9 @@ export function DiffFileFilter({
         <InputGroupAddon align="inline-end">
           {(
             [
-              ["caseSensitive", gt("Match case"), CaseSensitiveIcon],
-              ["wholeWord", gt("Match whole word"), WholeWordIcon],
-              ["regex", gt("Use regular expression"), RegexIcon],
+              ["caseSensitive", gt`Match case`, CaseSensitiveIcon],
+              ["wholeWord", gt`Match whole word`, WholeWordIcon],
+              ["regex", gt`Use regular expression`, RegexIcon],
             ] as const
           ).map(([key, label, Icon]) => (
             <Tooltip key={key}>
@@ -79,7 +79,7 @@ export function DiffFileFilter({
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label={gt("Clear file filter")}
+            aria-label={gt`Clear file filter`}
             disabled={value.query === ""}
             onClick={() => onChange({ ...value, query: "" })}
           >
