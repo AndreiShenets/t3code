@@ -1644,7 +1644,7 @@ function PullRequestCodeTab({
           <span className="flex shrink-0 items-center gap-1.5">
             <span className="tabular-nums">
               {fileFilter.active
-                ? gt`${{ count: files.length }} of ${{ total: testFilteredFiles.length }} loaded files`
+                ? gt`${{ count: files.length }} of ${{ total: reviewFilteredFiles.length }} loaded files`
                 : gt`${plural(
                     { count: displayedFileCount },
                     {
