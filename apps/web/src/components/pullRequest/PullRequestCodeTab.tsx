@@ -2130,7 +2130,7 @@ function PullRequestCodeTab({
   }
 
   if (items.length === 0 && nextCursor === null) {
-    if (hiddenTestFilesLabel !== null && files.length === 0) {
+    if (hiddenTestFilesLabel !== null && hiddenReviewedFileCount === 0 && files.length === 0) {
       return withToolbar(
         <div className="flex flex-wrap items-center gap-2 px-4 py-5 text-sm text-muted-foreground">
           <p>{hiddenTestFilesLabel}</p>
