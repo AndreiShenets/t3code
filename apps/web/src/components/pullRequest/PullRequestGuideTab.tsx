@@ -169,14 +169,15 @@ export function PullRequestGuideTab({
       value={{
         environmentId,
         cwd: workspaceRoot,
-        snapshot: { reference, commit: headSha },
+        snapshot: { reference, commit: headSha ?? currentHeadSha ?? guide.headSha },
       }}
     >
       <GuideTour
         environmentId={environmentId}
         reference={reference}
         guide={guide}
-        headSha={currentHeadSha ?? headSha}
+        headSha={headSha}
+        currentHeadSha={currentHeadSha}
         banner={banner}
         active={active}
         commenting={commenting}

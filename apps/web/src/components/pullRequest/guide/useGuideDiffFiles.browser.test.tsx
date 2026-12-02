@@ -137,6 +137,7 @@ function tour(
   registry: AtomRegistry.AtomRegistry,
   headSha: string,
   activeGuide: PullRequestReviewGuide = guide,
+  currentHeadSha: string | null = null,
 ) {
   return (
     <RegistryContext.Provider value={registry}>
@@ -145,6 +146,7 @@ function tour(
         reference={reference}
         guide={activeGuide}
         headSha={headSha}
+        currentHeadSha={currentHeadSha}
         banner={null}
         active={false}
         commenting={null}
@@ -200,7 +202,7 @@ describe("guide whole-PR diff revisions", () => {
     expect(contents()).toEqual([]);
     expect(state.reads[2]?.target.input).toEqual({
       ...reference,
-      cacheHeadSha: JSON.stringify(["head-B", "head-A"]),
+      cacheHeadSha: JSON.stringify(["head-B", "head-A", null]),
     });
   });
 
@@ -217,7 +219,7 @@ describe("guide whole-PR diff revisions", () => {
     const { screen } = loaded;
     const expandedA = await stop().loadDiffFiles(stop().files.get("a.ts")!);
 
-    await screen.rerender(tour(context.registry, "head-B"));
+    await screen.rerender(tour(context.registry, "head-B", guide, "head-A"));
     expect(state.reads).toHaveLength(3);
     expect(contents()).toEqual([]);
     expect(stop().diffLoading).toBe(true);
@@ -235,10 +237,14 @@ describe("guide whole-PR diff revisions", () => {
     ]);
     expect(stop().diffLoading).toBe(false);
     expect(state.reads.map(({ target }) => target.input)).toEqual([
-      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-A"]) },
-      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-A"]), cursor: "next" },
-      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B"]) },
-      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B"]), cursor: "next" },
+      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-A", null]) },
+      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-A", null]), cursor: "next" },
+      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B", "head-A"]) },
+      {
+        ...reference,
+        cacheHeadSha: JSON.stringify(["head-A", "head-B", "head-A"]),
+        cursor: "next",
+      },
     ]);
     const expandedB = await stop().loadDiffFiles(stop().files.get("a.ts")!);
     expect(expandedB.newFile.cacheKey).not.toBe(expandedA.newFile.cacheKey);
@@ -275,7 +281,7 @@ describe("guide whole-PR diff revisions", () => {
       context.registry.refresh(
         pullRequestEnvironment.diff({
           environmentId,
-          input: { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B"]) },
+          input: { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B", null]) },
         }),
       ),
     );
