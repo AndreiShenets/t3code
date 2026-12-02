@@ -57,7 +57,7 @@ export default function ThreadUsageDialog({
   // A server that predates thread filters answers for every thread; never show that as this one's.
   const unsupported =
     status?.summary != null && status.summary.threadId !== threadId
-      ? gt("This environment's server can't report usage for a single thread.")
+      ? gt`This environment's server can't report usage for a single thread.`
       : null;
   const environment =
     status === null || unsupported === null ? status : { ...status, summary: null };
@@ -97,11 +97,11 @@ export default function ThreadUsageDialog({
           if (!open) onClose();
         }}
       >
-        <DialogPopup className="max-w-5xl" showCloseButton={false} aria-label={gt("Thread usage")}>
+        <DialogPopup className="max-w-5xl" showCloseButton={false} aria-label={gt`Thread usage`}>
           <header className="flex min-h-12 shrink-0 items-center gap-3 border-b ps-5 pe-2">
-            <WorkspaceBreadcrumb ariaLabel={gt("Thread usage")} className="shrink-0">
+            <WorkspaceBreadcrumb ariaLabel={gt`Thread usage`} className="shrink-0">
               <WorkspaceBreadcrumbItem>
-                <h2>{gt("Thread usage")}</h2>
+                <h2>{gt`Thread usage`}</h2>
               </WorkspaceBreadcrumbItem>
               <WorkspaceBreadcrumbSeparator />
               <WorkspaceBreadcrumbItem current>
@@ -112,11 +112,11 @@ export default function ThreadUsageDialog({
               </WorkspaceBreadcrumbItem>
             </WorkspaceBreadcrumb>
             <span className="min-w-0 truncate text-xs text-muted-foreground">
-              {gt("Since {start} · Includes subagents", { start: since })}
+              {gt`Since ${{ start: since }} · Includes subagents`}
             </span>
             <div className="ms-auto flex shrink-0 items-center gap-1">
               <ToggleGroup
-                aria-label={gt("Usage metric")}
+                aria-label={gt`Usage metric`}
                 variant="segmented"
                 value={[metric]}
                 onValueChange={(next) => {
@@ -124,12 +124,12 @@ export default function ThreadUsageDialog({
                   if (value === "cost" || value === "tokens") setMetric(value);
                 }}
               >
-                <Toggle value="cost">{gt("Cost")}</Toggle>
-                <Toggle value="tokens">{gt("Tokens")}</Toggle>
+                <Toggle value="cost">{gt`Cost`}</Toggle>
+                <Toggle value="tokens">{gt`Tokens`}</Toggle>
               </ToggleGroup>
               <Button
                 onClick={refresh}
-                aria-label={gt("Refresh usage")}
+                aria-label={gt`Refresh usage`}
                 aria-busy={isRefreshing}
                 disabled={isRefreshing || environment?.canReadDiagnostics !== true}
                 size="icon-sm"
@@ -143,7 +143,7 @@ export default function ThreadUsageDialog({
           <DialogPanel>
             {environment === null ? (
               <p className="py-12 text-center text-sm text-muted-foreground">
-                {gt("Connect an environment to see usage.")}
+                {gt`Connect an environment to see usage.`}
               </p>
             ) : message !== null ? (
               <p className="py-12 text-center text-sm text-muted-foreground">{message}</p>
