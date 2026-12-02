@@ -176,7 +176,7 @@ export function PullRequestGuideTab({
         environmentId={environmentId}
         reference={reference}
         guide={guide}
-        headSha={headSha}
+        headSha={currentHeadSha ?? headSha}
         banner={banner}
         active={active}
         commenting={commenting}

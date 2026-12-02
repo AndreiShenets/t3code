@@ -60,7 +60,7 @@ export function GuideTour({
   const diff = useGuideDiffFiles({
     environmentId,
     reference,
-    headSha,
+    revisionKey: JSON.stringify([guide.headSha, headSha]),
     wantedPaths,
   });
   const getDiffFileContents = useAtomCommand(pullRequestEnvironment.diffFileContents);

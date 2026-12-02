@@ -3,7 +3,7 @@ import type { FileDiffMetadata } from "@pierre/diffs";
 import type { EnvironmentId, PullRequestRef } from "@t3tools/contracts";
 import { RegistryContext } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import { getRenderablePatch, resolveFileDiffPath } from "~/lib/diffRendering";
 import { pullRequestEnvironment } from "~/state/pullRequests";
@@ -23,15 +23,15 @@ const NO_FILES: ReadonlyMap<string, FileDiffMetadata> = new Map();
 export function useGuideDiffFiles({
   environmentId,
   reference,
-  headSha,
+  revisionKey,
   wantedPaths,
 }: {
   environmentId: EnvironmentId;
   reference: PullRequestRef;
-  headSha: string | null;
+  revisionKey: string;
   wantedPaths: ReadonlyArray<string>;
 }) {
-  const key = `${environmentId}:${pullRequestReviewKey(reference)}:${headSha}`;
+  const key = `${environmentId}:${pullRequestReviewKey(reference)}:${revisionKey}`;
   const [loaded, setLoaded] = useState<LoadedDiff>({
     key,
     cursor: null,
@@ -41,7 +41,6 @@ export function useGuideDiffFiles({
   const current: LoadedDiff =
     loaded.key === key ? loaded : { key, cursor: null, done: false, files: NO_FILES };
   const registry = useContext(RegistryContext);
-  const refreshedPage = useRef<string | null>(null);
   const missing = wantedPaths.some((path) => !current.files.has(path));
   const loading = missing && !current.done;
   const query = useEnvironmentQuery(
@@ -50,7 +49,7 @@ export function useGuideDiffFiles({
           environmentId,
           input: {
             ...reference,
-            ...(headSha === null ? {} : { cacheHeadSha: headSha }),
+            cacheHeadSha: revisionKey,
             ...(current.cursor === null ? {} : { cursor: current.cursor }),
           },
         })
@@ -60,12 +59,9 @@ export function useGuideDiffFiles({
 
   const data = query.data;
   const { isPending, isSuccess } = query;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- revalidates and retains asynchronous guide diff pages
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- retains asynchronous guide diff pages
   useEffect(() => {
-    if (!loading) {
-      refreshedPage.current = null;
-      return;
-    }
+    if (!loading) return;
     let next = current;
     // Batch settled pages without render-phase updates, even for long cached chains.
     while (!next.done && wantedPaths.some((path) => !next.files.has(path))) {
@@ -73,20 +69,11 @@ export function useGuideDiffFiles({
         environmentId,
         input: {
           ...reference,
-          ...(headSha === null ? {} : { cacheHeadSha: headSha }),
+          cacheHeadSha: revisionKey,
           ...(next.cursor === null ? {} : { cursor: next.cursor }),
         },
       });
-      let result = registry.get(atom);
-      const pageKey = JSON.stringify([key, next.cursor]);
-      if (refreshedPage.current !== pageKey) {
-        refreshedPage.current = pageKey;
-        // Revalidate each cached page once when loading this guide revision.
-        if (AsyncResult.getOrElse(result, () => null) !== null || !result.waiting) {
-          registry.refresh(atom);
-          result = registry.get(atom);
-        }
-      }
+      const result = registry.get(atom);
       if (next === current && (isPending || !isSuccess || data === null)) break;
       if (result.waiting || !AsyncResult.isSuccess(result)) break;
       const page = result.value;
@@ -108,13 +95,13 @@ export function useGuideDiffFiles({
     current,
     data,
     environmentId,
-    headSha,
     isPending,
     isSuccess,
     key,
     loading,
     reference,
     registry,
+    revisionKey,
     wantedPaths,
   ]);
 

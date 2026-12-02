@@ -100,7 +100,7 @@ function Probe({ wantedPaths, headSha = "new-head" }: { wantedPaths: string[]; h
   const diff = useGuideDiffFiles({
     environmentId: EnvironmentId.make("test"),
     reference: { projectId: ProjectId.make("project"), repository: "owner/repo", number: 1 },
-    headSha,
+    revisionKey: headSha,
     wantedPaths,
   });
   return (
@@ -133,13 +133,17 @@ function contents() {
   return [...stop().files].map(([path, file]) => [path, file.additionLines.join("").trim()]);
 }
 
-function tour(registry: AtomRegistry.AtomRegistry, headSha: string) {
+function tour(
+  registry: AtomRegistry.AtomRegistry,
+  headSha: string,
+  activeGuide: PullRequestReviewGuide = guide,
+) {
   return (
     <RegistryContext.Provider value={registry}>
       <GuideTour
         environmentId={environmentId}
         reference={reference}
-        guide={guide}
+        guide={activeGuide}
         headSha={headSha}
         banner={null}
         active={false}
@@ -188,6 +192,18 @@ function setup() {
 }
 
 describe("guide whole-PR diff revisions", () => {
+  it("reads a rewritten guide with a fresh cache key while the PR detail still reports the old head", async () => {
+    using context = setup();
+    await using loaded = await loadA(context.registry);
+
+    await loaded.screen.rerender(tour(context.registry, "head-A", { ...guide, headSha: "head-B" }));
+    expect(contents()).toEqual([]);
+    expect(state.reads[2]?.target.input).toEqual({
+      ...reference,
+      cacheHeadSha: JSON.stringify(["head-B", "head-A"]),
+    });
+  });
+
   it("revalidates reused page cursors for head B while the guide and progress remain at A", async () => {
     using context = setup();
     state.readContents
@@ -219,10 +235,10 @@ describe("guide whole-PR diff revisions", () => {
     ]);
     expect(stop().diffLoading).toBe(false);
     expect(state.reads.map(({ target }) => target.input)).toEqual([
-      { ...reference, cacheHeadSha: "head-A" },
-      { ...reference, cacheHeadSha: "head-A", cursor: "next" },
-      { ...reference, cacheHeadSha: "head-B" },
-      { ...reference, cacheHeadSha: "head-B", cursor: "next" },
+      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-A"]) },
+      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-A"]), cursor: "next" },
+      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B"]) },
+      { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B"]), cursor: "next" },
     ]);
     const expandedB = await stop().loadDiffFiles(stop().files.get("a.ts")!);
     expect(expandedB.newFile.cacheKey).not.toBe(expandedA.newFile.cacheKey);
@@ -259,7 +275,7 @@ describe("guide whole-PR diff revisions", () => {
       context.registry.refresh(
         pullRequestEnvironment.diff({
           environmentId,
-          input: { ...reference, cacheHeadSha: "head-B" },
+          input: { ...reference, cacheHeadSha: JSON.stringify(["head-A", "head-B"]) },
         }),
       ),
     );
@@ -313,28 +329,34 @@ it("walks more cached pages than React's re-render limit and stops at the reques
   using context = setup();
   const registry = context.registry;
   const pageCount = 30;
-  let revision = "head-A";
-  for (let index = 0; index < pageCount; index++) {
-    const last = index === pageCount - 1;
-    const atom = Atom.make((): AsyncResult.AsyncResult<PullRequestDiffResult> =>
-      AsyncResult.success(
-        page(last ? "wanted.ts" : `file-${index}.ts`, revision, `cursor-${index + 1}`),
-      ),
-    ).pipe(Atom.setIdleTTL(5 * 60_000));
-    state.pages.set(index === 0 ? null : `cursor-${index}`, atom);
-    registry.get(atom);
-  }
   let pastPageReads = 0;
-  state.pages.set(
-    `cursor-${pageCount}`,
-    Atom.make((): AsyncResult.AsyncResult<PullRequestDiffResult> => {
-      pastPageReads++;
-      return AsyncResult.initial(true);
-    }),
-  );
+  for (const revision of ["head-A", "head-B"]) {
+    const pages = new Map<
+      string | null,
+      Atom.Atom<AsyncResult.AsyncResult<PullRequestDiffResult>>
+    >();
+    for (let index = 0; index < pageCount; index++) {
+      const last = index === pageCount - 1;
+      const atom = Atom.make((): AsyncResult.AsyncResult<PullRequestDiffResult> =>
+        AsyncResult.success(
+          page(last ? "wanted.ts" : `file-${index}.ts`, revision, `cursor-${index + 1}`),
+        ),
+      ).pipe(Atom.setIdleTTL(5 * 60_000));
+      pages.set(index === 0 ? null : `cursor-${index}`, atom);
+      registry.get(atom);
+    }
+    pages.set(
+      `cursor-${pageCount}`,
+      Atom.make((): AsyncResult.AsyncResult<PullRequestDiffResult> => {
+        pastPageReads++;
+        return AsyncResult.initial(true);
+      }),
+    );
+    state.heads.set(revision, pages);
+  }
   await using screen = await render(
     <RegistryContext.Provider value={registry}>
-      <Probe wantedPaths={["wanted.ts"]} headSha={revision} />
+      <Probe wantedPaths={["wanted.ts"]} headSha="head-A" />
     </RegistryContext.Provider>,
   );
   const result = () => JSON.parse(screen.container.querySelector("output")!.textContent!);
@@ -342,10 +364,9 @@ it("walks more cached pages than React's re-render limit and stops at the reques
   expect(result().files).toContainEqual(["wanted.ts", "head-A\n"]);
   expect(pastPageReads).toBe(0);
 
-  revision = "head-B";
   await screen.rerender(
     <RegistryContext.Provider value={registry}>
-      <Probe wantedPaths={["wanted.ts"]} headSha={revision} />
+      <Probe wantedPaths={["wanted.ts"]} headSha="head-B" />
     </RegistryContext.Provider>,
   );
   expect(result().loading).toBe(false);
