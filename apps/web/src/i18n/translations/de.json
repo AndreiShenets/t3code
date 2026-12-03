@@ -22368,5 +22368,9 @@
   "bb9d6586f64d5d33": "Diese Datei liegt außerhalb des Projekt-Checkouts.",
   "8b1104bea547a5fe": "Aktueller Checkout. Änderungen werden automatisch gespeichert.",
   "94685b799a62ea47": "Aktueller Checkout. Schreibgeschützte Verbindung.",
-  "49f6c3cca80415f1": "Diese Datei ist zu groß zum Bearbeiten. Es wird nur ein Teil angezeigt."
+  "49f6c3cca80415f1": "Diese Datei ist zu groß zum Bearbeiten. Es wird nur ein Teil angezeigt.",
+  "4d9badb7b6eef288": "Leerraumzeichen anzeigen",
+  "02862b2fb834c0c0": "Leerzeichen als Punkte und Tabulatoren als Pfeile in Datei- und Diff-Ansichten anzeigen.",
+  "efec9a15447ce789": "Anzeige der Leerraumzeichen auf Standard zurücksetzen",
+  "6744f5461ba8328f": "Leerzeichen Tabs Punkte Pfeile unsichtbar Einrückung Datei Diff Ansichten"
 }

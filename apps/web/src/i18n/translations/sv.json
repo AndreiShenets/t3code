@@ -22164,5 +22164,9 @@
   "bb9d6586f64d5d33": "Filen ligger utanför projektets arbetskopia.",
   "8b1104bea547a5fe": "Aktuell arbetskopia. Ändringar sparas automatiskt.",
   "94685b799a62ea47": "Aktuell arbetskopia. Anslutningen är skrivskyddad.",
-  "49f6c3cca80415f1": "Filen är för stor för att redigera. En delvis förhandsvisning visas."
+  "49f6c3cca80415f1": "Filen är för stor för att redigera. En delvis förhandsvisning visas.",
+  "4d9badb7b6eef288": "Visa blanktecken",
+  "02862b2fb834c0c0": "Visa mellanslag som prickar och tabbar som pilar i fil- och diffvyer.",
+  "efec9a15447ce789": "Återställ visning av blanktecken till standard",
+  "6744f5461ba8328f": "mellanslag tabbar prickar pilar osynliga indrag fil diff vyer"
 }

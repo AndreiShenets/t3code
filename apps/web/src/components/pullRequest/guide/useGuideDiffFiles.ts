@@ -3,7 +3,7 @@ import type { FileDiffMetadata } from "@pierre/diffs";
 import type { EnvironmentId, PullRequestRef, PullRequestDiffResult } from "@t3tools/contracts";
 import { RegistryContext } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import { getRenderablePatch, resolveFileDiffPath } from "~/lib/diffRendering";
 import { pullRequestEnvironment } from "~/state/pullRequests";
@@ -16,7 +16,6 @@ interface LoadedDiff {
   readonly cursor: string | null;
   readonly done: boolean;
   readonly files: ReadonlyMap<string, FileDiffMetadata>;
-  readonly folded: unknown;
 }
 
 const NO_FILES: ReadonlyMap<string, FileDiffMetadata> = new Map();
@@ -31,54 +30,90 @@ export function guideDiffSnapshot(file: FileDiffMetadata) {
 export function useGuideDiffFiles({
   environmentId,
   reference,
-  headSha,
+  revisionKey,
   wantedPaths,
 }: {
   environmentId: EnvironmentId;
   reference: PullRequestRef;
-  headSha: string;
+  revisionKey: string;
   wantedPaths: ReadonlyArray<string>;
 }) {
-  const key = `${environmentId}:${pullRequestReviewKey(reference)}:${headSha}`;
+  const key = `${environmentId}:${pullRequestReviewKey(reference)}:${revisionKey}`;
   const [loaded, setLoaded] = useState<LoadedDiff>({
     key,
     cursor: null,
     done: false,
     files: NO_FILES,
-    folded: null,
   });
   const current: LoadedDiff =
-    loaded.key === key ? loaded : { key, cursor: null, done: false, files: NO_FILES, folded: null };
+    loaded.key === key ? loaded : { key, cursor: null, done: false, files: NO_FILES };
   const registry = useContext(RegistryContext);
-  const isMissing = (diff: LoadedDiff) => wantedPaths.some((path) => !diff.files.has(path));
-  const pageAtom = (cursor: string | null) =>
-    pullRequestEnvironment.diff({
-      environmentId,
-      input: { ...reference, cacheHeadSha: headSha, ...(cursor === null ? {} : { cursor }) },
-    });
-  const loading = isMissing(current) && !current.done;
-  const query = useEnvironmentQuery(loading ? pageAtom(current.cursor) : null, useMessages());
+  const missing = wantedPaths.some((path) => !current.files.has(path));
+  const loading = missing && !current.done;
+  const query = useEnvironmentQuery(
+    loading
+      ? pullRequestEnvironment.diff({
+          environmentId,
+          input: {
+            ...reference,
+            cacheHeadSha: revisionKey,
+            ...(current.cursor === null ? {} : { cursor: current.cursor }),
+          },
+        })
+      : null,
+    useMessages(),
+  );
 
-  // One update for every settled page: an update per page trips React's re-render limit.
-  let next = current;
-  let data = query.isPending ? null : query.data;
-  while (data !== null && !next.done && next.folded !== data && isMissing(next)) {
-    const parsed = getRenderablePatch(
-      data.patch,
-      `pull-request-guide:${key}:${next.cursor ?? "first"}`,
-    );
-    const files = new Map(next.files);
-    if (parsed?.kind === "files") {
-      for (const file of parsed.files) {
-        files.set(resolveFileDiffPath(file), file);
-        snapshots.set(file, { headSha: data.headSha, baseSha: data.baseSha });
+  const data = query.data;
+  const { isPending, isSuccess } = query;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- retains asynchronous guide diff pages
+  useEffect(() => {
+    if (!loading) return;
+    let next = current;
+    // Batch settled pages without render-phase updates, even for long cached chains.
+    while (!next.done && wantedPaths.some((path) => !next.files.has(path))) {
+      const atom = pullRequestEnvironment.diff({
+        environmentId,
+        input: {
+          ...reference,
+          cacheHeadSha: revisionKey,
+          ...(next.cursor === null ? {} : { cursor: next.cursor }),
+        },
+      });
+      const result = registry.get(atom);
+      if (next === current && (isPending || !isSuccess || data === null)) break;
+      if (result.waiting || !AsyncResult.isSuccess(result)) break;
+      const page = result.value;
+      const parsed = getRenderablePatch(
+        page.patch,
+        `pull-request-guide:${key}:${next.cursor ?? "first"}`,
+      );
+      const files = new Map(next.files);
+      if (parsed?.kind === "files") {
+        for (const file of parsed.files) {
+          files.set(resolveFileDiffPath(file), file);
+          snapshots.set(file, { headSha: page.headSha, baseSha: page.baseSha });
+        }
       }
+      next = { key, cursor: page.nextCursor, done: page.nextCursor === null, files };
     }
-    next = { key, cursor: data.nextCursor, done: data.nextCursor === null, files, folded: data };
-    const result = next.done || !isMissing(next) ? null : registry.get(pageAtom(next.cursor));
-    data = result === null || result.waiting ? null : AsyncResult.getOrElse(result, () => null);
-  }
-  if (next !== current) setLoaded(next);
+    if (next !== current) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Retain asynchronous query pages after advancing or unsubscribing.
+      setLoaded(next);
+    }
+  }, [
+    current,
+    data,
+    environmentId,
+    isPending,
+    isSuccess,
+    key,
+    loading,
+    reference,
+    registry,
+    revisionKey,
+    wantedPaths,
+  ]);
 
   return {
     files: current.files,
