@@ -3086,33 +3086,52 @@ it.effect("restores and deletes checkpoints inside populated submodules", () =>
     );
     const git = (cwd: string, args: ReadonlyArray<string>) =>
       driver.execute({ operation: "test", cwd, args });
-    const makeRepository = Effect.fn("makeRepository")(function* (prefix: string) {
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix });
-      yield* git(cwd, ["init"]);
+    const initializeRepository = Effect.fn("initializeRepository")(function* (
+      cwd: string,
+      gitDir?: string,
+    ) {
+      yield* git(cwd, gitDir ? ["init", "--separate-git-dir", gitDir] : ["init"]);
       yield* git(cwd, ["config", "user.email", "test@test.com"]);
       yield* git(cwd, ["config", "user.name", "Test"]);
       yield* fileSystem.writeFileString(path.join(cwd, "file.txt"), "original\n");
       yield* git(cwd, ["add", "."]);
       yield* git(cwd, ["commit", "-m", "initial"]);
-      return cwd;
     });
-    const nested = yield* makeRepository("t3-submodule-nested-");
-    const library = yield* makeRepository("t3-submodule-library-");
-    const addSubmodule = (cwd: string, url: string, name: string) =>
-      git(cwd, ["-c", "protocol.file.allow=always", "submodule", "add", url, name]).pipe(
-        Effect.andThen(git(cwd, ["commit", "-m", `add ${name}`])),
+    // Populate the standard gitdir and gitlink layout without Git for Windows' submodule shell.
+    const populateSubmodule = Effect.fn("populateSubmodule")(function* (
+      parent: string,
+      parentGitDir: string,
+      name: string,
+    ) {
+      const cwd = path.join(parent, name);
+      const gitDir = path.join(parentGitDir, "modules", name);
+      yield* fileSystem.makeDirectory(cwd);
+      yield* fileSystem.makeDirectory(path.dirname(gitDir), { recursive: true });
+      yield* initializeRepository(cwd, gitDir);
+      return { cwd, gitDir };
+    });
+    const recordSubmodule = Effect.fn("recordSubmodule")(function* (parent: string, name: string) {
+      const head = yield* git(path.join(parent, name), ["rev-parse", "HEAD"]);
+      yield* fileSystem.writeFileString(
+        path.join(parent, ".gitmodules"),
+        `[submodule "${name}"]\n\tpath = ${name}\n\turl = ./${name}\n`,
       );
-    yield* addSubmodule(library, nested, "nested");
-    const root = yield* makeRepository("t3-submodule-root-");
-    yield* addSubmodule(root, library, "library");
-    yield* git(root, [
-      "-c",
-      "protocol.file.allow=always",
-      "submodule",
-      "update",
-      "--init",
-      "--recursive",
-    ]);
+      yield* git(parent, ["add", ".gitmodules"]);
+      yield* git(parent, [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        `160000,${head.stdout.trim()},${name}`,
+      ]);
+      yield* git(parent, ["commit", "-m", `add ${name}`]);
+    });
+
+    const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-submodule-root-" });
+    yield* initializeRepository(root);
+    const library = yield* populateSubmodule(root, path.join(root, ".git"), "library");
+    yield* populateSubmodule(library.cwd, library.gitDir, "nested");
+    yield* recordSubmodule(library.cwd, "nested");
+    yield* recordSubmodule(root, "library");
     const files = ["file.txt", "library/file.txt", "library/nested/file.txt"].map((file) =>
       path.join(root, file),
     );
