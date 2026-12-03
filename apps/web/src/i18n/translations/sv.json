@@ -22118,5 +22118,30 @@
   "705521aef399b4fe": "Granskningskommentarerna har publicerats, men rösten har inte bekräftats",
   "87cf82b7892a83d5": "Vissa granskningskommentarer publicerades inte",
   "c195cb3fc2835367": "Värden kan ha tagit emot fler delar av granskningen. Uppdatera och kontrollera pull requesten innan du försöker igen för att undvika dubbletter.",
-  "989ff012ff56fd1f": "Jag har kontrollerat pull requesten. Tillåt nytt försök"
+  "989ff012ff56fd1f": "Jag har kontrollerat pull requesten. Tillåt nytt försök",
+  "21e3ad9de9b2882b": [
+    "Använd ",
+    ["list"],
+    ", ",
+    ["listExplicit"],
+    ", ",
+    ["enable"],
+    " eller ",
+    ["disable"],
+    "."
+  ],
+  "33c0777a2ec99341": "Ändringarna gäller alla sessioner i den här OpenCode-arbetsytan tills OpenCode läses in på nytt eller startas om. Inga konfigurationsfiler ändras.",
+  "b9d7dbc4d551958a": "För att hantera MCP krävs OpenCode V2 och en arbetsyta.",
+  "385ce8e37c1ab782": "Ta bort bilagorna innan du kör ett MCP-kommando.",
+  "9b8052ff672a7d94": "Sök efter MCP-servrar",
+  "a029645b8920da79": "Sök efter servrar…",
+  "4804e6f870c6a182": "Inga matchande servrar.",
+  "0fbe473cd1847cb6": "Inga MCP-servrar har konfigurerats för den här arbetsytan.",
+  "f0fb63dfc415ceb0": "Autentisering krävs. Logga in med /mcps i OpenCode.",
+  "30b133720579fb9e": "Uppdaterar MCP-anslutningar…",
+  "0312322e51fa51ac": "Behörighet att hantera leverantörer krävs för att ändra anslutningar.",
+  "d11beda88dc3fc1a": "MCP-servrar",
+  "66029954dc3532cb": "MCP-servrar",
+  "967114a0e0bec53c": "Konfigurerade MCP-servrar",
+  "871fb3b9d83440ce": "Hantera MCP-anslutningar för den här arbetsytan"
 }
