@@ -22250,5 +22250,9 @@
       }
     }
   ],
-  "eb90ea210a721058": ["fork no oficial de ", ["upstream"]]
+  "eb90ea210a721058": ["fork no oficial de ", ["upstream"]],
+  "705521aef399b4fe": "Comentarios de revisión publicados; voto sin confirmar",
+  "87cf82b7892a83d5": "No se publicaron algunos comentarios de revisión",
+  "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
+  "989ff012ff56fd1f": "Ya revisé la solicitud; permitir reintento"
 }

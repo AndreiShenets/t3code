@@ -12855,5 +12855,13 @@
   "0ee67c40e79362f8": "Arbeitsordner fehlt",
   "2df76011417604dd": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
   "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
-  "6837963e9a802a65": "Aktueller Ordner"
+  "6837963e9a802a65": "Aktueller Ordner",
+  "8024f2fe27b642d0": "Review-Feedback veröffentlicht, Stimme nicht bestätigt.",
+  "e688b817fcfe852c": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht.",
+  "5ec8619e8caee24c": "Ich habe die Pull Request geprüft; erneuten Versuch erlauben",
+  "3c7307df7aea0036": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
+  "39ef61d19684ff19": "Mit Vorschlägen genehmigt",
+  "9f39bf685b4e40e8": "Warten auf Autor",
+  "4cd8dea320a6cd6e": "Abgelehnt",
+  "d46cf97136bf0636": "Keine Stimme"
 }

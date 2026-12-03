@@ -12863,5 +12863,13 @@
   "0ee67c40e79362f8": "Dossier de travail introuvable",
   "2df76011417604dd": "Cette conversation continuera dans un dossier vide. Son historique reste ici.",
   "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
-  "6837963e9a802a65": "Dossier actuel"
+  "6837963e9a802a65": "Dossier actuel",
+  "8024f2fe27b642d0": "Commentaires de revue publiés ; vote non confirmé.",
+  "e688b817fcfe852c": "Certains commentaires de revue n’ont pas été publiés.",
+  "5ec8619e8caee24c": "J’ai vérifié la pull request ; autoriser une nouvelle tentative",
+  "3c7307df7aea0036": "L’hébergeur a peut-être accepté d’autres éléments de cette revue. Actualisez et vérifiez la pull request avant de réessayer pour éviter les doublons.",
+  "39ef61d19684ff19": "Approuvé avec suggestions",
+  "9f39bf685b4e40e8": "En attente de l’auteur",
+  "4cd8dea320a6cd6e": "Rejeté",
+  "d46cf97136bf0636": "Aucun vote"
 }
