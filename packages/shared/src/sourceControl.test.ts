@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getPullRequestActorName, isSshRemoteUrl } from "./sourceControl.ts";
+import { getPullRequestActorName, isSshRemoteUrl, userlessScpRemoteHost } from "./sourceControl.ts";
 
 describe("getPullRequestActorName", () => {
   it("shows a known name instead of an opaque account ID", () => {
@@ -54,9 +54,11 @@ describe("isSshRemoteUrl", () => {
     "C:repo.git",
     "ssh.dev.azure.com :v3/Org/MyProject/MyRepo",
     "-oProxyCommand=x@github.com:owner/repo.git",
+    "-oProxyCommand=x:owner/repo.git",
     "@github.com:owner/repo.git",
     ".\\dir@github.com:owner/repo",
   ])("does not read %s as SSH", (remoteUrl) => {
     expect(isSshRemoteUrl(remoteUrl)).toBe(false);
+    expect(userlessScpRemoteHost(remoteUrl)).toBeNull();
   });
 });
