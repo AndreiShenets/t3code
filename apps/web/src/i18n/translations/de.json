@@ -22372,5 +22372,18 @@
   "4d9badb7b6eef288": "Leerraumzeichen anzeigen",
   "02862b2fb834c0c0": "Leerzeichen als Punkte und Tabulatoren als Pfeile in Datei- und Diff-Ansichten anzeigen.",
   "efec9a15447ce789": "Anzeige der Leerraumzeichen auf Standard zurücksetzen",
-  "6744f5461ba8328f": "Leerzeichen Tabs Punkte Pfeile unsichtbar Einrückung Datei Diff Ansichten"
+  "6744f5461ba8328f": "Leerzeichen Tabs Punkte Pfeile unsichtbar Einrückung Datei Diff Ansichten",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " geprüfte Datei ausgeblendet"],
+        "other": [["count"], " geprüfte Dateien ausgeblendet"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Geprüfte Dateien ausblenden",
+  "19b63b33f06a34ff": "Geprüfte Dateien anzeigen",
+  "bdc035394c3b5ecb": "Die aktuellen Filter blenden alle Dateien aus."
 }

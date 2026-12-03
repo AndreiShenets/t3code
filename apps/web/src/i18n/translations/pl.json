@@ -23912,5 +23912,18 @@
   "4d9badb7b6eef288": "Show whitespace characters",
   "02862b2fb834c0c0": "Show spaces as dots and tabs as arrows in file and diff views.",
   "efec9a15447ce789": "Reset show whitespace characters to default",
-  "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views"
+  "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reviewed file hidden"],
+        "other": [["count"], " reviewed files hidden"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Hide reviewed files",
+  "19b63b33f06a34ff": "Show reviewed files",
+  "bdc035394c3b5ecb": "All files are hidden by the current filters."
 }

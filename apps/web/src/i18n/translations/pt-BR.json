@@ -22318,5 +22318,18 @@
   "4d9badb7b6eef288": "Exibir caracteres de espaço em branco",
   "02862b2fb834c0c0": "Exibe espaços como pontos e tabulações como setas nas visualizações de arquivos e diferenças.",
   "efec9a15447ce789": "Restaurar a exibição padrão dos caracteres de espaço em branco",
-  "6744f5461ba8328f": "espaços tabulações pontos setas invisíveis recuo arquivo diferenças visualizações"
+  "6744f5461ba8328f": "espaços tabulações pontos setas invisíveis recuo arquivo diferenças visualizações",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " arquivo revisado oculto"],
+        "other": [["count"], " arquivos revisados ocultos"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Ocultar arquivos revisados",
+  "19b63b33f06a34ff": "Mostrar arquivos revisados",
+  "bdc035394c3b5ecb": "Os filtros atuais ocultam todos os arquivos."
 }

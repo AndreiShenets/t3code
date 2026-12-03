@@ -22304,5 +22304,18 @@
   "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
   "02862b2fb834c0c0": "Muestra espacios como puntos y tabulaciones como flechas en las vistas de archivos y diferencias.",
   "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
-  "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas"
+  "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " archivo revisado oculto"],
+        "other": [["count"], " archivos revisados ocultos"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Ocultar archivos revisados",
+  "19b63b33f06a34ff": "Mostrar archivos revisados",
+  "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos."
 }
