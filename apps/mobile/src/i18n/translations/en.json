@@ -12645,5 +12645,7 @@
   "b9d7dbc4d551958a": "MCP management requires OpenCode V2 and a workspace.",
   "be0b1a00fc8a45a7": "MCP command",
   "385ce8e37c1ab782": "Remove attachments before running an MCP command.",
-  "871fb3b9d83440ce": "Manage MCP connections for this workspace"
+  "871fb3b9d83440ce": "Manage MCP connections for this workspace",
+  "449d7c48b8113f6a": "Today",
+  "372dedf5f8ad5111": "Today since midnight"
 }

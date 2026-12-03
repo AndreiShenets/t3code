@@ -255,6 +255,7 @@ export class UsageAggregator {
     readonly provider: string;
     readonly model: string;
     readonly source: string;
+    readonly upstreamProvider: string;
     readonly bucket: MutableBucket;
   } | null = null;
   #duplicatesDropped = 0;
@@ -327,7 +328,14 @@ export class UsageAggregator {
       this.#hourlyWindow === null
         ? -1
         : Math.floor((record.timestampMs - this.#hourlyWindow.sinceTimeMs) / HOUR_MS);
-    return this.#bucketFor(day, hourIndex, record.provider, record.model, source);
+    return this.#bucketFor(
+      day,
+      hourIndex,
+      record.provider,
+      record.model,
+      source,
+      record.upstreamProvider ?? "",
+    );
   }
 
   #accumulate(bucket: MutableBucket, record: UsageRecord): void {
@@ -392,6 +400,7 @@ export class UsageAggregator {
     provider: string,
     model: string,
     source: string,
+    upstreamProvider: string,
   ): MutableBucket {
     const last = this.#lastBucket;
     if (
@@ -399,6 +408,7 @@ export class UsageAggregator {
       last.day === day &&
       last.hourIndex === hourIndex &&
       last.provider === provider &&
+      last.upstreamProvider === upstreamProvider &&
       last.model === model &&
       last.source === source
     ) {
@@ -407,7 +417,7 @@ export class UsageAggregator {
     const window = this.#hourlyWindow;
     const hourStart =
       window === null ? "" : new Date(window.sinceTimeMs + hourIndex * HOUR_MS).toISOString();
-    const key = `${day}\u0000${hourStart}\u0000${provider}\u0000${model}\u0000${source}`;
+    const key = JSON.stringify([day, hourStart, provider, model, source, upstreamProvider]);
     let bucket = this.#buckets.get(key);
     if (bucket === undefined) {
       bucket = {
@@ -426,7 +436,7 @@ export class UsageAggregator {
       };
       this.#buckets.set(key, bucket);
     }
-    this.#lastBucket = { day, hourIndex, provider, model, source, bucket };
+    this.#lastBucket = { day, hourIndex, provider, model, source, upstreamProvider, bucket };
     return bucket;
   }
 
@@ -437,20 +447,24 @@ export class UsageAggregator {
     this.#seen.clear();
     const buckets: UsageBucket[] = [];
     for (const [key, bucket] of this.#buckets) {
-      const [day = "", hourStart = "", provider = ""] = key.split("\u0000", 3);
-      const modelStart = day.length + hourStart.length + provider.length + 3;
-      const sourceSeparator = key.lastIndexOf("\u0000");
-      const model = key.slice(modelStart, sourceSeparator);
-      const sourcePath = key.slice(sourceSeparator + 1);
+      const [day, hourStart, provider, model, sourcePath, upstreamProvider] = JSON.parse(key) as [
+        UsageDay,
+        string,
+        UsageBucket["provider"],
+        string,
+        string,
+        string,
+      ];
       const category = bucket.categoryCostUsd;
       const fastCostUsd = roundUsd(bucket.fastCostUsd);
       const ultrafastCostUsd = roundUsd(bucket.ultrafastCostUsd);
       const speedPremiumUsd = roundUsd(bucket.speedPremiumUsd);
       buckets.push({
-        day: day as UsageDay,
+        day,
         ...(hourStart === "" ? {} : { hourStart }),
-        provider: provider as UsageBucket["provider"],
+        provider,
         model,
+        ...(upstreamProvider === "" ? {} : { upstreamProvider }),
         ...(sourcePath === "" ? {} : { sourcePath }),
         totals: { ...bucket.totals },
         costUsd: bucket.costUsd,
@@ -480,6 +494,7 @@ export class UsageAggregator {
         a.day.localeCompare(b.day) ||
         (a.hourStart ?? "").localeCompare(b.hourStart ?? "") ||
         a.provider.localeCompare(b.provider) ||
+        (a.upstreamProvider ?? "").localeCompare(b.upstreamProvider ?? "") ||
         a.model.localeCompare(b.model),
     );
 

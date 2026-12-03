@@ -22041,5 +22041,6 @@
   "5fd8e12b83f535c4": "Includes reported delegated-agent costs.",
   "84059354257974b9": "This environment's server can't report usage for a single thread.",
   "46112fd002da2ab2": "Thread usage",
-  "42f4f2c212b1c97c": ["Since ", ["start"], " · Includes subagents"]
+  "42f4f2c212b1c97c": ["Since ", ["start"], " · Includes subagents"],
+  "e06d5ad0cf3e00ae": "Usage: Period: Today"
 }
