@@ -22183,5 +22183,12 @@
   "19b63b33f06a34ff": "Visa granskade filer",
   "bdc035394c3b5ecb": "De aktuella filtren döljer alla filer.",
   "a18aeb350ec17a8b": "Codex-användning",
-  "4dcf5b7296eaadf5": "Källa för Codex-gränser"
+  "4dcf5b7296eaadf5": "Källa för Codex-gränser",
+  "ad53ee520e569628": "Vald fil visas trots filtret",
+  "977dc9dcf9c6d740": "Filtrera ändrade filer",
+  "88e9bcc48e0e7c11": "Filtrera filer",
+  "21075446120d457a": "Rensa filfiltret",
+  "fc717ea963027bc1": [["count"], " av ", ["total"], " inlästa filer"],
+  "b431c388c1ddb203": "Läs in fler filer",
+  "d8a7f99f353ef4e9": "Länkad fil visas trots filtret"
 }
