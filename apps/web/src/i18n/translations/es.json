@@ -22392,6 +22392,22 @@
       }
     ]
   ],
+  "bde9a6a2b89b5832": "Buscar compilación personalizada",
+  "ff1b9a3a4c5fb335": "Descargar compilación personalizada",
+  "1212e3da3a8ff18f": "Instalar compilación personalizada",
+  "e8fda13de251fceb": "No hay una compilación personalizada más reciente para Windows.",
+  "c799d6552e723f6e": ["Compilación personalizada ", ["build"], "."],
+  "db0bfe85f6f725aa": ["Versiones de AndreiShenets/t3code. Instalada: ", ["build"], "."],
+  "6e6eb49e327b1f6b": "Versiones de AndreiShenets/t3code.",
+  "5a57b92043809565": [
+    "¿Instalar la compilación personalizada ",
+    ["build"],
+    "? T3 Code se cerrará y abrirá el instalador de Windows. Se interrumpirán los agentes en ejecución."
+  ],
+  "d1c329266928ad02": "Error al actualizar la compilación personalizada",
+  "ac5f82b6c23b35df": "Volver a comprobar",
+  "b135ac218f849ee0": "Compilación personalizada",
+  "9907342f4753e419": ["Compilación personalizada: ", ["status"]],
   "21e3ad9de9b2882b": [
     "Usa ",
     ["list"],

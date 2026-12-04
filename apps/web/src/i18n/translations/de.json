@@ -22460,6 +22460,22 @@
       }
     ]
   ],
+  "bde9a6a2b89b5832": "Nach benutzerdefiniertem Build suchen",
+  "ff1b9a3a4c5fb335": "Benutzerdefinierten Build herunterladen",
+  "1212e3da3a8ff18f": "Benutzerdefinierten Build installieren",
+  "e8fda13de251fceb": "Kein neuerer benutzerdefinierter Windows-Build verfügbar.",
+  "c799d6552e723f6e": ["Benutzerdefinierter Build ", ["build"], "."],
+  "db0bfe85f6f725aa": ["Releases von AndreiShenets/t3code. Installiert: ", ["build"], "."],
+  "6e6eb49e327b1f6b": "Releases von AndreiShenets/t3code.",
+  "5a57b92043809565": [
+    "Benutzerdefinierten Build ",
+    ["build"],
+    " installieren? T3 Code wird geschlossen und das Windows-Installationsprogramm geöffnet. Laufende Agents werden unterbrochen."
+  ],
+  "d1c329266928ad02": "Aktualisierung des benutzerdefinierten Builds fehlgeschlagen",
+  "ac5f82b6c23b35df": "Erneut prüfen",
+  "b135ac218f849ee0": "Benutzerdefinierter Build",
+  "9907342f4753e419": ["Benutzerdefinierter Build: ", ["status"]],
   "21e3ad9de9b2882b": [
     "Verwenden Sie ",
     ["list"],
