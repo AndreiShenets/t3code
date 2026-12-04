@@ -12615,6 +12615,8 @@
   "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
   "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
   "6837963e9a802a65": "Current folder",
+  "449d7c48b8113f6a": "Today",
+  "372dedf5f8ad5111": "Today since midnight",
   "21e3ad9de9b2882b": [
     "Use ",
     ["list"],
