@@ -36,6 +36,7 @@ import * as Stream from "effect/Stream";
 import * as SchemaAST from "effect/SchemaAST";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
+import * as TestConsole from "effect/testing/TestConsole";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import { sourceControlHostSecretName } from "./sourceControl/sourceControlHostSecrets.ts";
 import * as ServerConfig from "./config.ts";
@@ -150,7 +151,15 @@ function strictSecretReferencePaths(
   return [];
 }
 
-it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings", (it) => {
+const settingsTestServices = Layer.mergeAll(
+  NodeServices.layer,
+  NodeCrypto.layer,
+  TestConsole.layer,
+);
+// A transient Windows rename lock needs the real clock for the atomic write retry.
+const liveSettingsOptions = { excludeTestServices: true };
+
+it.layer(settingsTestServices, liveSettingsOptions)("server settings", (it) => {
   it.effect("serializes concurrent model preference edits without cancelling duplicate adds", () =>
     Effect.gen(function* () {
       const service = yield* ServerSettingsModule.ServerSettingsService;
@@ -3350,7 +3359,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
   );
 });
 
-it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
+it.layer(settingsTestServices, liveSettingsOptions)(
   "server settings under a managed policy",
   (it) => {
     const policy: ManagedPolicyDocument = {
@@ -3631,7 +3640,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
   },
 );
 
-it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
+it.layer(settingsTestServices, liveSettingsOptions)(
   "server settings under a provider policy",
   (it) => {
     const claude = ProviderDriverKind.make("claudeAgent");
@@ -3856,7 +3865,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
   },
 );
 
-it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
+it.layer(settingsTestServices, liveSettingsOptions)(
   "server settings under a runtime mode ceiling",
   (it) => {
     const claude = ProviderDriverKind.make("claudeAgent");
