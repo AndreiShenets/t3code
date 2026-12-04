@@ -22408,6 +22408,10 @@
       }
     ]
   ],
+  "4d9badb7b6eef288": "Exibir caracteres de espaço em branco",
+  "02862b2fb834c0c0": "Exibe espaços como pontos e tabulações como setas nas visualizações de arquivos e diferenças.",
+  "efec9a15447ce789": "Restaurar a exibição padrão dos caracteres de espaço em branco",
+  "6744f5461ba8328f": "espaços tabulações pontos setas invisíveis recuo arquivo diferenças visualizações",
   "dab12df0cf8228c0": "Abrir arquivo na cópia de trabalho atual",
   "bb9d6586f64d5d33": "Este arquivo está fora da cópia de trabalho do projeto.",
   "8b1104bea547a5fe": "Cópia de trabalho atual. As alterações são salvas automaticamente.",

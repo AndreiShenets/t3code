@@ -24004,6 +24004,10 @@
       }
     ]
   ],
+  "4d9badb7b6eef288": "Show whitespace characters",
+  "02862b2fb834c0c0": "Show spaces as dots and tabs as arrows in file and diff views.",
+  "efec9a15447ce789": "Reset show whitespace characters to default",
+  "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
   "dab12df0cf8228c0": "Open file in current checkout",
   "bb9d6586f64d5d33": "This file is outside the project checkout.",
   "8b1104bea547a5fe": "Current checkout. Changes are saved automatically.",

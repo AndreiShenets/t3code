@@ -22392,6 +22392,10 @@
       }
     ]
   ],
+  "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
+  "02862b2fb834c0c0": "Muestra espacios como puntos y tabulaciones como flechas en las vistas de archivos y diferencias.",
+  "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
+  "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas",
   "dab12df0cf8228c0": "Abrir archivo en la copia de trabajo actual",
   "bb9d6586f64d5d33": "Este archivo está fuera de la copia de trabajo del proyecto.",
   "8b1104bea547a5fe": "Copia de trabajo actual. Los cambios se guardan automáticamente.",

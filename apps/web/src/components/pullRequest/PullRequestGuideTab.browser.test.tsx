@@ -70,6 +70,7 @@ it("keeps Try again inside a short panel when a failed guide has long diagnostic
     <PullRequestGuideTab
       environmentId={EnvironmentId.make("environment")}
       reference={reference}
+      headSha="head"
       title="Test pull request"
       workspaceRoot="/workspace"
       active
@@ -113,6 +114,7 @@ it("shows a failed guide read instead of the last running status", async () => {
     <PullRequestGuideTab
       environmentId={EnvironmentId.make("environment")}
       reference={reference}
+      headSha="head"
       title="Test pull request"
       workspaceRoot="/workspace"
       active
@@ -238,6 +240,7 @@ it("leaves J and K to floating layers, side chats, and IME while stepping inside
       <GuideTour
         environmentId={EnvironmentId.make("environment")}
         reference={{ ...reference, number: 2 }}
+        headSha="head"
         guide={threeStopGuide}
         banner={null}
         active
