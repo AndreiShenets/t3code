@@ -22460,6 +22460,11 @@
       }
     ]
   ],
+  "178b8ab368ccdcb2": "Sitzungskosten",
+  "5fd8e12b83f535c4": "Enthält gemeldete Kosten delegierter Agents.",
+  "84059354257974b9": "Der Server dieser Umgebung kann keine Nutzung für einen einzelnen Thread melden.",
+  "46112fd002da2ab2": "Thread-Nutzung",
+  "42f4f2c212b1c97c": ["Seit ", ["start"], " · Inklusive Subagents"],
   "ad53ee520e569628": "Ausgewählte Datei trotz Filter angezeigt",
   "977dc9dcf9c6d740": "Geänderte Dateien filtern",
   "88e9bcc48e0e7c11": "Dateien filtern",

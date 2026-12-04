@@ -522,7 +522,15 @@ it.effect("shell groups read distinct threads once and keep each event's own seq
       ) RETURNING sequence
     `.pipe(Effect.map(([row]) => row!.sequence));
     const shell = (id: string, archivedAt: string | null = null) =>
-      ({ id: ThreadId.make(id), archivedAt }) as unknown as OrchestrationV2ThreadShell;
+      ({
+        id: ThreadId.make(id),
+        archivedAt,
+        lineage: {
+          parentThreadId: null,
+          relationshipToParent: null,
+          rootThreadId: ThreadId.make(id),
+        },
+      }) as unknown as OrchestrationV2ThreadShell;
     const project = {
       id: ProjectId.make("project:group"),
     } as unknown as OrchestrationProjectShell;
@@ -652,7 +660,11 @@ it.effect("shell resume keeps a repeated unpin receipt from a later replay batch
         ) RETURNING sequence
       `.pipe(Effect.map(([row]) => row!.sequence)),
     );
-    const shell = { id: threadId, archivedAt: null } as unknown as OrchestrationV2ThreadShell;
+    const shell = {
+      id: threadId,
+      archivedAt: null,
+      lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
+    } as unknown as OrchestrationV2ThreadShell;
     const items = yield* subscribeOrchestrationV2Shell({
       afterSequence: sequences[0]!,
       requestCompletionMarker: true,

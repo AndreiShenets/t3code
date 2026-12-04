@@ -22392,6 +22392,11 @@
       }
     ]
   ],
+  "178b8ab368ccdcb2": "Costo de la sesión",
+  "5fd8e12b83f535c4": "Incluye los costos informados de los agentes delegados.",
+  "84059354257974b9": "El servidor de este entorno no puede informar del uso de un solo hilo.",
+  "46112fd002da2ab2": "Uso del hilo",
+  "42f4f2c212b1c97c": ["Desde ", ["start"], " · Incluye subagentes"],
   "ad53ee520e569628": "Se muestra el archivo seleccionado aunque no coincida con el filtro",
   "977dc9dcf9c6d740": "Filtrar archivos modificados",
   "88e9bcc48e0e7c11": "Filtrar archivos",
