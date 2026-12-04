@@ -472,6 +472,9 @@ it("explains a branch diff whose only changes are hidden test files", async () =
     </RegistryContext.Provider>,
   );
   await expect.element(screen.getByText(path, { exact: true })).toBeVisible();
+  await screen.getByRole("searchbox", { name: "Filter files" }).fill("no-such-file");
+  await expect.element(screen.getByText("No matching files.")).toBeVisible();
+  await screen.getByRole("button", { name: "Clear file filter" }).click();
   await userEvent.click(screen.getByRole("button", { name: "Hide test files", exact: true }));
   await expect.element(screen.getByText(path, { exact: true })).not.toBeInTheDocument();
   await expect.element(screen.getByText("1 test file hidden", { exact: true })).toBeVisible();
@@ -515,6 +518,11 @@ it.each([false, true])(
     await expect.element(loadedToggle).toHaveAttribute("aria-expanded", "true");
     await expect.element(screen.getByText("after", { exact: true })).toBeVisible();
     await userEvent.click(loadedToggle);
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+    await screen.getByRole("searchbox", { name: "Filter files" }).fill("no-such-file");
+    await expect.element(screen.getByText("No matching files.")).toBeVisible();
+    await expect.element(toggle).not.toBeInTheDocument();
+    await screen.getByRole("button", { name: "Clear file filter" }).click();
     await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
   },
 );
