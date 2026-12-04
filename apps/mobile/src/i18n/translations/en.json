@@ -12614,5 +12614,13 @@
   "0ee67c40e79362f8": "Workspace folder missing",
   "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
   "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
-  "6837963e9a802a65": "Current folder"
+  "6837963e9a802a65": "Current folder",
+  "8024f2fe27b642d0": "Review feedback posted; vote not confirmed.",
+  "e688b817fcfe852c": "Some review feedback was not posted.",
+  "5ec8619e8caee24c": "I checked the PR; allow retry",
+  "3c7307df7aea0036": "The host may have accepted more of this review. Refresh and check the PR before retrying to avoid duplicates.",
+  "39ef61d19684ff19": "Approved with suggestions",
+  "9f39bf685b4e40e8": "Waiting for author",
+  "4cd8dea320a6cd6e": "Rejected",
+  "d46cf97136bf0636": "No vote"
 }

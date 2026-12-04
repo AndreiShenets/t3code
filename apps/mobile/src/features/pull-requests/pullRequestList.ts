@@ -17,6 +17,7 @@ import {
 import { msg, plural, part } from "gt-react-native";
 import type { PullRequestListControls } from "../../persistence/mobile-preferences";
 import { foldPullRequestCompletionSearch } from "@t3tools/shared/pullRequestComposerTrigger";
+import { getPullRequestActorName } from "@t3tools/shared/sourceControl";
 import { compareTimestamps } from "../../lib/time";
 import { m, type MessageResolver } from "../../i18n/messages";
 
@@ -219,6 +220,7 @@ export function pullRequestListRowsAreEqual(
       previous.reviewDecision === next.reviewDecision &&
       previous.viewerReviewRequested === next.viewerReviewRequested &&
       previous.author?.login === next.author?.login &&
+      previous.author?.name === next.author?.name &&
       previous.author?.avatarUrl === next.author?.avatarUrl &&
       previous.stack?.position === next.stack?.position &&
       previous.stack?.size === next.stack?.size &&
@@ -415,6 +417,11 @@ export function toggledPullRequestLabels(selected: readonly string[], label: str
 
 export function pullRequestListFacets(entries: readonly PullRequestListEntry[]) {
   return {
+    authorNames: Object.fromEntries(
+      entries.flatMap((entry) =>
+        entry.author ? [[entry.author.login, getPullRequestActorName(entry.author)]] : [],
+      ),
+    ),
     authors: distinctIgnoringCase(
       entries.flatMap((entry) => (entry.author ? [entry.author.login] : [])),
     ).sort((a, b) => a.localeCompare(b)),
@@ -481,7 +488,7 @@ export function filterPullRequestList<
     if (filters.excludedLabels?.some((label) => labels.has(normalize(label)))) return false;
     if (words.length && localSearchHosts.has(viewerKey)) {
       const text =
-        `${entry.repository} #${entry.number} ${entry.title} ${entry.author?.login ?? ""} ${entry.headBranch} ${entry.baseBranch} ${entry.labels.map((label) => label.name).join(" ")}`
+        `${entry.repository} #${entry.number} ${entry.title} ${entry.author?.login ?? ""} ${entry.author?.name ?? ""} ${entry.headBranch} ${entry.baseBranch} ${entry.labels.map((label) => label.name).join(" ")}`
           .normalize("NFC")
           .toLowerCase();
       if (!words.every((word) => text.includes(word))) return false;
