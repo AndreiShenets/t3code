@@ -299,7 +299,11 @@ const decodeCachedSources = Schema.decodeUnknownOption(
 export class UsageService extends Context.Service<
   UsageService,
   {
-    readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
+    /** With `sessionIds`, keeps only records of those native sessions; `input.threadId` names them. */
+    readonly readSummary: (
+      input: UsageSummaryInput,
+      sessionIds?: ReadonlyArray<string>,
+    ) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
   }
 >()("t3/usage/UsageService") {}
@@ -1602,6 +1606,7 @@ export const make = Effect.gen(function* () {
     input: UsageSummaryInput,
     settings: ServerSettingsValue,
     provisional: boolean,
+    sessionFilter: ReadonlySet<string> | null,
   ) {
     if (input.sinceDay > input.untilDay) {
       return yield* new UsageReadError({
@@ -1647,7 +1652,7 @@ export const make = Effect.gen(function* () {
     // On a restarted server before the large scan cache is parsed, answer a provisional daily
     // read straight from the persisted summary snapshot (validated against scan/rates cache stat)
     // and warm the raw caches in the background for the follow-up exact scan.
-    if (provisional && input.resolution !== "hour" && !scanCacheLoaded) {
+    if (sessionFilter === null && provisional && input.resolution !== "hour" && !scanCacheLoaded) {
       yield* ensurePersistedSummariesLoaded;
       const saved = persistedSummaries.get(persistedSummaryKey(input, settings))?.summary;
       if (saved !== undefined && persistedSummaryMeta !== null) {
@@ -1699,7 +1704,7 @@ export const make = Effect.gen(function* () {
 
     yield* ensureScanCacheLoaded;
     const maxStaleMs = provisional ? undefined : input.maxStaleMs;
-    if (maxStaleMs !== undefined && maxStaleMs > 0) {
+    if (sessionFilter === null && maxStaleMs !== undefined && maxStaleMs > 0) {
       yield* loadSavedRates;
       const cachedSummary = summaryCache.get(
         summaryCacheKey(input, settings, ratesVersion, fileCacheVersion),
@@ -2100,6 +2105,7 @@ export const make = Effect.gen(function* () {
       for (const file of filesByDir[index] ?? []) {
         const cached = activeCachedFiles.get(file);
         const canUseRollup =
+          sessionFilter === null &&
           isDaily &&
           cached !== undefined &&
           isIsolatedCachedFile(cached) &&
@@ -2158,6 +2164,7 @@ export const make = Effect.gen(function* () {
         const eventOccurrences = new Map<string, number>();
         for (const rawRecord of records) {
           const record = correctedRecord(rawRecord);
+          if (sessionFilter !== null && !sessionFilter.has(record.sessionId)) continue;
           let usageRecord = record;
           if (
             sharedSessionProviders.has(record.provider) &&
@@ -2277,10 +2284,12 @@ export const make = Effect.gen(function* () {
       pricing: summaryPricing,
       scanDurationMs: Math.max(0, finishedAtMs - startedAtMs),
       ...(input.modelFilter === undefined ? {} : { modelFilter: input.modelFilter }),
+      ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
       accessRequests: pendingAccessRequests,
     } satisfies UsageSummary;
 
     const isSettledSummary =
+      sessionFilter === null &&
       !fromMemory &&
       !staleFileSnapshot &&
       scanFileCacheVersion === fileCacheVersion &&
@@ -2312,11 +2321,12 @@ export const make = Effect.gen(function* () {
     input: UsageSummaryInput,
     settings: ServerSettingsValue,
     provisional: boolean,
+    sessionFilter: ReadonlySet<string> | null,
   ) {
-    const { summary, fromMemory } = yield* scanSummary(input, settings, provisional);
+    const { summary, fromMemory } = yield* scanSummary(input, settings, provisional, sessionFilter);
     // With nothing marked refreshing the client would keep a saved answer as final.
     return fromMemory && !summary.sources.some((source) => source.refreshing === true)
-      ? (yield* scanSummary(input, settings, false)).summary
+      ? (yield* scanSummary(input, settings, false, sessionFilter)).summary
       : summary;
   });
 
@@ -2326,6 +2336,7 @@ export const make = Effect.gen(function* () {
     input: UsageSummaryInput,
     settings: ServerSettingsValue,
     provisional: boolean,
+    sessionFilter: ReadonlySet<string> | null,
   ): string =>
     JSON.stringify([
       input.timeZone,
@@ -2338,18 +2349,22 @@ export const make = Effect.gen(function* () {
       input.awaitRefresh === true,
       provisional,
       input.modelFilter ?? null,
+      input.threadId ?? null,
+      sessionFilter === null ? null : [...sessionFilter].toSorted(),
       !provisional ? (input.maxStaleMs ?? 0) : 0,
     ]);
 
   const readSummary = Effect.fn("UsageService.readSummary")(function* (
     requested: UsageSummaryInput,
+    requestedSessionIds?: ReadonlyArray<string>,
   ) {
+    const sessionFilter = requestedSessionIds === undefined ? null : new Set(requestedSessionIds);
     const { modelFilter: requestedFilter, ...unfiltered } = requested;
     const modelFilter = canonicalModelFilter(requestedFilter);
     const input = modelFilter === undefined ? unfiltered : { ...unfiltered, modelFilter };
     const settings = yield* readSettings;
     const provisional = input.provisional === true && input.awaitRefresh !== true;
-    const key = scanKey(input, settings, provisional);
+    const key = scanKey(input, settings, provisional, sessionFilter);
     const deferred = yield* Effect.uninterruptible(
       Effect.gen(function* () {
         const existing = inflightScans.get(key);
@@ -2360,7 +2375,7 @@ export const make = Effect.gen(function* () {
         inflightScans.set(key, created);
         // Detach so caller departure cannot cancel shared scans; finished scans warm the cache.
         // Register writes before releasing waiters, but start writing after delivering their summary.
-        yield* readWindow(input, settings, provisional).pipe(
+        yield* readWindow(input, settings, provisional, sessionFilter).pipe(
           Effect.onExit((exit) =>
             Effect.sync(() => inflightScans.delete(key)).pipe(
               Effect.andThen(Exit.isSuccess(exit) ? schedulePersist : Effect.void),
