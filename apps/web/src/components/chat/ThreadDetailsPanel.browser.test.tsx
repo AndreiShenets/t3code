@@ -309,6 +309,7 @@ function Panel({
         showOpenInPicker={false}
         openInShortcutEnabled={false}
         gitCwd={state.folder}
+        mcpProvider={null}
         workspaceMutationId={null}
         isGitRepo={isGitRepo}
         offersWorkspaceModes={offersWorkspaceModes}

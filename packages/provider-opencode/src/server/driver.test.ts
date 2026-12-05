@@ -694,6 +694,54 @@ it.layer(Layer.mergeAll(layer, Layer.succeed(OpenCodeRuntime.OpenCodeRuntime, op
 );
 
 it.layer(layerUpdate)("OpenCodeDriver updates", (it) => {
+  it.effect("rejects MCP controls on OpenCode 1 without starting a server", () =>
+    Effect.gen(function* () {
+      versionOutput.current = "1.14.19\n";
+      serverStarts.length = 0;
+      const instance = yield* create({}, noHttp);
+      const mcp = instance.mcpManagement!;
+      assert.strictEqual((yield* mcp.list("/work").pipe(Effect.flip)).reason, "unsupported");
+      assert.strictEqual(
+        (yield* mcp
+          .setEnabled({ cwd: "/work", server: "context7", enabled: true })
+          .pipe(Effect.flip)).reason,
+        "unsupported",
+      );
+      assert.deepStrictEqual(serverStarts, []);
+    }).pipe(Effect.scoped),
+  );
+  it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
+    "offers no package update for an unknown version and follows a changed one on a fresh read",
+    () =>
+      Effect.gen(function* () {
+        const root = NodeFS.realpathSync(
+          NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-opencode-driver-update-")),
+        );
+        const binaryPath = npmGlobalInstall(NodePath.join(root, "v1"), ["opencode-ai"], "opencode");
+        const instance = yield* OpenCodeDriver.create({
+          instanceId: ProviderInstanceId.make("opencode-update"),
+          displayName: undefined,
+          environment: [],
+          enabled: true,
+          config: { ...OpenCodeDriver.defaultConfig(), binaryPath },
+        }).pipe(Effect.provideService(HttpClient.HttpClient, noHttp));
+
+        versionOutput.current = undefined;
+        const unknown = yield* instance.snapshot.resolveMaintenance({ fresh: true });
+        assert.isNull(unknown.update);
+        assert.isNull(unknown.packageName);
+
+        versionOutput.current = "1.18.32\n";
+        const v1 = yield* instance.snapshot.resolveMaintenance({ fresh: true });
+        assert.strictEqual(v1.packageName, "opencode-ai");
+
+        versionOutput.current = "opencode v2.0.18\n";
+        const v2 = yield* instance.snapshot.resolveMaintenance({ fresh: true });
+        assert.strictEqual(v2.packageName, "@opencode/cli");
+        assert.isNull(v2.update);
+      }),
+  );
+
   it.effect(
     "opens sessions through OpenCode 2 after the binary is upgraded in place from 1.x",
     () =>

@@ -11,6 +11,10 @@
       "types": "./src/searchQueryHistory.ts",
       "default": "./src/searchQueryHistory.ts"
     },
+    "./mcpCommands": {
+      "types": "./src/mcpCommands.ts",
+      "default": "./src/mcpCommands.ts"
+    },
     "./pull-request-diff-fold": {
       "types": "./src/pullRequestDiffFold.ts",
       "default": "./src/pullRequestDiffFold.ts"

@@ -34,6 +34,7 @@ describe("thread details items", () => {
       "environment",
       "openIn",
       "scripts",
+      "mcp",
       "branch",
       "git",
       "repositories",
