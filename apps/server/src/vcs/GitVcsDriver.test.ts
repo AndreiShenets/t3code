@@ -217,6 +217,8 @@ it.effect.each(["interrupt", "timeout", "success"] as const)(
         Effect.sync(() =>
           NodeNet.createServer((socket) => {
             sockets.add(socket);
+            // Windows resets this socket when the Git filter exits or is interrupted.
+            socket.on("error", (error) => assert.propertyVal(error, "code", "ECONNRESET"));
             connected.resolve(socket);
             // Git can run the filter again while refreshing the staged entry.
             if (released) socket.end();
@@ -688,10 +690,16 @@ it.effect.each([
   {
     name: "a clean filter now applies through info/attributes",
     reuses: false,
-    change: ({ git, write }: CaptureIndexChange) =>
-      write(".git/info/attributes", "*.txt filter=upper\n").pipe(
-        Effect.andThen(git(["config", "filter.upper.clean", "tr a-z A-Z"])),
+    setup: ({ git, write }: CaptureIndexChange) =>
+      write(
+        ".git/filter-upper.cjs",
+        'process.stdout.write(require("node:fs").readFileSync(0, "utf8").toUpperCase());\n',
+      ).pipe(
+        Effect.andThen(git(["config", "filter.upper.clean", "node .git/filter-upper.cjs"])),
+        Effect.andThen(git(["config", "filter.upper.required", "true"])),
       ),
+    change: ({ write }: CaptureIndexChange) =>
+      write(".git/info/attributes", "*.txt filter=upper\n"),
   },
   {
     name: "its conversion config changed",
@@ -1811,36 +1819,72 @@ it.effect("restores and deletes checkpoints inside populated submodules", () =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const driver = yield* GitVcsDriver.makeVcsDriverShape();
+    const liveProcess = yield* VcsProcess.VcsProcess;
+    const driver = yield* GitVcsDriver.makeVcsDriverShape().pipe(
+      Effect.provideService(VcsProcess.VcsProcess, {
+        run: (input) =>
+          input.operation === "GitVcsDriver.checkpoints.listSubmodules" &&
+          input.args.includes("foreach")
+            ? Effect.fail(
+                new VcsProcessExitError({
+                  operation: input.operation,
+                  command: input.command,
+                  cwd: input.cwd,
+                  exitCode: 128,
+                  detail: "run_command returned non-zero status for library",
+                }),
+              )
+            : liveProcess.run(input),
+      }),
+    );
     const git = (cwd: string, args: ReadonlyArray<string>) =>
       driver.execute({ operation: "test", cwd, args });
-    const makeRepository = Effect.fn("makeRepository")(function* (prefix: string) {
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix });
-      yield* git(cwd, ["init"]);
+    const initializeRepository = Effect.fn("initializeRepository")(function* (
+      cwd: string,
+      gitDir?: string,
+    ) {
+      yield* git(cwd, gitDir ? ["init", "--separate-git-dir", gitDir] : ["init"]);
       yield* git(cwd, ["config", "user.email", "test@test.com"]);
       yield* git(cwd, ["config", "user.name", "Test"]);
       yield* fileSystem.writeFileString(path.join(cwd, "file.txt"), "original\n");
       yield* git(cwd, ["add", "."]);
       yield* git(cwd, ["commit", "-m", "initial"]);
-      return cwd;
     });
-    const nested = yield* makeRepository("t3-submodule-nested-");
-    const library = yield* makeRepository("t3-submodule-library-");
-    const addSubmodule = (cwd: string, url: string, name: string) =>
-      git(cwd, ["-c", "protocol.file.allow=always", "submodule", "add", url, name]).pipe(
-        Effect.andThen(git(cwd, ["commit", "-m", `add ${name}`])),
+    // Populate the standard gitdir and gitlink layout without Git for Windows' submodule shell.
+    const populateSubmodule = Effect.fn("populateSubmodule")(function* (
+      parent: string,
+      parentGitDir: string,
+      name: string,
+    ) {
+      const cwd = path.join(parent, name);
+      const gitDir = path.join(parentGitDir, "modules", name);
+      yield* fileSystem.makeDirectory(cwd);
+      yield* fileSystem.makeDirectory(path.dirname(gitDir), { recursive: true });
+      yield* initializeRepository(cwd, gitDir);
+      return { cwd, gitDir };
+    });
+    const recordSubmodule = Effect.fn("recordSubmodule")(function* (parent: string, name: string) {
+      const head = yield* git(path.join(parent, name), ["rev-parse", "HEAD"]);
+      yield* fileSystem.writeFileString(
+        path.join(parent, ".gitmodules"),
+        `[submodule "${name}"]\n\tpath = ${name}\n\turl = ./${name}\n`,
       );
-    yield* addSubmodule(library, nested, "nested");
-    const root = yield* makeRepository("t3-submodule-root-");
-    yield* addSubmodule(root, library, "library");
-    yield* git(root, [
-      "-c",
-      "protocol.file.allow=always",
-      "submodule",
-      "update",
-      "--init",
-      "--recursive",
-    ]);
+      yield* git(parent, ["add", ".gitmodules"]);
+      yield* git(parent, [
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        `160000,${head.stdout.trim()},${name}`,
+      ]);
+      yield* git(parent, ["commit", "-m", `add ${name}`]);
+    });
+
+    const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-submodule-root-" });
+    yield* initializeRepository(root);
+    const library = yield* populateSubmodule(root, path.join(root, ".git"), "library");
+    yield* populateSubmodule(library.cwd, library.gitDir, "nested");
+    yield* recordSubmodule(library.cwd, "nested");
+    yield* recordSubmodule(root, "library");
     const files = ["file.txt", "library/file.txt", "library/nested/file.txt"].map((file) =>
       path.join(root, file),
     );
