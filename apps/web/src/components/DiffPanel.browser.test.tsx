@@ -109,8 +109,12 @@ vi.mock("~/editorPreferences", () => ({
     state.editorOpens.push(target);
     return { _tag: "Success" };
   },
+  usePreferredEditor: () => [null, () => {}],
 }));
-vi.mock("~/fileContextMenu", () => ({ useFileContextMenuHandler: () => () => {} }));
+vi.mock("~/fileContextMenu", () => ({
+  resolveFileContextMenuAbsolutePath: () => null,
+  useFileContextMenuHandler: () => () => {},
+}));
 vi.mock("~/browser/useOpenLink", () => ({ useOpenLink: () => async () => {} }));
 vi.mock("./diffs/DiffCommentAnnotation", () => ({ DiffCommentAnnotation: () => null }));
 vi.mock(import("~/assets/assetUrls"), async (original) => ({
