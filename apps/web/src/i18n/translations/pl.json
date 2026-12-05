@@ -24370,10 +24370,20 @@
     ]
   ],
   "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]],
+  "19b63b33f06a34ff": "Show reviewed files",
+  "bdc035394c3b5ecb": "All files are hidden by the current filters.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reviewed file hidden"],
+        "other": [["count"], " reviewed files hidden"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Hide reviewed files",
   "02862b2fb834c0c0": "Show spaces as dots and tabs as arrows in file and diff views.",
-  "4d9badb7b6eef288": "Show whitespace characters",
-  "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
-  "efec9a15447ce789": "Reset show whitespace characters to default",
   "0312322e51fa51ac": "Provider management permission is required to change connections.",
   "0fbe473cd1847cb6": "No configured MCP servers in this workspace.",
   "1212e3da3a8ff18f": "Install Custom Build",
@@ -24393,11 +24403,13 @@
   "385ce8e37c1ab782": "Remove attachments before running an MCP command.",
   "4804e6f870c6a182": "No matching servers.",
   "49f6c3cca80415f1": "This file is too large to edit. Showing a partial preview.",
+  "4d9badb7b6eef288": "Show whitespace characters",
   "5a57b92043809565": [
     "Install custom build ",
     ["build"],
     "? T3 Code will close and open the Windows installer. Running agents will be interrupted."
   ],
+  "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
   "6e6eb49e327b1f6b": "Releases from AndreiShenets/t3code.",
   "705521aef399b4fe": "Review feedback posted; vote not confirmed",
   "871fb3b9d83440ce": "Manage MCP connections for this workspace",
@@ -24422,6 +24434,7 @@
   "db0bfe85f6f725aa": ["Releases from AndreiShenets/t3code. Installed: ", ["build"], "."],
   "e8fda13de251fceb": "No newer custom Windows build is available.",
   "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"],
+  "efec9a15447ce789": "Reset show whitespace characters to default",
   "f0fb63dfc415ceb0": "Needs authentication. Sign in using OpenCode /mcps.",
   "ff1b9a3a4c5fb335": "Download Custom Build"
 }

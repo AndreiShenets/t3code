@@ -22846,10 +22846,20 @@
     ]
   ],
   "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"],
+  "19b63b33f06a34ff": "Afficher les fichiers examinés",
+  "bdc035394c3b5ecb": "Les filtres actuels masquent tous les fichiers.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fichier examiné masqué"],
+        "other": [["count"], " fichiers examinés masqués"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Masquer les fichiers examinés",
   "02862b2fb834c0c0": "Affiche les espaces sous forme de points et les tabulations sous forme de flèches dans les fichiers et les vues de différences.",
-  "4d9badb7b6eef288": "Afficher les caractères d’espacement",
-  "6744f5461ba8328f": "espaces tabulations points flèches invisibles retrait fichier différences affichage",
-  "efec9a15447ce789": "Rétablir l’affichage par défaut des caractères d’espacement",
   "0312322e51fa51ac": "La modification des connexions nécessite l’autorisation de gérer les fournisseurs.",
   "0fbe473cd1847cb6": "Aucun serveur MCP n’est configuré dans cet espace de travail.",
   "1212e3da3a8ff18f": "Installer la version personnalisée",
@@ -22869,11 +22879,13 @@
   "385ce8e37c1ab782": "Retirez les pièces jointes avant d’exécuter une commande MCP.",
   "4804e6f870c6a182": "Aucun serveur correspondant.",
   "49f6c3cca80415f1": "Ce fichier est trop volumineux pour être modifié. L’aperçu est partiel.",
+  "4d9badb7b6eef288": "Afficher les caractères d’espacement",
   "5a57b92043809565": [
     "Installer la version personnalisée ",
     ["build"],
     " ? T3 Code se fermera et ouvrira le programme d’installation Windows. Les agents en cours seront interrompus."
   ],
+  "6744f5461ba8328f": "espaces tabulations points flèches invisibles retrait fichier différences affichage",
   "6e6eb49e327b1f6b": "Versions d’AndreiShenets/t3code.",
   "705521aef399b4fe": "Commentaires de revue publiés ; vote non confirmé",
   "871fb3b9d83440ce": "Gérer les connexions MCP de cet espace de travail",
@@ -22898,6 +22910,7 @@
   "db0bfe85f6f725aa": ["Versions d’AndreiShenets/t3code. Version installée : ", ["build"], "."],
   "e8fda13de251fceb": "Aucune version personnalisée plus récente n’est disponible pour Windows.",
   "eb90ea210a721058": ["fork non officiel de ", ["upstream"]],
+  "efec9a15447ce789": "Rétablir l’affichage par défaut des caractères d’espacement",
   "f0fb63dfc415ceb0": "Authentification requise. Connectez-vous avec /mcps dans OpenCode.",
   "ff1b9a3a4c5fb335": "Télécharger la version personnalisée"
 }
