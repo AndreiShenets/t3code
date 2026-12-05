@@ -156,7 +156,7 @@ index 053772f55ca6ece52f0a34c4fa0f05c9a5f07bd2..3f603a3719be36ed3a9fb96bb2f3aace
 diff --git a/out/util/resEdit.js b/out/util/resEdit.js
 --- a/out/util/resEdit.js
 +++ b/out/util/resEdit.js
-@@ -29,6 +29,18 @@ async function editWindowsResources(opts) {
+@@ -29,6 +29,19 @@ async function editWindowsResources(opts) {
          patchManifestExecutionLevel(res, opts.requestedExecutionLevel, opts.file);
      }
      res.outputResource(executable);
