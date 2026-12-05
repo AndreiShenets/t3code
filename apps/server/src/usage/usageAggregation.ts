@@ -159,6 +159,7 @@ export function canonicalModelFilter(
 export interface PreAggregatedDayBucket {
   readonly day: UsageDay;
   readonly provider: UsageRecord["provider"];
+  readonly upstreamProvider?: string;
   readonly model: string;
   readonly totals: UsageTokenTotals;
   readonly costUsd: number;
@@ -199,6 +200,7 @@ export function preAggregateFileRecords(
     {
       readonly day: UsageDay;
       readonly provider: UsageRecord["provider"];
+      readonly upstreamProvider: string;
       readonly model: string;
       readonly bucket: MutableBucket;
     }
@@ -222,12 +224,14 @@ export function preAggregateFileRecords(
           ? { ...rest, model: aliasedModel }
           : { ...rest, model: aliasedModel, rateModel };
     }
-    const key = `${day}\u0000${record.provider}\u0000${record.model}`;
+    const upstreamProvider = record.upstreamProvider ?? "";
+    const key = `${day}\u0000${record.provider}\u0000${record.model}\u0000${upstreamProvider}`;
     let entry = buckets.get(key);
     if (entry === undefined) {
       entry = {
         day: day as UsageDay,
         provider: record.provider,
+        upstreamProvider,
         model: record.model,
         bucket: {
           totals: { ...EMPTY_TOTALS },
@@ -250,10 +254,11 @@ export function preAggregateFileRecords(
     if (record.sessionId.length > 0) entry.bucket.sessions.add(record.sessionId);
   }
   const result: PreAggregatedDayBucket[] = [];
-  for (const { day, provider, model, bucket } of buckets.values()) {
+  for (const { day, provider, upstreamProvider, model, bucket } of buckets.values()) {
     result.push({
       day,
       provider,
+      ...(upstreamProvider === "" ? {} : { upstreamProvider }),
       model,
       totals: { ...bucket.totals },
       costUsd: bucket.costUsd,
@@ -478,7 +483,14 @@ export class UsageAggregator {
     ) {
       return false;
     }
-    const bucket = this.#bucketFor(entry.day, -1, entry.provider, entry.model, sourcePath ?? "");
+    const bucket = this.#bucketFor(
+      entry.day,
+      -1,
+      entry.provider,
+      entry.model,
+      sourcePath ?? "",
+      entry.upstreamProvider ?? "",
+    );
     const totals = bucket.totals;
     totals.uncachedInputTokens += entry.totals.uncachedInputTokens;
     totals.cachedInputTokens += entry.totals.cachedInputTokens;
