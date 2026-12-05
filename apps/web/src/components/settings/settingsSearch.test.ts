@@ -6,6 +6,7 @@ import {
   searchSettings,
   settingsNavGroups,
   SETTINGS_NAV_LABELS,
+  SETTINGS_SEARCH_ITEMS,
   SETTINGS_SECTION_LABELS,
   type SettingsSearchItem,
 } from "./settingsSearch";
