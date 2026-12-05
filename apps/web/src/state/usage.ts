@@ -76,11 +76,14 @@ function environmentUsageStatus(
     environmentId,
     label: presentation.entry.target.label,
     isPending: result.waiting,
-    accessRequests: unansweredUsageAccessRequests({
-      canAnswer: sessionHasScope(sessionResult, AuthProvidersManageScope),
-      summary,
-      config: get(serverEnvironment.configValueAtom(environmentId)),
-    }),
+    accessRequests:
+      (summary?.accessRequests?.length ?? 0) === 0
+        ? []
+        : unansweredUsageAccessRequests({
+            canAnswer: sessionHasScope(sessionResult, AuthProvidersManageScope),
+            summary,
+            config: get(serverEnvironment.configValueAtom(environmentId)),
+          }),
     canReadDiagnostics: true,
     isConnected,
     error: result._tag === "Failure" ? m(msg("This environment could not report usage.")) : null,
@@ -167,6 +170,15 @@ export function mergeAnsweredUsage(
 
 const NO_HIDDEN_PROVIDERS: ReadonlySet<UsageProviderKind> = new Set();
 
+function sameSet<T>(a: ReadonlySet<T> | null, b: ReadonlySet<T> | null): boolean {
+  if (a === b) return true;
+  if (a === null || b === null || a.size !== b.size) return false;
+  for (const value of a) {
+    if (!b.has(value)) return false;
+  }
+  return true;
+}
+
 function withoutProviders(
   environments: readonly EnvironmentUsageStatus[],
   hiddenProviders: ReadonlySet<UsageProviderKind>,
@@ -230,8 +242,8 @@ export function useUsage(
   let current = derived;
   if (
     derived.environments !== environments ||
-    derived.selectedEnvironmentIds !== selectedEnvironmentIds ||
-    derived.hiddenProviders !== hiddenProviders
+    !sameSet(derived.selectedEnvironmentIds, selectedEnvironmentIds) ||
+    !sameSet(derived.hiddenProviders, hiddenProviders)
   ) {
     current = deriveSelection(environments, selectedEnvironmentIds, hiddenProviders);
     setDerived(current);
@@ -272,8 +284,8 @@ export function useUsage(
     answeredCount > 0 &&
     (lastAnswered?.merged !== merged ||
       lastAnswered.window !== input ||
-      lastAnswered.selection !== selectedEnvironmentIds ||
-      lastAnswered.hidden !== hiddenProviders)
+      !sameSet(lastAnswered.selection, selectedEnvironmentIds) ||
+      !sameSet(lastAnswered.hidden, hiddenProviders))
   ) {
     setLastAnswered({
       window: input,
@@ -284,7 +296,9 @@ export function useUsage(
     });
   }
   const kept =
-    lastAnswered?.selection === selectedEnvironmentIds && lastAnswered.hidden === hiddenProviders
+    lastAnswered !== null &&
+    sameSet(lastAnswered.selection, selectedEnvironmentIds) &&
+    sameSet(lastAnswered.hidden, hiddenProviders)
       ? lastAnswered
       : null;
   const fresh = { window: input, merged, environments: selectedEnvironments };
