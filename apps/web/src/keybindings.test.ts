@@ -580,6 +580,8 @@ describe("composer and pull request shortcuts", () => {
       );
     }
   });
+});
+
 describe("Usage shortcuts", () => {
   it.each(["Linux", "MacIntel"])(
     "preserves desktop numbered thread shortcuts on Usage on %s",
