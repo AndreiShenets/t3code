@@ -248,6 +248,7 @@ export function PullRequestsScreen() {
     setKnown({
       environmentId,
       source: listing,
+      authorNames: { ...(same ? known.authorNames : {}), ...facets.authorNames },
       authors: distinctIgnoringCase([...(same ? known.authors : []), ...facets.authors]).sort(),
       labels: distinctIgnoringCase([...(same ? known.labels : []), ...facets.labels]).sort(),
       labelColors: { ...facets.labelColors, ...(same ? known.labelColors : {}) },
