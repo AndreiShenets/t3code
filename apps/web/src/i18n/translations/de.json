@@ -22803,6 +22803,22 @@
     ]
   ],
   "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"],
+  "1212e3da3a8ff18f": "Benutzerdefinierten Build installieren",
+  "5a57b92043809565": [
+    "Benutzerdefinierten Build ",
+    ["build"],
+    " installieren? T3 Code wird geschlossen und das Windows-Installationsprogramm geöffnet. Laufende Agents werden unterbrochen."
+  ],
+  "6e6eb49e327b1f6b": "Releases von AndreiShenets/t3code.",
+  "9907342f4753e419": ["Benutzerdefinierter Build: ", ["status"]],
+  "ac5f82b6c23b35df": "Erneut prüfen",
+  "b135ac218f849ee0": "Benutzerdefinierter Build",
+  "bde9a6a2b89b5832": "Nach benutzerdefiniertem Build suchen",
+  "c799d6552e723f6e": ["Benutzerdefinierter Build ", ["build"], "."],
+  "d1c329266928ad02": "Aktualisierung des benutzerdefinierten Builds fehlgeschlagen",
+  "db0bfe85f6f725aa": ["Releases von AndreiShenets/t3code. Installiert: ", ["build"], "."],
+  "e8fda13de251fceb": "Kein neuerer benutzerdefinierter Windows-Build verfügbar.",
+  "ff1b9a3a4c5fb335": "Benutzerdefinierten Build herunterladen",
   "0312322e51fa51ac": "Zum Ändern von Verbindungen ist die Berechtigung zur Anbieterverwaltung erforderlich.",
   "0fbe473cd1847cb6": "In diesem Arbeitsbereich sind keine MCP-Server konfiguriert.",
   "21e3ad9de9b2882b": [
@@ -22820,16 +22836,16 @@
   "33c0777a2ec99341": "Änderungen betreffen alle Sitzungen in diesem OpenCode-Arbeitsbereich. Sie gelten, bis OpenCode neu lädt oder startet. Konfigurationsdateien bleiben unverändert.",
   "385ce8e37c1ab782": "Entfernen Sie Anhänge, bevor Sie einen MCP-Befehl ausführen.",
   "4804e6f870c6a182": "Keine passenden Server.",
+  "705521aef399b4fe": "Review-Feedback veröffentlicht, Stimme nicht bestätigt",
   "871fb3b9d83440ce": "MCP-Verbindungen für diesen Arbeitsbereich verwalten",
+  "87cf82b7892a83d5": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht",
   "967114a0e0bec53c": "Konfigurierte MCP-Server",
+  "989ff012ff56fd1f": "Ich habe die Pull Request geprüft; erneuten Versuch erlauben",
   "9b8052ff672a7d94": "MCP-Server suchen",
   "a029645b8920da79": "Server suchen…",
   "b9d7dbc4d551958a": "Für die MCP-Verwaltung sind OpenCode V2 und ein Arbeitsbereich erforderlich.",
-  "d11beda88dc3fc1a": "MCP-Server",
-  "f0fb63dfc415ceb0": "Anmeldung erforderlich. Melden Sie sich über OpenCode /mcps an.",
-  "705521aef399b4fe": "Review-Feedback veröffentlicht, Stimme nicht bestätigt",
-  "87cf82b7892a83d5": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht",
-  "989ff012ff56fd1f": "Ich habe die Pull Request geprüft; erneuten Versuch erlauben",
   "c195cb3fc2835367": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
-  "eb90ea210a721058": ["inoffizieller ", ["upstream"], "-Fork"]
+  "d11beda88dc3fc1a": "MCP-Server",
+  "eb90ea210a721058": ["inoffizieller ", ["upstream"], "-Fork"],
+  "f0fb63dfc415ceb0": "Anmeldung erforderlich. Melden Sie sich über OpenCode /mcps an."
 }

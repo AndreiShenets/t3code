@@ -22735,6 +22735,22 @@
     ]
   ],
   "4ffc7bec32e0b867": ["Elementos de navegación: ", ["enabled"], " de ", ["total"], " activados"],
+  "1212e3da3a8ff18f": "Instalar compilación personalizada",
+  "5a57b92043809565": [
+    "¿Instalar la compilación personalizada ",
+    ["build"],
+    "? T3 Code se cerrará y abrirá el instalador de Windows. Se interrumpirán los agentes en ejecución."
+  ],
+  "6e6eb49e327b1f6b": "Versiones de AndreiShenets/t3code.",
+  "9907342f4753e419": ["Compilación personalizada: ", ["status"]],
+  "ac5f82b6c23b35df": "Volver a comprobar",
+  "b135ac218f849ee0": "Compilación personalizada",
+  "bde9a6a2b89b5832": "Buscar compilación personalizada",
+  "c799d6552e723f6e": ["Compilación personalizada ", ["build"], "."],
+  "d1c329266928ad02": "Error al actualizar la compilación personalizada",
+  "db0bfe85f6f725aa": ["Versiones de AndreiShenets/t3code. Instalada: ", ["build"], "."],
+  "e8fda13de251fceb": "No hay una compilación personalizada más reciente para Windows.",
+  "ff1b9a3a4c5fb335": "Descargar compilación personalizada",
   "0312322e51fa51ac": "Para cambiar las conexiones se necesita permiso para gestionar proveedores.",
   "0fbe473cd1847cb6": "No hay servidores MCP configurados en este espacio de trabajo.",
   "21e3ad9de9b2882b": [
@@ -22752,16 +22768,16 @@
   "33c0777a2ec99341": "Los cambios afectan a todas las sesiones de este espacio de trabajo de OpenCode. Duran hasta que OpenCode se recarga o se reinicia. No se modifican los archivos de configuración.",
   "385ce8e37c1ab782": "Quita los archivos adjuntos antes de ejecutar un comando MCP.",
   "4804e6f870c6a182": "No hay servidores que coincidan.",
+  "705521aef399b4fe": "Comentarios de revisión publicados; voto sin confirmar",
   "871fb3b9d83440ce": "Gestionar las conexiones MCP de este espacio de trabajo",
+  "87cf82b7892a83d5": "No se publicaron algunos comentarios de revisión",
   "967114a0e0bec53c": "Servidores MCP configurados",
+  "989ff012ff56fd1f": "Ya revisé la solicitud; permitir reintento",
   "9b8052ff672a7d94": "Buscar servidores MCP",
   "a029645b8920da79": "Buscar servidores…",
   "b9d7dbc4d551958a": "Para gestionar MCP se necesitan OpenCode V2 y un espacio de trabajo.",
-  "d11beda88dc3fc1a": "Servidores MCP",
-  "f0fb63dfc415ceb0": "Se requiere autenticación. Inicia sesión con /mcps de OpenCode.",
-  "705521aef399b4fe": "Comentarios de revisión publicados; voto sin confirmar",
-  "87cf82b7892a83d5": "No se publicaron algunos comentarios de revisión",
-  "989ff012ff56fd1f": "Ya revisé la solicitud; permitir reintento",
   "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
-  "eb90ea210a721058": ["fork no oficial de ", ["upstream"]]
+  "d11beda88dc3fc1a": "Servidores MCP",
+  "eb90ea210a721058": ["fork no oficial de ", ["upstream"]],
+  "f0fb63dfc415ceb0": "Se requiere autenticación. Inicia sesión con /mcps de OpenCode."
 }
