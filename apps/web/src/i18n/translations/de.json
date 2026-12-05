@@ -22803,5 +22803,9 @@
     ]
   ],
   "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"],
+  "705521aef399b4fe": "Review-Feedback veröffentlicht, Stimme nicht bestätigt",
+  "87cf82b7892a83d5": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht",
+  "989ff012ff56fd1f": "Ich habe die Pull Request geprüft; erneuten Versuch erlauben",
+  "c195cb3fc2835367": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
   "eb90ea210a721058": ["inoffizieller ", ["upstream"], "-Fork"]
 }

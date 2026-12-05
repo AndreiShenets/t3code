@@ -13396,5 +13396,13 @@
         "other": ["Försökte kontrollera MCP-servrar ", ["count"], " gånger"]
       }
     ]
-  ]
+  ],
+  "39ef61d19684ff19": "Godkänd med förslag",
+  "3c7307df7aea0036": "Värden kan ha tagit emot fler delar av granskningen. Uppdatera och kontrollera pull requesten innan du försöker igen för att undvika dubbletter.",
+  "4cd8dea320a6cd6e": "Avvisad",
+  "5ec8619e8caee24c": "Jag har kontrollerat pull requesten. Tillåt nytt försök",
+  "8024f2fe27b642d0": "Granskningskommentarerna har publicerats, men rösten har inte bekräftats.",
+  "9f39bf685b4e40e8": "Väntar på författaren",
+  "d46cf97136bf0636": "Ingen röst",
+  "e688b817fcfe852c": "Vissa granskningskommentarer publicerades inte."
 }

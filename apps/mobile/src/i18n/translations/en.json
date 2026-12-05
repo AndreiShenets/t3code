@@ -13323,5 +13323,13 @@
         "other": ["Tried to check MCP servers ", ["count"], " times"]
       }
     ]
-  ]
+  ],
+  "39ef61d19684ff19": "Approved with suggestions",
+  "3c7307df7aea0036": "The host may have accepted more of this review. Refresh and check the PR before retrying to avoid duplicates.",
+  "4cd8dea320a6cd6e": "Rejected",
+  "5ec8619e8caee24c": "I checked the PR; allow retry",
+  "8024f2fe27b642d0": "Review feedback posted; vote not confirmed.",
+  "9f39bf685b4e40e8": "Waiting for author",
+  "d46cf97136bf0636": "No vote",
+  "e688b817fcfe852c": "Some review feedback was not posted."
 }
