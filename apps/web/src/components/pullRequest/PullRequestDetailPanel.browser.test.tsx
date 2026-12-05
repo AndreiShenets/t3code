@@ -601,7 +601,7 @@ it("uses the owning surface's tab selection across thread and panel switches", a
         visible
         composerDraftTarget={ref}
         keybindings={[]}
-        configuredPreviewUrls={[]}
+        previewScripts={undefined}
         workspaceMutationId={null}
         workspaceRevision={null}
         issuesSupported={false}

@@ -4,6 +4,7 @@ import { resolveDiffReviewPosition } from "../reviewCommentContext";
 import {
   buildFileDiffContentVersion,
   buildFileDiffIdentityKey,
+  buildFileDiffRenderKey,
   getDiffLineStat,
   getRenderablePatch,
   getRenderablePatchSections,
