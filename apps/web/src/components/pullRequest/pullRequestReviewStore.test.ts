@@ -9,7 +9,12 @@ function comment(id: string, body = id): PendingReviewComment {
 
 describe("pull request review drafts", () => {
   beforeEach(() => {
-    usePullRequestReviewStore.setState({ drafts: {}, summaries: {}, commentBodies: {}, uncertain: {} });
+    usePullRequestReviewStore.setState({
+      drafts: {},
+      summaries: {},
+      commentBodies: {},
+      uncertain: {},
+    });
   });
 
   it("removes only the line comments included in a submitted snapshot", () => {
