@@ -174,15 +174,85 @@ describe("provider workspace snapshot refresh atom", () => {
     unmount();
   });
 
-  it("does not rescan a current snapshot, and rescans once it ages past the TTL", () => {
-    vi.useFakeTimers({ now: Date.parse("2026-01-01T00:01:00.000Z") });
-    const { registry, atom, run, unmount } = setup(withSnapshot("2026-01-01T00:00:00.000Z"));
-    expect(run).not.toHaveBeenCalled();
-    vi.setSystemTime(Date.parse("2026-01-01T00:05:00.000Z"));
+  it.each(["already expired", "expires during discovery"])(
+    "retries an unchanged catalog that %s after the short cooldown",
+    async (expiry) => {
+      const start = Date.parse("2026-01-01T00:05:00.000Z");
+      vi.useFakeTimers({ now: expiry === "expires during discovery" ? start - 1 : start });
+      const stale = withSnapshot("2026-01-01T00:00:00.000Z");
+      const { registry, atom, responses, run, unmount } = setup(
+        expiry === "expires during discovery"
+          ? withSnapshot("2026-01-01T00:00:00.000Z", true)
+          : stale,
+        [
+          () => {
+            if (expiry === "expires during discovery") vi.setSystemTime(start + 1);
+            return stale;
+          },
+        ],
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(9_999);
+      registry.refresh(atom);
+      expect(run).toHaveBeenCalledTimes(1);
+      responses.push(() => withSnapshot("2026-01-01T00:05:10.000Z"));
+      await vi.advanceTimersByTimeAsync(1);
+      registry.refresh(atom);
+      expect(run).toHaveBeenCalledTimes(2);
+      unmount();
+    },
+  );
+
+  it("asks again at once when the client dropped a complete reply", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-01-01T00:00:00.000Z") });
+    const scanned = withSnapshot("2026-01-01T00:00:00.000Z");
+    const { registry, atom, run, unmount } = setup(noSnapshot, [() => scanned, () => scanned], {
+      droppedReplies: 1,
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(isProviderWorkspaceSnapshotScanning(registry.get(atom))).toBe(false);
+    registry.refresh(atom);
+    expect(run).toHaveBeenCalledTimes(2);
+    unmount();
+  });
+
+  it("keeps the TTL guard for a newly scanned catalog when the client clock is ahead", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-01-01T01:00:00.000Z") });
+    const { registry, atom, run, unmount } = setup(withSnapshot("2026-01-01T00:00:00.000Z"), [
+      () => withSnapshot("2026-01-01T00:01:00.000Z"),
+    ]);
+    await vi.advanceTimersByTimeAsync(10_000);
     registry.refresh(atom);
     expect(run).toHaveBeenCalledTimes(1);
     unmount();
   });
+  it.each([false, true])(
+    "refreshes an expired snapshot (subscription timer: %s)",
+    async (subscription) => {
+      vi.useFakeTimers({ now: Date.parse("2026-01-01T00:01:00.000Z") });
+      const current = withSnapshot("2026-01-01T00:00:00.000Z").map((entry) =>
+        subscription
+          ? {
+              ...entry,
+              workspaceSnapshots: (entry.workspaceSnapshots ?? []).map((snapshot) => ({
+                ...snapshot,
+                subscriptionAccounts: [],
+              })),
+            }
+          : entry,
+      );
+      const { registry, atom, run, unmount } = setup(current);
+      expect(run).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(240_000);
+      if (!subscription) {
+        expect(run).not.toHaveBeenCalled();
+        registry.refresh(atom);
+      }
+      expect(run).toHaveBeenCalledTimes(1);
+      unmount();
+    },
+  );
 
   it("cools down a failed scan, then retries on its own while the scan stays pending", async () => {
     vi.useFakeTimers({ now: Date.parse("2026-01-01T00:00:00.000Z") });

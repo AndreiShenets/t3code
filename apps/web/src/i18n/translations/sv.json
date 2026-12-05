@@ -22588,23 +22588,13 @@
     ]
   ],
   "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
-  "19b63b33f06a34ff": "Visa granskade filer",
-  "bdc035394c3b5ecb": "De aktuella filtren döljer alla filer.",
-  "e47903014878f2e5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " granskad fil dold"],
-        "other": [["count"], " granskade filer dolda"]
-      }
-    ]
-  ],
-  "f61c4a12d3c5db17": "Dölj granskade filer",
+  "4dcf5b7296eaadf5": "Källa för Codex-gränser",
+  "a18aeb350ec17a8b": "Codex-användning",
   "02862b2fb834c0c0": "Visa mellanslag som prickar och tabbar som pilar i fil- och diffvyer.",
   "0312322e51fa51ac": "Behörighet att hantera leverantörer krävs för att ändra anslutningar.",
   "0fbe473cd1847cb6": "Inga MCP-servrar har konfigurerats för den här arbetsytan.",
   "1212e3da3a8ff18f": "Installera anpassad version",
+  "19b63b33f06a34ff": "Visa granskade filer",
   "21e3ad9de9b2882b": [
     "Använd ",
     ["list"],
@@ -22643,6 +22633,7 @@
   "b135ac218f849ee0": "Anpassad version",
   "b9d7dbc4d551958a": "För att hantera MCP krävs OpenCode V2 och en arbetsyta.",
   "bb9d6586f64d5d33": "Filen ligger utanför projektets arbetskopia.",
+  "bdc035394c3b5ecb": "De aktuella filtren döljer alla filer.",
   "bde9a6a2b89b5832": "Sök efter anpassad version",
   "c195cb3fc2835367": "Värden kan ha tagit emot fler delar av granskningen. Uppdatera och kontrollera pull requesten innan du försöker igen för att undvika dubbletter.",
   "c799d6552e723f6e": ["Anpassad version ", ["build"], "."],
@@ -22650,9 +22641,20 @@
   "d1c329266928ad02": "Det gick inte att uppdatera den anpassade versionen",
   "dab12df0cf8228c0": "Öppna filen i den aktuella arbetskopian",
   "db0bfe85f6f725aa": ["Utgåvor från AndreiShenets/t3code. Installerad: ", ["build"], "."],
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " granskad fil dold"],
+        "other": [["count"], " granskade filer dolda"]
+      }
+    ]
+  ],
   "e8fda13de251fceb": "Det finns ingen nyare anpassad version för Windows.",
   "eb90ea210a721058": ["inofficiell fork av ", ["upstream"]],
   "efec9a15447ce789": "Återställ visning av blanktecken till standard",
   "f0fb63dfc415ceb0": "Autentisering krävs. Logga in med /mcps i OpenCode.",
+  "f61c4a12d3c5db17": "Dölj granskade filer",
   "ff1b9a3a4c5fb335": "Hämta anpassad version"
 }
