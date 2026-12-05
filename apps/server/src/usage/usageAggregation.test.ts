@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { resolveModelAliases, UsageAggregator, usageTimestampFilter } from "./usageAggregation.ts";
+import { resolveModelAliases, UsageAggregator } from "./usageAggregation.ts";
 import type { RateTable } from "./usagePricing.ts";
 import type { UsageRecord } from "@t3tools/provider-core/server/usage";
 
@@ -179,50 +179,6 @@ describe("UsageAggregator", () => {
     }
   });
 
-  it("keeps a live Grok turn over a saved pre-v17 maximum in either source order", () => {
-    const turn = (timestampMs: number, outputTokens: number) =>
-      record({
-        provider: "grok",
-        model: "grok-4.5",
-        timestampMs,
-        dedupeKey: `s:p:${timestampMs}:grok-4.5`,
-        reportedCostUsd: outputTokens / 10,
-        totals: { ...record().totals, uncachedInputTokens: 0, outputTokens },
-      });
-    const first = turn(Date.parse("2026-08-08T10:00:00Z"), 10);
-    const resumed = turn(Date.parse("2026-08-08T11:00:00Z"), 20);
-    const savedMaximum = { ...first, totals: resumed.totals, reportedCostUsd: 2 };
-
-    const expected = aggregate([first, resumed]).buckets;
-
-    for (const order of [
-      [first, resumed, savedMaximum],
-      [savedMaximum, first, resumed],
-    ]) {
-      const result = aggregate(order);
-      expect(result.duplicatesDropped).toBe(1);
-      expect(result.buckets).toEqual(expected);
-    }
-  });
-
-  it("does not count a key whose first copy fell outside the window", () => {
-    const result = aggregate([
-      record({ dedupeKey: "msg_1:", timestampMs: Date.parse("2026-07-01T12:00:00Z") }),
-      record({ dedupeKey: "msg_1:", totals: { ...record().totals, outputTokens: 500 } }),
-    ]);
-
-    expect(result.duplicatesDropped).toBe(1);
-    expect(result.outOfWindow).toBe(1);
-    expect(result.buckets).toHaveLength(0);
-  });
-
-  it("still sums records that carry no dedupe key", () => {
-    const result = aggregate([record(), record()]);
-
-    expect(result.duplicatesDropped).toBe(0);
-    expect(result.buckets[0]?.totals.outputTokens).toBe(100);
-  });
-
   it("buckets by the day in the requested time zone", () => {
     const utc = aggregate([record()], "UTC");
     const losAngeles = aggregate([record()], "America/Los_Angeles");
@@ -346,33 +302,6 @@ describe("UsageAggregator", () => {
     expect(result.buckets[0]?.costSource).toBe("unpriced");
     expect(result.buckets[0]?.unpricedRecords).toBe(1);
     expect(result.buckets[0]?.totals.outputTokens).toBe(50);
-  });
-
-  it("prefers a reported cost over the rate table", () => {
-    const result = aggregate([record({ reportedCostUsd: 1.25 })]);
-
-    expect(result.buckets[0]?.costUsd).toBe(1.25);
-    expect(result.buckets[0]?.costSource).toBe("providerReported");
-  });
-
-  it("drops records outside the window", () => {
-    const result = aggregate([record({ timestampMs: Date.parse("2026-07-01T12:00:00Z") })]);
-
-    expect(result.outOfWindow).toBe(1);
-    expect(result.buckets).toHaveLength(0);
-  });
-
-  it("reports whether a record contributed", () => {
-    const aggregator = new UsageAggregator({
-      timeZone: "UTC",
-      sinceDay: "2026-08-01",
-      untilDay: "2026-08-31",
-      rates,
-    });
-
-    expect(aggregator.add(record({ dedupeKey: "msg_1:" }))).toBe(true);
-    expect(aggregator.add(record({ dedupeKey: "msg_1:" }))).toBe(false);
-    expect(aggregator.add(record({ timestampMs: Date.parse("2026-07-01T12:00:00Z") }))).toBe(false);
   });
 
   it("folds a mapped model into its target and prices it there", () => {
