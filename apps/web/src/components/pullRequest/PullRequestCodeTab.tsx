@@ -1652,7 +1652,9 @@ function PullRequestCodeTab({
                       other: part`${{ count: displayedFileCount }} files`,
                     },
                   )}`}
-              {(fileFilter.active || hideReviewedFiles) && nextCursor !== null ? "+" : fileCountSuffix}
+              {(fileFilter.active || hideReviewedFiles) && nextCursor !== null
+                ? "+"
+                : fileCountSuffix}
             </span>
             {hiddenTestFilesLabel !== null && (files.length > 0 || nextCursor !== null) ? (
               <span className="hidden items-center gap-1.5 @2xl:flex">
