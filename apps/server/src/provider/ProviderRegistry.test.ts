@@ -1540,7 +1540,14 @@ it.layer(
         Effect.scoped,
         Effect.provide(
           ServerConfig.layerTest(process.cwd(), { prefix: "t3-late-path-" }).pipe(
-            Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+            Layer.provideMerge(
+              Layer.mergeAll(
+                Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+                Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+                NodeServices.layer,
+                NodeCrypto.layer,
+              ),
+            ),
           ),
         ),
       ),
@@ -2229,7 +2236,14 @@ it.layer(
                   prefix: "t3-provider-registry-shared-workspace-scan-",
                 }),
               ),
-              Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+              Layer.provideMerge(
+                Layer.mergeAll(
+                  Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+                  Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+                  NodeServices.layer,
+                  NodeCrypto.layer,
+                ),
+              ),
             ),
           ).pipe(Scope.provide(scope));
 
@@ -2342,7 +2356,14 @@ it.layer(
                   prefix: "t3-provider-registry-path-",
                 }),
               ),
-              Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+              Layer.provideMerge(
+                Layer.mergeAll(
+                  Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+                  Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+                  NodeServices.layer,
+                  NodeCrypto.layer,
+                ),
+              ),
             ),
           ),
         );
@@ -2449,7 +2470,14 @@ it.layer(
                 prefix: "t3-provider-registry-scan-cwd-",
               }),
             ),
-            Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+            Layer.provideMerge(
+              Layer.mergeAll(
+                Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+                Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+                NodeServices.layer,
+                NodeCrypto.layer,
+              ),
+            ),
           ),
         ).pipe(Scope.provide(scope));
 
@@ -2560,7 +2588,14 @@ it.layer(
                 prefix: "t3-provider-registry-shared-refresh-",
               }),
             ),
-            Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+            Layer.provideMerge(
+              Layer.mergeAll(
+                Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+                Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+                NodeServices.layer,
+                NodeCrypto.layer,
+              ),
+            ),
           ),
         ).pipe(Scope.provide(scope));
 
@@ -2827,7 +2862,14 @@ it.layer(
                   prefix: "t3-provider-registry-opencode-authoritative-persist-",
                 }),
               ),
-              Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+              Layer.provideMerge(
+                Layer.mergeAll(
+                  Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+                  Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+                  NodeServices.layer,
+                  NodeCrypto.layer,
+                ),
+              ),
             ),
           ).pipe(Scope.provide(scope));
 
@@ -2932,7 +2974,14 @@ it.layer(
               }),
             ),
             Layer.provideMerge(layerBackgroundPolicyAlwaysRun),
-            Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+            Layer.provideMerge(
+              Layer.mergeAll(
+                Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+                Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+                NodeServices.layer,
+                NodeCrypto.layer,
+              ),
+            ),
           ),
         ).pipe(Scope.provide(scope));
 
@@ -3065,7 +3114,14 @@ it.layer(
               return beforeSpawn.pipe(Effect.andThen(spawner.spawn(command)));
             }),
           ),
-          Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+          Layer.provideMerge(
+            Layer.mergeAll(
+              Layer.succeed(WindowsShellEnvironment, () => Effect.succeed({})),
+              Layer.succeed(HostProcess.Environment, { PATH: "C:\\Windows" }),
+              NodeServices.layer,
+              NodeCrypto.layer,
+            ),
+          ),
           Layer.provideMerge(layerBackgroundPolicyAlwaysRun),
         );
         const runtimeServices = yield* Layer.build(layerProviderRegistry).pipe(

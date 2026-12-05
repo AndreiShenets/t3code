@@ -640,7 +640,7 @@ it.effect.each([
 
     assert.deepEqual(
       spawned.map((command) => command.command),
-      [`${windowsRoot}\\System32\\reg.exe`, ...(native ? [] : [powershell])],
+      [...Array(3).fill(`${windowsRoot}\\System32\\reg.exe`), ...(native ? [] : [powershell])],
     );
     if (native) {
       assert.isTrue(Exit.isSuccess(exit));
