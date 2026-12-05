@@ -90,6 +90,7 @@ export function ThreadDetailsUsage({
       headingId="thread-details-usage-heading"
       title={borrowedCodex ? gt`Codex usage` : gt`Usage limits`}
       showHeading={borrowedCodex}
+      data-thread-details-compact-rows
     >
       <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
         {resolved?.kind === "pool" ? (
@@ -213,6 +214,7 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
       headingId="thread-details-context-heading"
       title={gt`Context window`}
       showHeading={false}
+      data-thread-details-compact-rows
     >
       <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
         <UsageRow
