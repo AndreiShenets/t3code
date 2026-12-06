@@ -29,6 +29,7 @@ import { m } from "../i18n/messages";
 export interface EnvironmentUsageStatus {
   readonly environmentId: EnvironmentId;
   readonly label: string;
+  readonly pinned: boolean;
   readonly isPending: boolean;
   readonly canReadDiagnostics: boolean;
   /** Agents still waiting for a usage access answer that this session may save. */
@@ -59,6 +60,7 @@ function environmentUsageStatus(
     return {
       environmentId,
       label: presentation.entry.target.label,
+      pinned: presentation.entry.pinned === true,
       isConnected,
       ...access,
       accessRequests: [],
@@ -75,6 +77,7 @@ function environmentUsageStatus(
   return {
     environmentId,
     label: presentation.entry.target.label,
+    pinned: presentation.entry.pinned === true,
     isPending: result.waiting,
     accessRequests:
       (summary?.accessRequests?.length ?? 0) === 0
