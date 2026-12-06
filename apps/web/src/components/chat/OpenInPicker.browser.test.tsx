@@ -324,4 +324,3 @@ describe("diff header preferred editor", () => {
     });
   });
 });
-
