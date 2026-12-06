@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { resolveModelAliases, UsageAggregator } from "./usageAggregation.ts";
+import { resolveModelAliases, UsageAggregator, usageTimestampFilter } from "./usageAggregation.ts";
 import type { RateTable } from "./usagePricing.ts";
 import type { UsageRecord } from "@t3tools/provider-core/server/usage";
 
@@ -71,6 +71,44 @@ function aggregate(
 }
 
 describe("UsageAggregator", () => {
+  it.each(["day", "hour"] as const)(
+    "separates upstream providers for the same model at %s resolution",
+    (resolution) => {
+      const result = aggregate(
+        [
+          record({ provider: "opencode", upstreamProvider: "openai" }),
+          record({ provider: "opencode", upstreamProvider: "github-copilot" }),
+          record({ provider: "opencode", upstreamProvider: "openai" }),
+          record({ provider: "opencode" }),
+        ],
+        "UTC",
+        resolution,
+      );
+      expect(result.buckets.map((bucket) => [bucket.upstreamProvider, bucket.records])).toEqual([
+        [undefined, 1],
+        ["github-copilot", 1],
+        ["openai", 2],
+      ]);
+      expect(result.buckets.every((bucket) => bucket.model === "claude-fable-5")).toBe(true);
+      expect(
+        result.buckets.find((bucket) => bucket.upstreamProvider === "openai")?.costUsd,
+      ).toBeCloseTo(0.00925);
+    },
+  );
+
+  it("requires exact bounds for hourly aggregation", () => {
+    expect(
+      () =>
+        new UsageAggregator({
+          timeZone: "UTC",
+          sinceDay: "2026-08-01",
+          untilDay: "2026-08-31",
+          resolution: "hour",
+          rates,
+        }),
+    ).toThrow("requires exact time bounds");
+  });
+
   it("splits a bucket's cost by category and speed", () => {
     const [bucket] = aggregate([record(), record({ speed: "fast" })]).buckets;
 
@@ -149,6 +187,61 @@ describe("UsageAggregator", () => {
     expect(losAngeles.buckets[0]?.day).toBe("2026-08-06");
   });
 
+  it.each([
+    ["America/Los_Angeles", "2026-08-11", "2026-08-11T07:00:00Z", "2026-08-12T07:00:00Z"],
+    ["Asia/Kathmandu", "2026-08-11", "2026-08-10T18:15:00Z", "2026-08-11T18:15:00Z"],
+    ["America/New_York", "2026-03-08", "2026-03-08T05:00:00Z", "2026-03-09T04:00:00Z"],
+    ["America/New_York", "2026-11-01", "2026-11-01T04:00:00Z", "2026-11-02T05:00:00Z"],
+  ])("filters a single calendar day from midnight in %s on %s", (timeZone, day, start, end) => {
+    const aggregator = new UsageAggregator({ timeZone, sinceDay: day, untilDay: day, rates });
+    for (const timestampMs of [
+      Date.parse(start) - 1,
+      Date.parse(start),
+      Date.parse(end) - 1,
+      Date.parse(end),
+    ]) {
+      aggregator.add(record({ timestampMs }));
+    }
+
+    const result = aggregator.finish();
+    expect(result.outOfWindow).toBe(2);
+    expect(result.buckets).toHaveLength(1);
+    expect(result.buckets[0]).toMatchObject({ day, records: 2, totals: { outputTokens: 100 } });
+  });
+
+  it("finds the day at a quarter-hour zone's midnight across interleaved buckets", () => {
+    const result = aggregate(
+      [
+        record({ timestampMs: Date.parse("2026-08-01T18:14:59.999Z") }),
+        record({ timestampMs: Date.parse("2026-08-01T18:15:00.000Z") }),
+        record({ timestampMs: Date.parse("2026-08-01T18:15:00.000Z"), model: "claude-opus-5" }),
+        record({ timestampMs: Date.parse("2026-08-01T18:16:00.000Z") }),
+      ],
+      "Asia/Kathmandu",
+    );
+
+    expect(result.buckets.map((bucket) => [bucket.day, bucket.model, bucket.records])).toEqual([
+      ["2026-08-01", "claude-fable-5", 1],
+      ["2026-08-02", "claude-fable-5", 2],
+      ["2026-08-02", "claude-opus-5", 1],
+    ]);
+  });
+
+  it("finds the day at a fixed offset's midnight between quarter hours", () => {
+    const result = aggregate(
+      [
+        record({ timestampMs: Date.parse("2026-08-01T23:58:59.999Z") }),
+        record({ timestampMs: Date.parse("2026-08-01T23:59:00.000Z") }),
+      ],
+      "+00:01",
+    );
+
+    expect(result.buckets.map((bucket) => [bucket.day, bucket.records])).toEqual([
+      ["2026-08-01", 1],
+      ["2026-08-02", 1],
+    ]);
+  });
+
   it("splits an hourly request into fixed buckets anchored to its exact start", () => {
     const result = aggregate(
       [
@@ -163,6 +256,43 @@ describe("UsageAggregator", () => {
       ["2026-08-06", "2026-08-07T02:37:00.000Z"],
       ["2026-08-06", "2026-08-07T03:37:00.000Z"],
     ]);
+  });
+
+  it("uses an inclusive start and exclusive end for rolling windows", () => {
+    const result = aggregate(
+      [
+        record({ timestampMs: Date.parse("2026-08-06T04:36:59.999Z") }),
+        record({ timestampMs: Date.parse("2026-08-06T04:37:00.000Z") }),
+        record({ timestampMs: Date.parse("2026-08-07T04:36:59.999Z") }),
+        record({ timestampMs: Date.parse("2026-08-07T04:37:00.000Z") }),
+      ],
+      "UTC",
+      "hour",
+    );
+
+    expect(result.outOfWindow).toBe(2);
+    expect(result.buckets.map((bucket) => bucket.hourStart)).toEqual([
+      "2026-08-06T04:37:00.000Z",
+      "2026-08-07T03:37:00.000Z",
+    ]);
+  });
+
+  it("keeps daily payloads collapsed when hourly resolution is not requested", () => {
+    const result = aggregate([
+      record({ timestampMs: Date.parse("2026-08-07T04:05:13.944Z") }),
+      record({ timestampMs: Date.parse("2026-08-07T05:05:13.944Z") }),
+    ]);
+
+    expect(result.buckets).toHaveLength(1);
+    expect(result.buckets[0]?.hourStart).toBeUndefined();
+    expect(result.buckets[0]?.records).toBe(2);
+  });
+
+  it("prices against the rate table", () => {
+    const result = aggregate([record()]);
+
+    expect(result.buckets[0]?.costUsd).toBeCloseTo(0.004625, 9);
+    expect(result.buckets[0]?.costSource).toBe("modelPriced");
   });
 
   it("counts tokens but not cost for a model with no rate", () => {
@@ -192,5 +322,84 @@ describe("UsageAggregator", () => {
     expect(result.buckets[0]?.records).toBe(2);
     expect(result.buckets[0]?.costUsd).toBeCloseTo(0.00925, 9);
     expect(result.buckets[0]?.unpricedRecords).toBe(0);
+  });
+
+  it("separates providers and models into their own buckets", () => {
+    const result = aggregate([
+      record(),
+      record({ provider: "codex", model: "gpt-5.6-sol" }),
+      record({ model: "claude-opus-5" }),
+    ]);
+
+    expect(result.buckets).toHaveLength(3);
+  });
+
+  it("preserves the bucket source when a model alias contains a NUL", () => {
+    const model = "team\u0000variant";
+    const sourcePath = "/fixtures/opencode/projects ";
+    const upstreamProvider = "custom\u0000provider";
+    const aggregator = new UsageAggregator({
+      timeZone: "UTC",
+      sinceDay: "2026-08-01",
+      untilDay: "2026-08-31",
+      rates,
+      modelAliases: resolveModelAliases({ demo: model }),
+    });
+    aggregator.add(
+      record({ provider: "opencode", model: "demo", upstreamProvider, dedupeKey: "req_1:msg_1" }),
+      sourcePath,
+    );
+
+    expect(aggregator.finish().buckets).toMatchObject([{ model, sourcePath, upstreamProvider }]);
+  });
+
+  it("skips records with out-of-range or non-finite timestamps instead of failing", () => {
+    const valid = record({ dedupeKey: "grok:ok" });
+    const result = aggregate([
+      valid,
+      record({ dedupeKey: "grok:above-max", timestampMs: 8_640_000_000_000_001 }),
+      record({ dedupeKey: "grok:below-min", timestampMs: -8_640_000_000_000_001 }),
+      record({ dedupeKey: "grok:nan", timestampMs: Number.NaN }),
+      record({ dedupeKey: "grok:inf", timestampMs: Number.POSITIVE_INFINITY }),
+      record({ dedupeKey: "grok:at-max", timestampMs: 8_640_000_000_000_000 }),
+    ]);
+
+    expect(result.buckets).toHaveLength(1);
+    expect(result.buckets[0]?.records).toBe(1);
+    expect(result.outOfWindow).toBe(5);
+
+    const inWindow = usageTimestampFilter({
+      timeZone: "UTC",
+      sinceDay: "2026-08-01",
+      untilDay: "2026-08-31",
+    });
+    expect(inWindow(valid.timestampMs)).toBe(true);
+    expect(inWindow(8_640_000_000_000_001)).toBe(false);
+    expect(inWindow(Number.NaN)).toBe(false);
+    expect(inWindow(8_640_000_000_000_000)).toBe(false);
+  });
+});
+
+describe("resolveModelAliases", () => {
+  it("follows chains to the final model and drops chains that enter a loop", () => {
+    expect([
+      ...resolveModelAliases({
+        "preview[1m]": "preview",
+        preview: "example-model",
+        shared: "preview",
+        intoLoop: "loop",
+        loop: "back",
+        back: "loop",
+        laterIntoLoop: "back",
+        deepIntoLoop: "intoLoop",
+        self: "self",
+        validAfterLoops: "shared",
+      }),
+    ]).toEqual([
+      ["preview[1m]", "example-model"],
+      ["preview", "example-model"],
+      ["shared", "example-model"],
+      ["validAfterLoops", "example-model"],
+    ]);
   });
 });
