@@ -997,16 +997,11 @@ export function applyShellStreamWireOptions<E, R>(
                   sent.push(fullItem);
                   break;
                 }
-                // A child's shell may be unchanged even when its ancestor's total changes.
-                if (item.ancestorCosts !== undefined) {
-                  rememberSentThread(lastSent, item.thread, now);
-                  sent.push(fullItem);
-                  break;
-                }
                 const previous = lastSent.get(item.thread.id);
                 if (previous !== undefined) {
                   if (
                     !acknowledgesCommand &&
+                    item.ancestorCosts === undefined &&
                     now - previous.sentAt < UNCHANGED_THREAD_SHELL_RESEND_MS &&
                     sameThreadShell(
                       { ...item.thread, updatedAt: previous.thread.updatedAt },
@@ -1019,7 +1014,7 @@ export function applyShellStreamWireOptions<E, R>(
                   if (patch !== null) {
                     rememberSentThread(lastSent, item.thread, now);
                     sent.push(
-                      Object.keys(patch).length === 0
+                      Object.keys(patch).length === 0 && item.ancestorCosts === undefined
                         ? { kind: "cursor" as const, sequence: item.sequence }
                         : {
                             kind: "thread.patched" as const,
@@ -1027,6 +1022,9 @@ export function applyShellStreamWireOptions<E, R>(
                             location: item.location,
                             threadId: item.thread.id,
                             patch,
+                            ...(item.ancestorCosts === undefined
+                              ? {}
+                              : { ancestorCosts: item.ancestorCosts }),
                           },
                     );
                     break;

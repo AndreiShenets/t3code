@@ -785,7 +785,7 @@ describe("skipUnchangedThreadShells", () => {
       ).pipe(Stream.runCollect);
       expect(sent).toMatchObject([
         { kind: "thread.updated", ancestorCosts: [{ threadId: parent.id, costUsd: 0.2593974 }] },
-        { kind: "thread.updated", ancestorCosts: [{ threadId: parent.id, costUsd: 0.5 }] },
+        { kind: "thread.patched", ancestorCosts: [{ threadId: parent.id, costUsd: 0.5 }] },
       ]);
     }),
   );

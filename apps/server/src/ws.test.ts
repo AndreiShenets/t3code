@@ -1276,6 +1276,10 @@ it.live.each(["events", "changes", "live", "live-compact-deltas"] as const)(
           location: "active",
           threadId: child.id,
           patch: { title: "Still working" },
+          ancestorCosts: [
+            { threadId: middle.id, costUsd: null },
+            { threadId: root.id, costUsd: null },
+          ],
         });
       }
     }).pipe(Effect.scoped, Effect.provide(ReplayTestLayer)),

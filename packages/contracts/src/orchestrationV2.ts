@@ -2870,6 +2870,7 @@ export const OrchestrationV2ShellStreamItemBase = Schema.Union([
     location: Schema.Literals(["active", "archive"]),
     threadId: ThreadId,
     patch: OrchestrationV2ThreadShellPatch,
+    ancestorCosts: ShellAncestorCosts,
   }),
   Schema.Struct({
     kind: Schema.Literal("thread.removed"),
