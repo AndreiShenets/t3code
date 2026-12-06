@@ -22896,17 +22896,29 @@
     ],
     " konnte nicht geladen werden"
   ],
+  "19b63b33f06a34ff": "Geprüfte Dateien anzeigen",
+  "bdc035394c3b5ecb": "Die aktuellen Filter blenden alle Dateien aus.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " geprüfte Datei ausgeblendet"],
+        "other": [["count"], " geprüfte Dateien ausgeblendet"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Geprüfte Dateien ausblenden",
   "02862b2fb834c0c0": "Leerzeichen als Punkte und Tabulatoren als Pfeile in Datei- und Diff-Ansichten anzeigen.",
-  "4d9badb7b6eef288": "Leerraumzeichen anzeigen",
-  "6744f5461ba8328f": "Leerzeichen Tabs Punkte Pfeile unsichtbar Einrückung Datei Diff Ansichten",
-  "efec9a15447ce789": "Anzeige der Leerraumzeichen auf Standard zurücksetzen",
   "1212e3da3a8ff18f": "Benutzerdefinierten Build installieren",
   "49f6c3cca80415f1": "Diese Datei ist zu groß zum Bearbeiten. Es wird nur ein Teil angezeigt.",
+  "4d9badb7b6eef288": "Leerraumzeichen anzeigen",
   "5a57b92043809565": [
     "Benutzerdefinierten Build ",
     ["build"],
     " installieren? T3 Code wird geschlossen und das Windows-Installationsprogramm geöffnet. Laufende Agents werden unterbrochen."
   ],
+  "6744f5461ba8328f": "Leerzeichen Tabs Punkte Pfeile unsichtbar Einrückung Datei Diff Ansichten",
   "6e6eb49e327b1f6b": "Releases von AndreiShenets/t3code.",
   "705521aef399b4fe": "Review-Feedback veröffentlicht, Stimme nicht bestätigt",
   "87cf82b7892a83d5": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht",
@@ -22925,5 +22937,6 @@
   "db0bfe85f6f725aa": ["Releases von AndreiShenets/t3code. Installiert: ", ["build"], "."],
   "e8fda13de251fceb": "Kein neuerer benutzerdefinierter Windows-Build verfügbar.",
   "eb90ea210a721058": ["inoffizieller ", ["upstream"], "-Fork"],
+  "efec9a15447ce789": "Anzeige der Leerraumzeichen auf Standard zurücksetzen",
   "ff1b9a3a4c5fb335": "Benutzerdefinierten Build herunterladen"
 }

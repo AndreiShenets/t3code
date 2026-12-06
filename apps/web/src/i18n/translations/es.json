@@ -22827,17 +22827,29 @@
       }
     ]
   ],
+  "19b63b33f06a34ff": "Mostrar archivos revisados",
+  "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " archivo revisado oculto"],
+        "other": [["count"], " archivos revisados ocultos"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Ocultar archivos revisados",
   "02862b2fb834c0c0": "Muestra espacios como puntos y tabulaciones como flechas en las vistas de archivos y diferencias.",
-  "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
-  "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas",
-  "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
   "1212e3da3a8ff18f": "Instalar compilación personalizada",
   "49f6c3cca80415f1": "El archivo es demasiado grande para editarlo. Se muestra una vista previa parcial.",
+  "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
   "5a57b92043809565": [
     "¿Instalar la compilación personalizada ",
     ["build"],
     "? T3 Code se cerrará y abrirá el instalador de Windows. Se interrumpirán los agentes en ejecución."
   ],
+  "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas",
   "6e6eb49e327b1f6b": "Versiones de AndreiShenets/t3code.",
   "705521aef399b4fe": "Comentarios de revisión publicados; voto sin confirmar",
   "87cf82b7892a83d5": "No se publicaron algunos comentarios de revisión",
@@ -22856,5 +22868,6 @@
   "db0bfe85f6f725aa": ["Versiones de AndreiShenets/t3code. Instalada: ", ["build"], "."],
   "e8fda13de251fceb": "No hay una compilación personalizada más reciente para Windows.",
   "eb90ea210a721058": ["fork no oficial de ", ["upstream"]],
+  "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
   "ff1b9a3a4c5fb335": "Descargar compilación personalizada"
 }
