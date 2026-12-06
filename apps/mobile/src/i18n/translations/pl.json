@@ -14756,6 +14756,8 @@
   ],
   "172bd168010e1783": "Żaden model mowy nie pasuje.",
   "15cf1e5f6faf65ee": "Żaden głos nie pasuje.",
+  "372dedf5f8ad5111": "Today since midnight",
+  "449d7c48b8113f6a": "Today",
   "39ef61d19684ff19": "Approved with suggestions",
   "3c7307df7aea0036": "The host may have accepted more of this review. Refresh and check the PR before retrying to avoid duplicates.",
   "4cd8dea320a6cd6e": "Rejected",
