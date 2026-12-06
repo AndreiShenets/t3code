@@ -1072,7 +1072,8 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
 }
 
 // Prepared server bytecode adds a file per compiled module plus a manifest.
-export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 110;
+// Includes the generated server startup bytecode, whose file count grows with the module graph.
+export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 120;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
