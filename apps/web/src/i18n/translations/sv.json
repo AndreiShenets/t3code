@@ -22680,6 +22680,22 @@
       }
     ]
   ],
+  "1212e3da3a8ff18f": "Installera anpassad version",
+  "5a57b92043809565": [
+    "Installera anpassad version ",
+    ["build"],
+    "? T3 Code stängs och öppnar Windows-installationsprogrammet. Agenter som körs avbryts."
+  ],
+  "6e6eb49e327b1f6b": "Utgåvor från AndreiShenets/t3code.",
+  "9907342f4753e419": ["Anpassad version: ", ["status"]],
+  "ac5f82b6c23b35df": "Kontrollera igen",
+  "b135ac218f849ee0": "Anpassad version",
+  "bde9a6a2b89b5832": "Sök efter anpassad version",
+  "c799d6552e723f6e": ["Anpassad version ", ["build"], "."],
+  "d1c329266928ad02": "Det gick inte att uppdatera den anpassade versionen",
+  "db0bfe85f6f725aa": ["Utgåvor från AndreiShenets/t3code. Installerad: ", ["build"], "."],
+  "e8fda13de251fceb": "Det finns ingen nyare anpassad version för Windows.",
+  "ff1b9a3a4c5fb335": "Hämta anpassad version",
   "705521aef399b4fe": "Granskningskommentarerna har publicerats, men rösten har inte bekräftats",
   "87cf82b7892a83d5": "Vissa granskningskommentarer publicerades inte",
   "989ff012ff56fd1f": "Jag har kontrollerat pull requesten. Tillåt nytt försök",

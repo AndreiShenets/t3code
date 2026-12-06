@@ -22843,6 +22843,22 @@
       }
     ]
   ],
+  "1212e3da3a8ff18f": "Instalar compilação personalizada",
+  "5a57b92043809565": [
+    "Instalar a compilação personalizada ",
+    ["build"],
+    "? O T3 Code fechará e abrirá o instalador do Windows. Os agentes em execução serão interrompidos."
+  ],
+  "6e6eb49e327b1f6b": "Versões de AndreiShenets/t3code.",
+  "9907342f4753e419": ["Compilação personalizada: ", ["status"]],
+  "ac5f82b6c23b35df": "Verificar novamente",
+  "b135ac218f849ee0": "Compilação personalizada",
+  "bde9a6a2b89b5832": "Verificar compilação personalizada",
+  "c799d6552e723f6e": ["Compilação personalizada ", ["build"], "."],
+  "d1c329266928ad02": "Falha ao atualizar a compilação personalizada",
+  "db0bfe85f6f725aa": ["Versões de AndreiShenets/t3code. Instalada: ", ["build"], "."],
+  "e8fda13de251fceb": "Não há uma compilação personalizada mais recente para Windows.",
+  "ff1b9a3a4c5fb335": "Baixar compilação personalizada",
   "705521aef399b4fe": "Comentários da revisão publicados; voto não confirmado",
   "87cf82b7892a83d5": "Alguns comentários da revisão não foram publicados",
   "989ff012ff56fd1f": "Verifiquei o pull request; permitir nova tentativa",
