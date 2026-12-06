@@ -13592,5 +13592,13 @@
   "3f48a92617b7e6ce": "Fijados",
   "f505b62311ba6476": "Otros entornos",
   "3b4b7b3a42fdd919": ["Desfijar ", ["title"]],
-  "d026e4c5624bd14c": ["Fijar ", ["title"]]
+  "d026e4c5624bd14c": ["Fijar ", ["title"]],
+  "39ef61d19684ff19": "Aprobado con sugerencias",
+  "3c7307df7aea0036": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
+  "4cd8dea320a6cd6e": "Rechazado",
+  "5ec8619e8caee24c": "Ya revisé la solicitud; permitir reintento",
+  "8024f2fe27b642d0": "Comentarios de revisión publicados; voto sin confirmar.",
+  "9f39bf685b4e40e8": "En espera del autor",
+  "d46cf97136bf0636": "Sin voto",
+  "e688b817fcfe852c": "No se publicaron algunos comentarios de revisión."
 }

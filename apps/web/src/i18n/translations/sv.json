@@ -22680,5 +22680,9 @@
       }
     ]
   ],
+  "705521aef399b4fe": "Granskningskommentarerna har publicerats, men rösten har inte bekräftats",
+  "87cf82b7892a83d5": "Vissa granskningskommentarer publicerades inte",
+  "989ff012ff56fd1f": "Jag har kontrollerat pull requesten. Tillåt nytt försök",
+  "c195cb3fc2835367": "Värden kan ha tagit emot fler delar av granskningen. Uppdatera och kontrollera pull requesten innan du försöker igen för att undvika dubbletter.",
   "eb90ea210a721058": ["inofficiell fork av ", ["upstream"]]
 }

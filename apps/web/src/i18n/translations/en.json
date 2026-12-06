@@ -22537,5 +22537,9 @@
     ],
     " activity"
   ],
+  "705521aef399b4fe": "Review feedback posted; vote not confirmed",
+  "87cf82b7892a83d5": "Some review feedback was not posted",
+  "989ff012ff56fd1f": "I checked the PR; allow retry",
+  "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
   "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"]
 }
