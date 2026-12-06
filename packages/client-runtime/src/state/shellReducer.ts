@@ -295,6 +295,19 @@ export function applyShellStreamEventsWithStatus(
   let missingPatchTarget = false;
   for (const event of events) {
     if (event.sequence <= sequence) continue;
+    if ("ancestorCosts" in event && event.ancestorCosts !== undefined) {
+      for (const { threadId, costUsd } of event.ancestorCosts) {
+        const cost = costUsd ?? undefined;
+        const active = threads.get(threadId);
+        if (active !== undefined && active.subagentCostUsd !== cost) {
+          threads.set({ ...active, subagentCostUsd: cost });
+        }
+        const archived = archivedThreads.get(threadId);
+        if (archived !== undefined && archived.subagentCostUsd !== cost) {
+          archivedThreads.set({ ...archived, subagentCostUsd: cost });
+        }
+      }
+    }
     switch (event.kind) {
       case "cursor":
         break;

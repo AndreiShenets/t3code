@@ -39,23 +39,26 @@ describe("applyShellStreamEvent", () => {
     const root = { ...v2ThreadShell, subagentCostUsd: 0 };
     const child = { ...v2ThreadShell, id: ThreadId.make("child-cost") };
     const snapshot = { ...v2ShellSnapshot, threads: [root, child] };
-    const updated = applyShellStreamEvent(snapshot, {
+    const update = {
       kind: "thread.updated",
       location: "active",
       sequence: 1,
       thread: child,
       ancestorCosts: [{ threadId: root.id, costUsd: 0.2593974 }],
-    });
+    } satisfies ShellStreamEvent;
+    const updated = applyShellStreamEvent(snapshot, update);
     expect(updated.threads[0]?.subagentCostUsd).toBe(0.2593974);
-    const archived = applyShellStreamEvent(updated, {
+    const remove = {
       kind: "thread.removed",
       location: "active",
       sequence: 2,
       threadId: child.id,
       ancestorCosts: [{ threadId: root.id, costUsd: 0.2593974 }],
-    });
+    } satisfies ShellStreamEvent;
+    const archived = applyShellStreamEvent(updated, remove);
     expect(archived.threads).toHaveLength(1);
     expect(archived.threads[0]).toBe(updated.threads[0]);
+    expect(applyShellStreamEvents(snapshot, [update, remove])).toEqual(archived);
     expect(
       applyShellStreamEvent(archived, {
         kind: "thread.updated",
