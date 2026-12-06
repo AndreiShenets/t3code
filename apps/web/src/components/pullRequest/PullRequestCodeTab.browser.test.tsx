@@ -5,6 +5,8 @@ import {
   type PullRequestDetailView,
   type PullRequestDiffResult,
 } from "@t3tools/contracts";
+import { sha256 } from "@noble/hashes/sha2";
+import { bytesToHex } from "@noble/hashes/utils";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -170,7 +172,7 @@ vi.mock(import("~/state/pullRequests"), async (original) => {
     },
   };
 });
-import { render } from "../../../test/render";
+import { act, render } from "../../../test/render";
 import PullRequestCodeTab from "./PullRequestCodeTab";
 
 const detail: PullRequestDetailView = {
@@ -315,6 +317,49 @@ it("folds the clicked header by file identity and leaves its title inert", async
   });
   await expect.element(toggles.nth(0)).toHaveAttribute("aria-expanded", "false");
   await expect.element(toggles.nth(1)).toHaveAttribute("aria-expanded", "true");
+});
+
+it("filters virtual files and the file tree, preserves folds, and clears on Escape", async () => {
+  setup({ paged: true });
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, diffFilesCollapsed: true });
+  using _preferences = {
+    [Symbol.dispose]() {
+      window.localStorage.removeItem("t3code.pullRequestFileTreeOpen");
+      __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
+    },
+  };
+  const container = pagedContainer();
+  container.style.display = "block";
+  await using screen = await render(tab(0), { container });
+  await expect.element(screen.getByText("early-0.ts", { exact: true }).first()).toBeVisible();
+  await screen.getByRole("button", { name: "Show file tree" }).click();
+  await screen.getByRole("searchbox", { name: "Filter files" }).fill("early-39.ts");
+
+  await expect.element(screen.getByText("1 of 40 loaded files+")).toBeVisible();
+  await expect.element(screen.getByText("early-0.ts", { exact: true })).not.toBeInTheDocument();
+  await expect.element(screen.getByText("early-39.ts", { exact: true }).first()).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: "Expand diff" })).toBeVisible();
+
+  await screen.getByRole("searchbox", { name: "Filter files" }).fill("no-such-file");
+  await expect.element(screen.getByText("No matching files.")).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: "Load more files" })).toBeVisible();
+  await screen.getByRole("button", { name: "Load more files" }).click();
+  await expect.element(screen.getByText("0 of 41 loaded files")).toBeVisible();
+  await screen.getByRole("searchbox", { name: "Filter files" }).fill("late.test.ts");
+  await expect.element(screen.getByText("late.test.ts", { exact: true }).first()).toBeVisible();
+
+  await screen.getByRole("searchbox", { name: "Filter files" }).fill("no-such-file");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(screen.getByRole("searchbox", { name: "Filter files" })).toHaveValue("");
+  await expect.element(screen.getByText("early-0.ts", { exact: true }).first()).toBeVisible();
+  container.style.width = "360px";
+  await vi.waitFor(() => {
+    const bounds = container.getBoundingClientRect();
+    const input = screen.getByRole("searchbox", { name: "Filter files" }).element();
+    const clear = screen.getByRole("button", { name: "Clear file filter" }).element();
+    expect(input.getBoundingClientRect().left).toBeGreaterThanOrEqual(bounds.left);
+    expect(clear.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right);
+  });
 });
 
 it("restores saved Viewed folds, follows cleared marks, and allows explicit expansion", async () => {
