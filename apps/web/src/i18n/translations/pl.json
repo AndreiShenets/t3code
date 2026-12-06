@@ -24464,6 +24464,11 @@
       }
     ]
   ],
+  "49f6c3cca80415f1": "This file is too large to edit. Showing a partial preview.",
+  "8b1104bea547a5fe": "Current checkout. Changes are saved automatically.",
+  "94685b799a62ea47": "Current checkout. Read-only connection.",
+  "bb9d6586f64d5d33": "This file is outside the project checkout.",
+  "dab12df0cf8228c0": "Open file in current checkout",
   "1212e3da3a8ff18f": "Install Custom Build",
   "5a57b92043809565": [
     "Install custom build ",
@@ -24471,18 +24476,18 @@
     "? T3 Code will close and open the Windows installer. Running agents will be interrupted."
   ],
   "6e6eb49e327b1f6b": "Releases from AndreiShenets/t3code.",
+  "705521aef399b4fe": "Review feedback posted; vote not confirmed",
+  "87cf82b7892a83d5": "Some review feedback was not posted",
+  "989ff012ff56fd1f": "I checked the PR; allow retry",
   "9907342f4753e419": ["Custom build: ", ["status"]],
   "ac5f82b6c23b35df": "Check Again",
   "b135ac218f849ee0": "Custom build",
   "bde9a6a2b89b5832": "Check for Custom Build",
+  "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
   "c799d6552e723f6e": ["Custom build ", ["build"], "."],
   "d1c329266928ad02": "Custom build update failed",
   "db0bfe85f6f725aa": ["Releases from AndreiShenets/t3code. Installed: ", ["build"], "."],
   "e8fda13de251fceb": "No newer custom Windows build is available.",
-  "ff1b9a3a4c5fb335": "Download Custom Build",
-  "705521aef399b4fe": "Review feedback posted; vote not confirmed",
-  "87cf82b7892a83d5": "Some review feedback was not posted",
-  "989ff012ff56fd1f": "I checked the PR; allow retry",
-  "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
-  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"]
+  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"],
+  "ff1b9a3a4c5fb335": "Download Custom Build"
 }
