@@ -541,7 +541,15 @@ it.effect("shell groups read distinct threads once and keep each event's own seq
       ) RETURNING sequence
     `.pipe(Effect.map(([row]) => row!.sequence));
     const shell = (id: string, archivedAt: string | null = null) =>
-      ({ id: ThreadId.make(id), archivedAt }) as unknown as OrchestrationV2ThreadShell;
+      ({
+        id: ThreadId.make(id),
+        archivedAt,
+        lineage: {
+          parentThreadId: null,
+          relationshipToParent: null,
+          rootThreadId: ThreadId.make(id),
+        },
+      }) as unknown as OrchestrationV2ThreadShell;
     const project = {
       id: ProjectId.make("project:group"),
     } as unknown as OrchestrationProjectShell;
@@ -1278,6 +1286,10 @@ it.live.each(["events", "changes", "live", "live-compact-deltas"] as const)(
           location: "active",
           threadId: child.id,
           patch: { title: "Still working" },
+          ancestorCosts: [
+            { threadId: middle.id, costUsd: null },
+            { threadId: root.id, costUsd: null },
+          ],
         });
       }
     }).pipe(Effect.scoped, Effect.provide(ReplayTestLayer)),
