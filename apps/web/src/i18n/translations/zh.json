@@ -21467,6 +21467,8 @@
   "466fedece1f482ae": "模型",
   "b04d07a7e53f477b": "用于转写你的听写内容的 OpenRouter 模型。",
   "e7099a2abf7a2773": "tts 文字转语音 朗读 语音 播放 Grok OpenRouter ElevenLabs",
+  "4dcf5b7296eaadf5": "Codex 用量来源",
+  "a18aeb350ec17a8b": "Codex 用量",
   "19b63b33f06a34ff": "显示已审查的文件",
   "bdc035394c3b5ecb": "当前筛选条件隐藏了所有文件。",
   "e47903014878f2e5": ["已隐藏 ", ["count"], " 个已审查的文件"],
