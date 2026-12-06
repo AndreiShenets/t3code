@@ -22938,21 +22938,11 @@
       }
     ]
   ],
-  "19b63b33f06a34ff": "Afficher les fichiers examinés",
-  "bdc035394c3b5ecb": "Les filtres actuels masquent tous les fichiers.",
-  "e47903014878f2e5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " fichier examiné masqué"],
-        "other": [["count"], " fichiers examinés masqués"]
-      }
-    ]
-  ],
-  "f61c4a12d3c5db17": "Masquer les fichiers examinés",
+  "4dcf5b7296eaadf5": "Source des limites de Codex",
+  "a18aeb350ec17a8b": "Utilisation de Codex",
   "02862b2fb834c0c0": "Affiche les espaces sous forme de points et les tabulations sous forme de flèches dans les fichiers et les vues de différences.",
   "1212e3da3a8ff18f": "Installer la version personnalisée",
+  "19b63b33f06a34ff": "Afficher les fichiers examinés",
   "49f6c3cca80415f1": "Ce fichier est trop volumineux pour être modifié. L’aperçu est partiel.",
   "4d9badb7b6eef288": "Afficher les caractères d’espacement",
   "5a57b92043809565": [
@@ -22971,14 +22961,26 @@
   "ac5f82b6c23b35df": "Vérifier à nouveau",
   "b135ac218f849ee0": "Version personnalisée",
   "bb9d6586f64d5d33": "Ce fichier se trouve hors de la copie de travail du projet.",
+  "bdc035394c3b5ecb": "Les filtres actuels masquent tous les fichiers.",
   "bde9a6a2b89b5832": "Rechercher une version personnalisée",
   "c195cb3fc2835367": "L’hébergeur a peut-être accepté d’autres éléments de cette revue. Actualisez et vérifiez la pull request avant de réessayer pour éviter les doublons.",
   "c799d6552e723f6e": ["Version personnalisée ", ["build"], "."],
   "d1c329266928ad02": "Échec de la mise à jour de la version personnalisée",
   "dab12df0cf8228c0": "Ouvrir le fichier dans la copie de travail actuelle",
   "db0bfe85f6f725aa": ["Versions d’AndreiShenets/t3code. Version installée : ", ["build"], "."],
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fichier examiné masqué"],
+        "other": [["count"], " fichiers examinés masqués"]
+      }
+    ]
+  ],
   "e8fda13de251fceb": "Aucune version personnalisée plus récente n’est disponible pour Windows.",
   "eb90ea210a721058": ["fork non officiel de ", ["upstream"]],
   "efec9a15447ce789": "Rétablir l’affichage par défaut des caractères d’espacement",
+  "f61c4a12d3c5db17": "Masquer les fichiers examinés",
   "ff1b9a3a4c5fb335": "Télécharger la version personnalisée"
 }

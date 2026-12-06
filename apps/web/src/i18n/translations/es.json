@@ -22827,21 +22827,11 @@
       }
     ]
   ],
-  "19b63b33f06a34ff": "Mostrar archivos revisados",
-  "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
-  "e47903014878f2e5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " archivo revisado oculto"],
-        "other": [["count"], " archivos revisados ocultos"]
-      }
-    ]
-  ],
-  "f61c4a12d3c5db17": "Ocultar archivos revisados",
+  "4dcf5b7296eaadf5": "Fuente de los límites de Codex",
+  "a18aeb350ec17a8b": "Uso de Codex",
   "02862b2fb834c0c0": "Muestra espacios como puntos y tabulaciones como flechas en las vistas de archivos y diferencias.",
   "1212e3da3a8ff18f": "Instalar compilación personalizada",
+  "19b63b33f06a34ff": "Mostrar archivos revisados",
   "49f6c3cca80415f1": "El archivo es demasiado grande para editarlo. Se muestra una vista previa parcial.",
   "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
   "5a57b92043809565": [
@@ -22860,14 +22850,26 @@
   "ac5f82b6c23b35df": "Volver a comprobar",
   "b135ac218f849ee0": "Compilación personalizada",
   "bb9d6586f64d5d33": "Este archivo está fuera de la copia de trabajo del proyecto.",
+  "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
   "bde9a6a2b89b5832": "Buscar compilación personalizada",
   "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
   "c799d6552e723f6e": ["Compilación personalizada ", ["build"], "."],
   "d1c329266928ad02": "Error al actualizar la compilación personalizada",
   "dab12df0cf8228c0": "Abrir archivo en la copia de trabajo actual",
   "db0bfe85f6f725aa": ["Versiones de AndreiShenets/t3code. Instalada: ", ["build"], "."],
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " archivo revisado oculto"],
+        "other": [["count"], " archivos revisados ocultos"]
+      }
+    ]
+  ],
   "e8fda13de251fceb": "No hay una compilación personalizada más reciente para Windows.",
   "eb90ea210a721058": ["fork no oficial de ", ["upstream"]],
   "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
+  "f61c4a12d3c5db17": "Ocultar archivos revisados",
   "ff1b9a3a4c5fb335": "Descargar compilación personalizada"
 }

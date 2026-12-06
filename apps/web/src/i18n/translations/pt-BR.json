@@ -22843,21 +22843,11 @@
       }
     ]
   ],
-  "19b63b33f06a34ff": "Mostrar arquivos revisados",
-  "bdc035394c3b5ecb": "Os filtros atuais ocultam todos os arquivos.",
-  "e47903014878f2e5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " arquivo revisado oculto"],
-        "other": [["count"], " arquivos revisados ocultos"]
-      }
-    ]
-  ],
-  "f61c4a12d3c5db17": "Ocultar arquivos revisados",
+  "4dcf5b7296eaadf5": "Fonte dos limites do Codex",
+  "a18aeb350ec17a8b": "Uso do Codex",
   "02862b2fb834c0c0": "Exibe espaços como pontos e tabulações como setas nas visualizações de arquivos e diferenças.",
   "1212e3da3a8ff18f": "Instalar compilação personalizada",
+  "19b63b33f06a34ff": "Mostrar arquivos revisados",
   "49f6c3cca80415f1": "Este arquivo é grande demais para editar. Mostrando uma prévia parcial.",
   "4d9badb7b6eef288": "Exibir caracteres de espaço em branco",
   "5a57b92043809565": [
@@ -22876,14 +22866,26 @@
   "ac5f82b6c23b35df": "Verificar novamente",
   "b135ac218f849ee0": "Compilação personalizada",
   "bb9d6586f64d5d33": "Este arquivo está fora da cópia de trabalho do projeto.",
+  "bdc035394c3b5ecb": "Os filtros atuais ocultam todos os arquivos.",
   "bde9a6a2b89b5832": "Verificar compilação personalizada",
   "c195cb3fc2835367": "O host pode ter aceitado mais partes desta revisão. Atualize e confira o pull request antes de tentar novamente para evitar duplicatas.",
   "c799d6552e723f6e": ["Compilação personalizada ", ["build"], "."],
   "d1c329266928ad02": "Falha ao atualizar a compilação personalizada",
   "dab12df0cf8228c0": "Abrir arquivo na cópia de trabalho atual",
   "db0bfe85f6f725aa": ["Versões de AndreiShenets/t3code. Instalada: ", ["build"], "."],
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " arquivo revisado oculto"],
+        "other": [["count"], " arquivos revisados ocultos"]
+      }
+    ]
+  ],
   "e8fda13de251fceb": "Não há uma compilação personalizada mais recente para Windows.",
   "eb90ea210a721058": ["fork não oficial de ", ["upstream"]],
   "efec9a15447ce789": "Restaurar a exibição padrão dos caracteres de espaço em branco",
+  "f61c4a12d3c5db17": "Ocultar arquivos revisados",
   "ff1b9a3a4c5fb335": "Baixar compilação personalizada"
 }

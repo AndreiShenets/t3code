@@ -22896,21 +22896,11 @@
     ],
     " konnte nicht geladen werden"
   ],
-  "19b63b33f06a34ff": "Geprüfte Dateien anzeigen",
-  "bdc035394c3b5ecb": "Die aktuellen Filter blenden alle Dateien aus.",
-  "e47903014878f2e5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " geprüfte Datei ausgeblendet"],
-        "other": [["count"], " geprüfte Dateien ausgeblendet"]
-      }
-    ]
-  ],
-  "f61c4a12d3c5db17": "Geprüfte Dateien ausblenden",
+  "4dcf5b7296eaadf5": "Quelle für Codex-Nutzung",
+  "a18aeb350ec17a8b": "Codex-Nutzung",
   "02862b2fb834c0c0": "Leerzeichen als Punkte und Tabulatoren als Pfeile in Datei- und Diff-Ansichten anzeigen.",
   "1212e3da3a8ff18f": "Benutzerdefinierten Build installieren",
+  "19b63b33f06a34ff": "Geprüfte Dateien anzeigen",
   "49f6c3cca80415f1": "Diese Datei ist zu groß zum Bearbeiten. Es wird nur ein Teil angezeigt.",
   "4d9badb7b6eef288": "Leerraumzeichen anzeigen",
   "5a57b92043809565": [
@@ -22929,14 +22919,26 @@
   "ac5f82b6c23b35df": "Erneut prüfen",
   "b135ac218f849ee0": "Benutzerdefinierter Build",
   "bb9d6586f64d5d33": "Diese Datei liegt außerhalb des Projekt-Checkouts.",
+  "bdc035394c3b5ecb": "Die aktuellen Filter blenden alle Dateien aus.",
   "bde9a6a2b89b5832": "Nach benutzerdefiniertem Build suchen",
   "c195cb3fc2835367": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
   "c799d6552e723f6e": ["Benutzerdefinierter Build ", ["build"], "."],
   "d1c329266928ad02": "Aktualisierung des benutzerdefinierten Builds fehlgeschlagen",
   "dab12df0cf8228c0": "Datei im aktuellen Checkout öffnen",
   "db0bfe85f6f725aa": ["Releases von AndreiShenets/t3code. Installiert: ", ["build"], "."],
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " geprüfte Datei ausgeblendet"],
+        "other": [["count"], " geprüfte Dateien ausgeblendet"]
+      }
+    ]
+  ],
   "e8fda13de251fceb": "Kein neuerer benutzerdefinierter Windows-Build verfügbar.",
   "eb90ea210a721058": ["inoffizieller ", ["upstream"], "-Fork"],
   "efec9a15447ce789": "Anzeige der Leerraumzeichen auf Standard zurücksetzen",
+  "f61c4a12d3c5db17": "Geprüfte Dateien ausblenden",
   "ff1b9a3a4c5fb335": "Benutzerdefinierten Build herunterladen"
 }
