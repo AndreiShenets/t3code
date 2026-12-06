@@ -2548,6 +2548,8 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   lineage: OrchestrationV2AppThreadLineage,
   forkedFrom: Schema.NullOr(OrchestrationV2AppThread.fields.forkedFrom),
   activeProviderThreadId: Schema.NullOr(ProviderThreadId),
+  /** USD cost of environment-local subagent descendants, including archived children. */
+  subagentCostUsd: Schema.optional(Schema.Number.check(Schema.isFinite())),
   historyOrigin: Schema.optional(OrchestrationV2ThreadHistoryOrigin),
   linkOrigin: Schema.optional(OrchestrationV2LinkOrigin),
   delegatedFrom: Schema.optional(OrchestrationV2DelegatedFrom),
@@ -2782,6 +2784,10 @@ export const OrchestrationV2ShellSnapshot = Schema.Struct({
 });
 export type OrchestrationV2ShellSnapshot = typeof OrchestrationV2ShellSnapshot.Type;
 
+const ShellAncestorCosts = Schema.optional(
+  Schema.Array(Schema.Struct({ threadId: ThreadId, costUsd: Schema.NullOr(Schema.Number) })),
+);
+
 /**
  * Server-side only: set it on a response for a client that opted in, and the
  * `withRecordIdTable` / `withCompactShellWire` codecs emit the compact wire form.
@@ -2854,6 +2860,7 @@ export const OrchestrationV2ShellStreamItemBase = Schema.Union([
     sequence: NonNegativeInt,
     location: Schema.Literals(["active", "archive"]),
     thread: OrchestrationV2ThreadShell,
+    ancestorCosts: ShellAncestorCosts,
     compactShell: CompactShellMarker,
   }),
   Schema.Struct({
@@ -2868,6 +2875,7 @@ export const OrchestrationV2ShellStreamItemBase = Schema.Union([
     sequence: NonNegativeInt,
     location: Schema.Literals(["active", "archive"]),
     threadId: ThreadId,
+    ancestorCosts: ShellAncestorCosts,
   }),
 ]);
 

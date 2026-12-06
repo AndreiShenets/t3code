@@ -31,6 +31,7 @@ import {
   guardShellChains,
   omitIdleSubagentShells,
   omitOlderSettledShells,
+  projectThreadShellItem,
   shellStreamItemFromEnrichmentRefresh,
   shellStreamItemFromThreadShell,
   shellStreamItemsFromInitialSnapshot,
@@ -758,6 +759,34 @@ describe("skipUnchangedThreadShells", () => {
         updated(4, shell("a")),
       ]);
       expect(sent).toEqual([1, 2, 3, -1, 4]);
+    }),
+  );
+
+  it.effect("publishes changed ancestor costs even when the child shell is unchanged", () =>
+    Effect.gen(function* () {
+      const parent = shell("parent");
+      const child = shell("child", {
+        lineage: {
+          rootThreadId: parent.id,
+          parentThreadId: parent.id,
+          relationshipToParent: "subagent",
+        },
+      });
+      const project = (sequence: number, cost: number) =>
+        projectThreadShellItem({ sequence, event: { threadId: child.id } }, (threadId) =>
+          Effect.succeed(threadId === child.id ? child : { ...parent, subagentCostUsd: cost }),
+        );
+      const first = yield* project(1, 0.2593974);
+      const second = yield* project(2, 0.5);
+      expect(first.ancestorCosts).toEqual([{ threadId: parent.id, costUsd: 0.2593974 }]);
+      const sent = yield* applyShellStreamWireOptions(
+        Stream.fromIterable([first, second]).pipe(skipUnchangedThreadShells),
+        { compactShell: true, acceptShellDeltas: true },
+      ).pipe(Stream.runCollect);
+      expect(sent).toMatchObject([
+        { kind: "thread.updated", ancestorCosts: [{ threadId: parent.id, costUsd: 0.2593974 }] },
+        { kind: "thread.updated", ancestorCosts: [{ threadId: parent.id, costUsd: 0.5 }] },
+      ]);
     }),
   );
 
