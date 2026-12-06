@@ -1,4 +1,5 @@
 import type { PullRequestReviewPosition, PullRequestReviewThread } from "@t3tools/contracts";
+import { getPullRequestActorName } from "@t3tools/shared/sourceControl";
 import { msg, plural, part } from "gt-react-native";
 
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -98,7 +99,7 @@ export function annotatePullRequestDiff(
     attach(
       anchor,
       `discussion:${thread.id}`,
-      `${first?.author?.login ?? resolve(msg("Discussion"))}${
+      `${getPullRequestActorName(first?.author, resolve(msg("Discussion")))}${
         thread.isResolved ? ` · ${resolve(msg({ context: "review thread state" })`Resolved`)}` : ""
       }\n${first?.body ?? ""}\n${resolve(
         msg`${plural(

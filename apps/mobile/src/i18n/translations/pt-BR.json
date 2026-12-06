@@ -13688,5 +13688,13 @@
     ]
   ],
   "172bd168010e1783": "Nenhum modelo de voz corresponde.",
-  "15cf1e5f6faf65ee": "Nenhuma voz corresponde."
+  "15cf1e5f6faf65ee": "Nenhuma voz corresponde.",
+  "39ef61d19684ff19": "Aprovado com sugestões",
+  "3c7307df7aea0036": "O host pode ter aceitado mais partes desta revisão. Atualize e confira o pull request antes de tentar novamente para evitar duplicatas.",
+  "4cd8dea320a6cd6e": "Rejeitado",
+  "5ec8619e8caee24c": "Verifiquei o pull request; permitir nova tentativa",
+  "8024f2fe27b642d0": "Comentários da revisão publicados; voto não confirmado.",
+  "9f39bf685b4e40e8": "Aguardando o autor",
+  "d46cf97136bf0636": "Sem voto",
+  "e688b817fcfe852c": "Alguns comentários da revisão não foram publicados."
 }

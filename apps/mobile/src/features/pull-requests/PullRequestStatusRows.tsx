@@ -3,6 +3,7 @@ import { usePullRequestConnected } from "./usePullRequestConnected";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
 import type { PullRequestAction, PullRequestDetail } from "@t3tools/contracts";
+import { getPullRequestActorName } from "@t3tools/shared/sourceControl";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import Animated from "react-native-reanimated";
@@ -338,7 +339,7 @@ export function PullRequestReviewersRow(props: RowProps) {
           {summary.reviews.map((review) => (
             <View
               key={review.id}
-              accessibilityLabel={`${review.author?.login ?? gt`Unknown reviewer`}, ${
+              accessibilityLabel={`${getPullRequestActorName(review.author, gt`Unknown reviewer`)}, ${
                 review.reviewState === "APPROVED"
                   ? review.outdated
                     ? gt`Approved before the latest commit`
@@ -368,7 +369,7 @@ export function PullRequestReviewersRow(props: RowProps) {
               />
               <PullRequestAvatar actor={review.author} size={32} />
               <Text className="min-w-0 flex-1 text-sm font-t3-medium" numberOfLines={1}>
-                {review.author?.login ?? gt`Unknown reviewer`}
+                {getPullRequestActorName(review.author, gt`Unknown reviewer`)}
               </Text>
               {review.outdated ? (
                 <Text className="shrink-0 text-sm text-foreground-muted">{gt`Outdated`}</Text>
@@ -383,14 +384,31 @@ export function PullRequestReviewersRow(props: RowProps) {
             .map((reviewer) => (
               <View
                 key={reviewer.login}
-                accessibilityLabel={gt`${{ login: reviewer.login }}, Review requested`}
+                accessibilityLabel={
+                  reviewer.reviewOutcome
+                    ? `${getPullRequestActorName(reviewer)}, ${reviewer.reviewOutcome}`
+                    : gt`${{ login: getPullRequestActorName(reviewer) }}, Review requested`
+                }
                 className="min-h-14 flex-row items-center gap-3 px-4 py-2"
               >
                 <SymbolView name="clock" size={18} tintColorClassName="accent-icon-muted" />
                 <PullRequestAvatar actor={reviewer} size={32} />
                 <Text className="min-w-0 flex-1 text-sm font-t3-medium" numberOfLines={1}>
-                  {reviewer.login}
+                  {getPullRequestActorName(reviewer)}
                 </Text>
+                {reviewer.reviewOutcome ? (
+                  <Text className="text-xs text-foreground-muted">
+                    {reviewer.reviewOutcome === "approved-with-suggestions"
+                      ? gt`Approved with suggestions`
+                      : reviewer.reviewOutcome === "waiting"
+                        ? gt`Waiting for author`
+                        : reviewer.reviewOutcome === "rejected"
+                          ? gt({ context: "review state" })`Rejected`
+                          : reviewer.reviewOutcome === "approved"
+                            ? gt({ context: "review state" })`Approved`
+                            : gt`No vote`}
+                  </Text>
+                ) : null}
               </View>
             ))}
           {canRequest ? (

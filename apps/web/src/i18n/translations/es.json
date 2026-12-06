@@ -23025,5 +23025,9 @@
   "466fedece1f482ae": "Modelo",
   "b04d07a7e53f477b": "El modelo de OpenRouter que transcribe tu dictado.",
   "e7099a2abf7a2773": "tts texto a voz hablar leer en voz alta voz reproducción Grok OpenRouter ElevenLabs",
+  "705521aef399b4fe": "Comentarios de revisión publicados; voto sin confirmar",
+  "87cf82b7892a83d5": "No se publicaron algunos comentarios de revisión",
+  "989ff012ff56fd1f": "Ya revisé la solicitud; permitir reintento",
+  "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
   "eb90ea210a721058": ["fork no oficial de ", ["upstream"]]
 }

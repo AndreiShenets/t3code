@@ -13700,5 +13700,13 @@
     ]
   ],
   "172bd168010e1783": "Ningún modelo de voz coincide.",
-  "15cf1e5f6faf65ee": "Ninguna voz coincide."
+  "15cf1e5f6faf65ee": "Ninguna voz coincide.",
+  "39ef61d19684ff19": "Aprobado con sugerencias",
+  "3c7307df7aea0036": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
+  "4cd8dea320a6cd6e": "Rechazado",
+  "5ec8619e8caee24c": "Ya revisé la solicitud; permitir reintento",
+  "8024f2fe27b642d0": "Comentarios de revisión publicados; voto sin confirmar.",
+  "9f39bf685b4e40e8": "En espera del autor",
+  "d46cf97136bf0636": "Sin voto",
+  "e688b817fcfe852c": "No se publicaron algunos comentarios de revisión."
 }

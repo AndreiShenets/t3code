@@ -13738,5 +13738,13 @@
     ]
   ],
   "172bd168010e1783": "Kein Sprachmodell passt.",
-  "15cf1e5f6faf65ee": "Keine Stimme passt."
+  "15cf1e5f6faf65ee": "Keine Stimme passt.",
+  "39ef61d19684ff19": "Mit Vorschlägen genehmigt",
+  "3c7307df7aea0036": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
+  "4cd8dea320a6cd6e": "Abgelehnt",
+  "5ec8619e8caee24c": "Ich habe die Pull Request geprüft; erneuten Versuch erlauben",
+  "8024f2fe27b642d0": "Review-Feedback veröffentlicht, Stimme nicht bestätigt.",
+  "9f39bf685b4e40e8": "Warten auf Autor",
+  "d46cf97136bf0636": "Keine Stimme",
+  "e688b817fcfe852c": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht."
 }

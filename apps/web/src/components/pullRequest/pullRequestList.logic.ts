@@ -297,7 +297,7 @@ export function matchesPullRequestQuery(entry: PullRequestListEntry, query: stri
   const normalizedQuery = foldPullRequestCompletionSearch(query.trim());
   if (normalizedQuery.length === 0) return true;
   const haystack = foldPullRequestCompletionSearch(
-    `#${entry.number} ${entry.title} ${entry.repository} ${entry.headBranch} ${entry.author?.login ?? ""}`,
+    `#${entry.number} ${entry.title} ${entry.repository} ${entry.headBranch} ${entry.author?.login ?? ""} ${entry.author?.name ?? ""}`,
   );
   return normalizedQuery.split(/\s+/u).every((term) => haystack.includes(term));
 }
@@ -796,7 +796,11 @@ export function scorePullRequestMatch(entry: PullRequestListEntry, query: string
   if (title.includes(needle)) return 80;
   if (terms.length > 1 && terms.every((term) => title.includes(term))) return 70;
   if (foldPullRequestCompletionSearch(entry.headBranch).includes(needle)) return 60;
-  if (foldPullRequestCompletionSearch(entry.author?.login ?? "").includes(needle)) return 50;
+  if (
+    foldPullRequestCompletionSearch(entry.author?.login ?? "").includes(needle) ||
+    foldPullRequestCompletionSearch(entry.author?.name ?? "").includes(needle)
+  )
+    return 50;
   if (foldPullRequestCompletionSearch(entry.repository).includes(needle)) return 40;
   if (terms.some((term) => title.includes(term))) return 30;
   return 10;

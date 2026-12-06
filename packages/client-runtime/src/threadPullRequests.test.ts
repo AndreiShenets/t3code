@@ -8,6 +8,7 @@ import { threadSearchPullRequests } from "@t3tools/shared/threadPullRequests";
 
 import {
   applyThreadPullRequestLinkUpdate,
+  legacyThreadPullRequestKey,
   pullRequestListLines,
   threadPullRequestSearchTerms,
   resolveThreadCurrentPullRequest,
@@ -60,6 +61,28 @@ function link(
     ...input,
   };
 }
+
+describe("threadPullRequestKeysEqual", () => {
+  it("separates custom Azure ports and recovers legacy links from their URLs", () => {
+    const old = link(1, {
+      host: "code.example",
+      repository: "collection/project/_git/repo",
+      url: "http://code.example:8080/collection/project/_git/repo/pullrequest/1",
+    });
+    expect(legacyThreadPullRequestKey(old)).toEqual({
+      host: "code.example:8080",
+      repository: old.repository,
+      number: 1,
+    });
+    expect(threadPullRequestKeysEqual(old, { ...old, host: "code.example:8080" })).toBe(true);
+    expect(
+      threadPullRequestKeysEqual(old, {
+        ...old,
+        url: "http://code.example:8081/collection/project/_git/repo/pullrequest/1",
+      }),
+    ).toBe(false);
+  });
+});
 
 describe("applyThreadPullRequestLinkUpdate", () => {
   it("folds a TanStack Source companion link into its pull request", () => {
