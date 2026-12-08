@@ -13,6 +13,7 @@ import {
   hubRoutes,
   instanceHubs,
   resolveProviderUsageLimitSource,
+  sortUsageWindows,
   type LimitPoolWindow,
 } from "@t3tools/shared/usageLimits";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
@@ -49,9 +50,15 @@ export function resolveThreadDetailsLimits(
   });
   // Only this instance's data: the report keeps one instance per login, and any other entry may be
   // a different login or workspace, so fall back to the instance's own snapshot.
+  const fallbackOwn = provider.usageLimits;
+  const fallbackWindows = fallbackOwn
+    ? sortUsageWindows(provider.driver, fallbackOwn.windows)
+    : undefined;
   const own =
     report?.accounts.find((entry) => entry.instanceId === provider.instanceId)?.limits ??
-    provider.usageLimits;
+    (fallbackOwn && fallbackWindows !== fallbackOwn.windows
+      ? { ...fallbackOwn, windows: fallbackWindows! }
+      : fallbackOwn);
   if (!own) return null;
   if (provider.instanceId !== providerInstanceId) {
     return {
