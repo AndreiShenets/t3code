@@ -95,7 +95,9 @@ export function useGuideDiffFiles({
           snapshots.set(file, { headSha: page.headSha, baseSha: page.baseSha });
         }
       }
-      next = { key, cursor: page.nextCursor, done: page.nextCursor === null, files };
+      // A host repeating its cursor would otherwise reread the same settled page forever.
+      const done = page.nextCursor === null || page.nextCursor === next.cursor;
+      next = { key, cursor: page.nextCursor, done, files };
     }
     if (next !== current) {
       // oxlint-disable-next-line react/set-state-in-effect -- Retain asynchronous query pages after advancing or unsubscribing.
