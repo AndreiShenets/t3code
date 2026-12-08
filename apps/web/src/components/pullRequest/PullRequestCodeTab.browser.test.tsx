@@ -291,7 +291,7 @@ it("keeps the diff after a refresh that brings back the same page", async () => 
 });
 
 it("folds the clicked header by file identity and leaves its title inert", async () => {
-  setup({ paged: false });
+  const { tab } = setup({ paged: false });
   mocks.withLeadingSpaceFile = true;
   const container = document.createElement("div");
   container.className = "flex h-[700px] w-[900px]";
