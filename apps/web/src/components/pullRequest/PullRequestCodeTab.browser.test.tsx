@@ -397,7 +397,7 @@ it("scrolls to a file asked for as the tab opens", async () => {
 });
 
 it("pages forward to a file asked for that is not loaded yet, then scrolls to it", async () => {
-  setup({ paged: true });
+  const { tab } = setup({ paged: true });
   mocks.viewedPaths = new Set(["late.test.ts"]);
   __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, diffFilesCollapsed: true });
   using _preferences = {
@@ -428,7 +428,7 @@ it("pages forward to a file asked for that is not loaded yet, then scrolls to it
 });
 
 it("pages past reviewed files and applies both filters to the diff and file tree", async () => {
-  setup({ paged: true });
+  const { tab } = setup({ paged: true });
   __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, diffFilesCollapsed: true });
   using _preferences = {
     [Symbol.dispose]() {
@@ -475,7 +475,7 @@ it("pages past reviewed files and applies both filters to the diff and file tree
 });
 
 it("keeps a linked test file expanded when a refresh changes the rest of the diff", async () => {
-  setup({ paged: false });
+  const { tab } = setup({ paged: false });
   mocks.withTestFile = true;
   __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, diffFilesCollapsed: true });
   using _preferences = {
