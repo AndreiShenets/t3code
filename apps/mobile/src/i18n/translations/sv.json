@@ -13753,5 +13753,13 @@
   "ee904ce2d9eb12e8": "Det gick inte att läsa in den här bilden.",
   "3b4425712658dc07": "Tillåt T3 Code att lägga till bilder i Inställningar.",
   "9cbfb8fc9be6b579": ["Bevakar pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön."
+  "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
+  "39ef61d19684ff19": "Godkänd med förslag",
+  "3c7307df7aea0036": "Värden kan ha tagit emot fler delar av granskningen. Uppdatera och kontrollera pull requesten innan du försöker igen för att undvika dubbletter.",
+  "4cd8dea320a6cd6e": "Avvisad",
+  "5ec8619e8caee24c": "Jag har kontrollerat pull requesten. Tillåt nytt försök",
+  "8024f2fe27b642d0": "Granskningskommentarerna har publicerats, men rösten har inte bekräftats.",
+  "9f39bf685b4e40e8": "Väntar på författaren",
+  "d46cf97136bf0636": "Ingen röst",
+  "e688b817fcfe852c": "Vissa granskningskommentarer publicerades inte."
 }

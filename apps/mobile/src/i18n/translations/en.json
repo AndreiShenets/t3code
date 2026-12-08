@@ -13688,5 +13688,13 @@
   "ee904ce2d9eb12e8": "This image could not be loaded.",
   "3b4425712658dc07": "Allow T3 Code to add photos in Settings.",
   "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment."
+  "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment.",
+  "39ef61d19684ff19": "Approved with suggestions",
+  "3c7307df7aea0036": "The host may have accepted more of this review. Refresh and check the PR before retrying to avoid duplicates.",
+  "4cd8dea320a6cd6e": "Rejected",
+  "5ec8619e8caee24c": "I checked the PR; allow retry",
+  "8024f2fe27b642d0": "Review feedback posted; vote not confirmed.",
+  "9f39bf685b4e40e8": "Waiting for author",
+  "d46cf97136bf0636": "No vote",
+  "e688b817fcfe852c": "Some review feedback was not posted."
 }
