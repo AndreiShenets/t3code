@@ -56,6 +56,29 @@ describe("usage source messages", () => {
   });
 });
 
+describe("token formatting", () => {
+  it("moves to the next unit when rounding reaches it", () => {
+    expect(formatTokens(999_999)).toBe("1M");
+    expect(formatTokens(999_999_999)).toBe("1B");
+    expect(formatTokens(-999_999)).toBe("-1M");
+  });
+
+  it("uses the app language's decimal separator and keeps English unchanged", () => {
+    expect([1_500, 1_250_000, 12_300, 999_999].map((n) => formatTokens(n))).toEqual([
+      "1.50K",
+      "1.25M",
+      "12.3K",
+      "1M",
+    ]);
+    expect([1_500, 1_250_000, 12_300, 999_999].map((n) => formatTokens(n, "de"))).toEqual([
+      "1,50K",
+      "1,25M",
+      "12,3K",
+      "1M",
+    ]);
+  });
+});
+
 describe("hourly usage formatting", () => {
   it("keeps requested zones separate when formatting repeated calls", () => {
     const instant = "2026-08-11T12:37:00.000Z";
@@ -287,14 +310,6 @@ describe("percent formatting", () => {
     expect(formatPercent(0.9996)).toBe(">99.9%");
     expect(formatPercent(0.999)).toBe("99.9%");
     expect(formatPercent(1)).toBe("100.0%");
-  });
-});
-
-describe("token formatting", () => {
-  it("moves to the next unit when rounding reaches it", () => {
-    expect(formatTokens(999_999)).toBe("1M");
-    expect(formatTokens(999_999_999)).toBe("1B");
-    expect(formatTokens(-999_999)).toBe("-1M");
   });
 });
 
