@@ -554,7 +554,7 @@ function PullRequestCodeTab({
   const setFolds = (update: (current: PullRequestDiffFolds) => PullRequestDiffFolds) =>
     setFoldsState((current) => {
       const next = update(current);
-      foldsByScopeKey.set(scopeKey, next);
+      if (!viewState) foldsByScopeKey.set(scopeKey, next);
       return next;
     });
   const foldGroup = (path: string) => {
@@ -572,7 +572,9 @@ function PullRequestCodeTab({
     setLastViewedFileKey(null);
     setDraft(null);
     setSelectedLines(null);
-    setFoldsState(foldsByScopeKey.get(scopeKey) ?? EMPTY_PULL_REQUEST_DIFF_FOLDS);
+    setFoldsState(
+      (viewState ? undefined : foldsByScopeKey.get(scopeKey)) ?? EMPTY_PULL_REQUEST_DIFF_FOLDS,
+    );
     setVisibleCommitCount(COMMIT_PAGE_SIZE);
     setOrphansOpen(false);
     setSliceState({ key: scopeKey, cursor: null, slices: NO_SLICES });

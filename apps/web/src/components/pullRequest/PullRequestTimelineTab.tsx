@@ -4,6 +4,7 @@ import {
   resolvePullRequestReviewAnchor,
 } from "@t3tools/shared/pullRequestAnchor";
 import { holdLinkedNodeInView, holdScrollTop } from "./holdLinkedNodeInView";
+import type { PullRequestViewStateStore } from "./pullRequestViewState";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { useAtomCommand } from "~/state/use-atom-command";
 import type {
@@ -888,6 +889,7 @@ export function PullRequestTimelineTab({
   revealUrl,
   onRevealSettled,
   scrollerRef,
+  viewState,
   detail,
   environmentId,
   threadRef = null,
@@ -901,6 +903,7 @@ export function PullRequestTimelineTab({
   revealUrl?: string | undefined;
   onRevealSettled?: ((revealUrl: string) => void) | undefined;
   scrollerRef: (node: HTMLElement | null) => void;
+  viewState?: PullRequestViewStateStore | undefined;
   detail: PullRequestDetailView;
   environmentId: EnvironmentId;
   threadRef?: ScopedThreadRef | null;
@@ -980,7 +983,11 @@ export function PullRequestTimelineTab({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- puts a remounted Timeline back at the scroll position it left, before paint
   useLayoutEffect(() => {
     const scroller = listRef.current?.getScrollableNode();
-    const scrollTop = timelineScrollTopByScopeKey.get(viewKey) ?? 0;
+    // An owning tab restores its own position; the session-wide one would mix threads.
+    const scrollTop =
+      (viewState
+        ? viewState.getState().scrollByTab.timeline?.top
+        : timelineScrollTopByScopeKey.get(viewKey)) ?? 0;
     if (!scroller || scrollTop === 0 || revealUrl !== undefined) return;
     restoringScroll.current = true;
     stopHolding.current = holdScrollTop(scroller, scrollTop, () => {
@@ -1097,7 +1104,7 @@ export function PullRequestTimelineTab({
       renderItem={renderRow}
       estimatedItemSize={140}
       onScroll={(event) => {
-        if (!restoringScroll.current) {
+        if (!viewState && !restoringScroll.current) {
           timelineScrollTopByScopeKey.set(viewKey, event.nativeEvent.contentOffset.y);
         }
       }}

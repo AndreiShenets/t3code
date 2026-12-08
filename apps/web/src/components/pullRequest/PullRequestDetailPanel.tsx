@@ -616,11 +616,10 @@ export function PullRequestDetailPanel({
     Partial<Record<PullRequestDetailTab, boolean>>
   >(
     () =>
-      savedView?.condensedByTab ?? {
-        ...condensedByScopeKey.get(tabScopeKey),
-        // A newly opened tab starts its diff at the top.
-        ...(viewState ? { code: false } : {}),
-      },
+      savedView?.condensedByTab ??
+      // A newly opened owning tab starts at the top.
+      (viewState ? undefined : condensedByScopeKey.get(tabScopeKey)) ??
+      {},
   );
   const condensed = condensedByTab[tab] ?? false;
   const scrollerByTab = useRef<Partial<Record<PullRequestDetailTab, HTMLElement | null>>>({});
@@ -2337,7 +2336,7 @@ export function PullRequestDetailPanel({
           }
           if (next === previous) return;
           const nextByTab = { ...condensedByTab, [tab]: next };
-          condensedByScopeKey.set(tabScopeKey, nextByTab);
+          if (!viewState) condensedByScopeKey.set(tabScopeKey, nextByTab);
           setCondensedByTab(nextByTab);
         }}
       >
@@ -2384,6 +2383,7 @@ export function PullRequestDetailPanel({
               <div className={cn("absolute inset-0", tab !== "summary" && "invisible")}>
                 <PullRequestSummaryTab
                   scrollerRef={scrollerRefs.summary}
+                  viewState={viewState}
                   revealUrl={tab === "summary" ? revealUrl : undefined}
                   onRevealSettled={settleRevealStable}
                   environmentId={environmentId}
@@ -2452,6 +2452,7 @@ export function PullRequestDetailPanel({
                 ) : (
                   <PullRequestTimelineTab
                     scrollerRef={scrollerRefs.timeline}
+                    viewState={viewState}
                     revealUrl={tab === "timeline" ? revealUrl : undefined}
                     onRevealSettled={settleReveal}
                     detail={detail}
