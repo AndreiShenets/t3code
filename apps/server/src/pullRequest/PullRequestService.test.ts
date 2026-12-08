@@ -253,7 +253,7 @@ function makeService(input: {
           PullRequestProviderRegistry.fromProviders(input.providers),
         ),
         Layer.mock(SourceControlProviderRegistry.SourceControlProviderRegistry)({
-          resolveLink: () => undefined,
+          resolveLink: () => Effect.undefined,
           resolveHandle:
             input.resolveHandle ?? (() => Effect.die("Unexpected provider refinement")),
           get: (kind) =>
@@ -1730,7 +1730,7 @@ it.effect("a finished turn leaves another project's cached listing in place", ()
   }),
 );
 
-it.effect("close and reopen notify subscribed readers after invalidating their cached state", () =>
+it.effect("close, reopen, and manual refresh invalidate the state returned to readers", () =>
   Effect.gen(function* () {
     let hostCalls = 0;
     let state: "open" | "closed" = "open";
@@ -1776,6 +1776,10 @@ it.effect("close and reopen notify subscribed readers after invalidating their c
       );
     }
     assert.strictEqual(hostCalls, 3);
+
+    state = "closed";
+    yield* service.invalidate({}, { notifyReaders: true });
+    assert.strictEqual((yield* service.summary(reference)).state, "closed");
   }),
 );
 
