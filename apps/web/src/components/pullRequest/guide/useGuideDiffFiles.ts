@@ -85,7 +85,9 @@ export function useGuideDiffFiles({
       if (parsed?.kind === "files") {
         for (const file of parsed.files) files.set(resolveFileDiffPath(file), file);
       }
-      next = { key, cursor: page.nextCursor, done: page.nextCursor === null, files };
+      // A host repeating its cursor would otherwise reread the same settled page forever.
+      const done = page.nextCursor === null || page.nextCursor === next.cursor;
+      next = { key, cursor: page.nextCursor, done, files };
     }
     if (next !== current) {
       // oxlint-disable-next-line react/set-state-in-effect -- Retain asynchronous query pages after advancing or unsubscribing.
