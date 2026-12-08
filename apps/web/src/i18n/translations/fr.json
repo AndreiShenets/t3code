@@ -23141,6 +23141,19 @@
   "e7099a2abf7a2773": "tts synthèse vocale parler lecture à voix haute voix lecture Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Suivi des demandes de fusion ", ["references"]],
   "8aa9ad39cfb09049": "Le relais limite les mises à jour d'activité de l'agent provenant de cet environnement.",
+  "19b63b33f06a34ff": "Afficher les fichiers examinés",
+  "bdc035394c3b5ecb": "Les filtres actuels masquent tous les fichiers.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fichier examiné masqué"],
+        "other": [["count"], " fichiers examinés masqués"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Masquer les fichiers examinés",
   "02862b2fb834c0c0": "Affiche les espaces sous forme de points et les tabulations sous forme de flèches dans les fichiers et les vues de différences.",
   "4d9badb7b6eef288": "Afficher les caractères d’espacement",
   "6744f5461ba8328f": "espaces tabulations points flèches invisibles retrait fichier différences affichage",
