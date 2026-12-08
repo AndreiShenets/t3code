@@ -380,9 +380,9 @@ function linkedTab(anchor: PullRequestAnchor | null): PullRequestDetailTab | nul
   }
 }
 
-// The Summary restores its scroll on remount; a header left expanded would condense over the
+// Tabs restore their scroll on remount; a header left expanded would condense over the
 // restored position and its scroll compensation would move the view.
-const summaryCondensedByScopeKey = new Map<string, boolean>();
+const condensedByScopeKey = new Map<string, Partial<Record<PullRequestDetailTab, boolean>>>();
 
 export function PullRequestDetailPanel({
   environmentId,
@@ -617,7 +617,9 @@ export function PullRequestDetailPanel({
   >(
     () =>
       savedView?.condensedByTab ?? {
-        summary: summaryCondensedByScopeKey.get(tabScopeKey) ?? false,
+        ...condensedByScopeKey.get(tabScopeKey),
+        // A newly opened tab starts its diff at the top.
+        ...(viewState ? { code: false } : {}),
       },
   );
   const condensed = condensedByTab[tab] ?? false;
@@ -2334,8 +2336,9 @@ export function PullRequestDetailPanel({
             next = true;
           }
           if (next === previous) return;
-          if (tab === "summary") summaryCondensedByScopeKey.set(tabScopeKey, next);
-          setCondensedByTab({ ...condensedByTab, [tab]: next });
+          const nextByTab = { ...condensedByTab, [tab]: next };
+          condensedByScopeKey.set(tabScopeKey, nextByTab);
+          setCondensedByTab(nextByTab);
         }}
       >
         {detailQuery.error && !detail ? (
