@@ -142,6 +142,22 @@ export function applyShellStreamEvent(
 ): OrchestrationV2ShellSnapshot {
   if (event.sequence <= snapshot.snapshotSequence) return snapshot;
 
+  if ("ancestorCosts" in event && event.ancestorCosts !== undefined) {
+    const costs = new Map(event.ancestorCosts.map((cost) => [cost.threadId, cost.costUsd]));
+    const updateCosts = (threads: OrchestrationV2ShellSnapshot["threads"]) =>
+      threads.map((thread) => {
+        const cost = costs.get(thread.id);
+        return cost === undefined || thread.subagentCostUsd === (cost ?? undefined)
+          ? thread
+          : { ...thread, subagentCostUsd: cost ?? undefined };
+      });
+    snapshot = {
+      ...snapshot,
+      threads: updateCosts(snapshot.threads),
+      archivedThreads: updateCosts(snapshot.archivedThreads),
+    };
+  }
+
   switch (event.kind) {
     case "cursor":
       return { ...snapshot, snapshotSequence: event.sequence };
@@ -325,6 +341,19 @@ export function applyShellStreamEventsWithStatus(
         continue;
     }
     if (missingPatchTarget) break;
+    if ("ancestorCosts" in event && event.ancestorCosts !== undefined) {
+      for (const { threadId, costUsd } of event.ancestorCosts) {
+        const cost = costUsd ?? undefined;
+        const active = threads.get(threadId);
+        if (active !== undefined && active.subagentCostUsd !== cost) {
+          threads.set({ ...active, subagentCostUsd: cost });
+        }
+        const archived = archivedThreads.get(threadId);
+        if (archived !== undefined && archived.subagentCostUsd !== cost) {
+          archivedThreads.set({ ...archived, subagentCostUsd: cost });
+        }
+      }
+    }
     sequence = event.sequence;
   }
   if (sequence === snapshot.snapshotSequence) {
