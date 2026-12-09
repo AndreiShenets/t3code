@@ -23175,6 +23175,8 @@
   "1108860eb12b1a2c": "Abrir los paneles de subagentes, pull requests y cambios de forma proactiva",
   "5343a6d5a58c9fee": "Abre primero los subagentes activos y las pull requests vinculadas. Si no hay, abre Cambios cuando se editan al menos 3 archivos o 50 líneas.",
   "03f05e395eb0ecad": "proactivo abrir automáticamente subagentes agentes diff pull request pr panel derecho agente finalización",
+  "4dcf5b7296eaadf5": "Fuente de los límites de Codex",
+  "a18aeb350ec17a8b": "Uso de Codex",
   "19b63b33f06a34ff": "Mostrar archivos revisados",
   "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
   "e47903014878f2e5": [
