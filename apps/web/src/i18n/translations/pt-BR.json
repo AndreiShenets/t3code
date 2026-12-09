@@ -23183,6 +23183,7 @@
   "1108860eb12b1a2c": "Abrir os painéis de subagentes, pull requests e alterações proativamente",
   "5343a6d5a58c9fee": "Abre primeiro os subagentes ativos e os pull requests vinculados. Caso contrário, abre Alterações para edições em pelo menos 3 arquivos ou 50 linhas.",
   "03f05e395eb0ecad": "proativo abrir automaticamente subagentes agentes diff pull request pr painel direito agente conclusão",
+  "e06d5ad0cf3e00ae": "Uso: período: hoje",
   "178b8ab368ccdcb2": "Custo da sessão",
   "42f4f2c212b1c97c": ["Desde ", ["start"], " · Inclui subagentes"],
   "46112fd002da2ab2": "Uso da thread",
