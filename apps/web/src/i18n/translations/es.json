@@ -23179,5 +23179,8 @@
   "705521aef399b4fe": "Comentarios de revisión publicados; voto sin confirmar",
   "87cf82b7892a83d5": "No se publicaron algunos comentarios de revisión",
   "989ff012ff56fd1f": "Ya revisé la solicitud; permitir reintento",
-  "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados."
+  "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
+  "244c14d1cb69f90c": "Desactivar diseño centrado",
+  "1d1cc404ba170f41": "Activar diseño centrado",
+  "fa12252564f14341": "Cambiar tamaño del diseño centrado"
 }

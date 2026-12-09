@@ -22885,5 +22885,8 @@
   "705521aef399b4fe": "Review feedback posted; vote not confirmed",
   "87cf82b7892a83d5": "Some review feedback was not posted",
   "989ff012ff56fd1f": "I checked the PR; allow retry",
-  "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates."
+  "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
+  "244c14d1cb69f90c": "Disable centered layout",
+  "1d1cc404ba170f41": "Enable centered layout",
+  "fa12252564f14341": "Resize centered layout"
 }
