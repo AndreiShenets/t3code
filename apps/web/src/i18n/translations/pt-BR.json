@@ -23183,5 +23183,9 @@
   "1108860eb12b1a2c": "Abrir os painéis de subagentes, pull requests e alterações proativamente",
   "5343a6d5a58c9fee": "Abre primeiro os subagentes ativos e os pull requests vinculados. Caso contrário, abre Alterações para edições em pelo menos 3 arquivos ou 50 linhas.",
   "03f05e395eb0ecad": "proativo abrir automaticamente subagentes agentes diff pull request pr painel direito agente conclusão",
+  "705521aef399b4fe": "Comentários da revisão publicados; voto não confirmado",
+  "87cf82b7892a83d5": "Alguns comentários da revisão não foram publicados",
+  "989ff012ff56fd1f": "Verifiquei o pull request; permitir nova tentativa",
+  "c195cb3fc2835367": "O host pode ter aceitado mais partes desta revisão. Atualize e confira o pull request antes de tentar novamente para evitar duplicatas.",
   "eb90ea210a721058": ["fork não oficial de ", ["upstream"]]
 }

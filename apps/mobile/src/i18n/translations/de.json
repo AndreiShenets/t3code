@@ -14037,5 +14037,13 @@
   "5a6ecd53c23f1ef1": [["address"], " · direkt gekoppelt"],
   "d26940b4c84bc412": "Direkte Kopplung fehlgeschlagen",
   "cf60d69dc03bf548": "Diese Route wurde während der Kopplung geändert oder entfernt.",
-  "20102b1884591f73": "Noch keine Agenten"
+  "20102b1884591f73": "Noch keine Agenten",
+  "39ef61d19684ff19": "Mit Vorschlägen genehmigt",
+  "3c7307df7aea0036": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
+  "4cd8dea320a6cd6e": "Abgelehnt",
+  "5ec8619e8caee24c": "Ich habe die Pull Request geprüft; erneuten Versuch erlauben",
+  "8024f2fe27b642d0": "Review-Feedback veröffentlicht, Stimme nicht bestätigt.",
+  "9f39bf685b4e40e8": "Warten auf Autor",
+  "d46cf97136bf0636": "Keine Stimme",
+  "e688b817fcfe852c": "Ein Teil des Review-Feedbacks wurde nicht veröffentlicht."
 }
