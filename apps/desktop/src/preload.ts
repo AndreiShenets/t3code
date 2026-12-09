@@ -112,6 +112,16 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   connectConfig: __T3CODE_BUILD_CONNECT_CONFIG__,
   isCustomFrontend: () => ipcRenderer.sendSync(IpcChannels.IS_CUSTOM_FRONTEND_CHANNEL) === true,
   restoreBundledFrontend: () => ipcRenderer.invoke(IpcChannels.RESTORE_BUNDLED_FRONTEND_CHANNEL),
+  customBuildUpdate: (action) =>
+    ipcRenderer.invoke(IpcChannels.CUSTOM_BUILD_ACTION_CHANNEL, action),
+  onCustomBuildState: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: unknown) => {
+      if (typeof state !== "object" || state === null) return;
+      listener(state as Parameters<typeof listener>[0]);
+    };
+    ipcRenderer.on(IpcChannels.CUSTOM_BUILD_STATE_CHANNEL, handler);
+    return () => ipcRenderer.removeListener(IpcChannels.CUSTOM_BUILD_STATE_CHANNEL, handler);
+  },
   getDatabaseMigrationProgress: () =>
     ipcRenderer.invoke(IpcChannels.GET_DATABASE_MIGRATION_PROGRESS_CHANNEL),
   getAppBranding: () => {
