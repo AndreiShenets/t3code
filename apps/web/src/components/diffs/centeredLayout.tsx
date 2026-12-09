@@ -17,11 +17,9 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Toggle } from "../ui/toggle-group";
 
 const ENABLED_KEY = "t3code:centered-layout";
-const MARGINS_KEY = "t3code:centered-layout-margins";
-const MarginsSchema = Schema.Struct({ left: Schema.Number, right: Schema.Number });
-type Margins = typeof MarginsSchema.Type;
+const MARGIN_KEY = "t3code:centered-layout-margin";
 // VS Code's centered layout default: each margin takes 19.09% of the editor width.
-const DEFAULT_MARGINS: Margins = { left: 0.1909, right: 0.1909 };
+const DEFAULT_MARGIN = 0.1909;
 const MIN_CENTER_WIDTH = 400;
 
 /* Custom properties inherit into the viewer's shadow roots. Single-column bodies (stacked
@@ -30,11 +28,11 @@ const MIN_CENTER_WIDTH = 400;
 export const CENTERED_LAYOUT_UNSAFE_CSS = `
 [data-diffs-header],
 pre {
-  margin-inline: var(--t3-center-left, 0px) var(--t3-center-right, 0px) !important;
+  margin-inline: var(--t3-center-margin, 0px) !important;
 }
 [data-diffs-header]:not([data-change-type="new"], [data-change-type="deleted"]),
 pre[data-diff-type="split"] {
-  margin-inline: var(--t3-center-changed-left, 0px) var(--t3-center-changed-right, 0px) !important;
+  margin-inline: var(--t3-center-changed-margin, 0px) !important;
 }
 `;
 
@@ -72,19 +70,14 @@ function findScroller(frame: HTMLElement) {
   return element;
 }
 
-function resolveMargins(width: number, margins: Margins) {
-  const left = Math.max(0, margins.left) * width;
-  const right = Math.max(0, margins.right) * width;
-  const available = width - MIN_CENTER_WIDTH;
-  if (available <= 0) return { left: 0, right: 0 };
-  if (left + right <= available) return { left, right };
-  const scale = available / (left + right);
-  return { left: left * scale, right: right * scale };
+function resolveMargin(width: number, ratio: number) {
+  return Math.min(Math.max(0, ratio) * width, Math.max(0, (width - MIN_CENTER_WIDTH) / 2));
 }
 
 /**
  * Wraps a viewer whose first laid-out child is its scroll element, centering its files and drawing a
- * drag handle on each side of the column. Dragging moves one margin; double-click resets both.
+ * drag handle on each side of the column. Dragging either handle resizes both margins, as VS Code
+ * does; double-click resets them.
  */
 export function CenteredLayoutFrame({
   className,
@@ -97,12 +90,12 @@ export function CenteredLayoutFrame({
 }) {
   const gt = useGT();
   const [enabled] = useCenteredLayoutEnabled();
-  const [storedMargins, setStoredMargins] = useLocalStorage(
-    MARGINS_KEY,
-    DEFAULT_MARGINS,
-    MarginsSchema,
+  const [storedMargin, setStoredMargin] = useLocalStorage(
+    MARGIN_KEY,
+    DEFAULT_MARGIN,
+    Schema.Number,
   );
-  const [drag, setDrag] = useState<{ side: "left" | "right"; margins: Margins } | null>(null);
+  const [drag, setDrag] = useState<{ side: "left" | "right"; margin: number } | null>(null);
   const [width, setWidth] = useState(0);
   const frameRef = useRef<HTMLDivElement>(null);
 
@@ -116,14 +109,10 @@ export function CenteredLayoutFrame({
     return observeResize(frame, measure);
   }, [enabled]);
 
-  const margins = drag?.margins ?? storedMargins;
-  const resolved = enabled && width > 0 ? resolveMargins(width, margins) : { left: 0, right: 0 };
-  const changed = centerChangedFiles ? resolved : { left: 0, right: 0 };
+  const margin = enabled && width > 0 ? resolveMargin(width, drag?.margin ?? storedMargin) : 0;
   const style = {
-    "--t3-center-left": `${resolved.left}px`,
-    "--t3-center-right": `${resolved.right}px`,
-    "--t3-center-changed-left": `${changed.left}px`,
-    "--t3-center-changed-right": `${changed.right}px`,
+    "--t3-center-margin": `${margin}px`,
+    "--t3-center-changed-margin": `${centerChangedFiles ? margin : 0}px`,
   } as CSSProperties;
   const showHandles = enabled && width > MIN_CENTER_WIDTH;
 
@@ -133,29 +122,25 @@ export function CenteredLayoutFrame({
     const handle = event.currentTarget;
     handle.setPointerCapture(event.pointerId);
     const frameLeft = frameRef.current?.getBoundingClientRect().left ?? 0;
-    // Drag from what is painted, so a margin squeezed by the minimum width does not jump.
-    const start = { left: resolved.left / width, right: resolved.right / width };
-    let latest = start;
+    let latest: number | null = null;
     const onMove = (moveEvent: PointerEvent) => {
       const x = moveEvent.clientX - frameLeft;
-      const other = side === "left" ? start.right * width : start.left * width;
-      const max = Math.max(0, width - other - MIN_CENTER_WIDTH);
-      const px = Math.min(max, Math.max(0, side === "left" ? x : width - x));
-      latest = { ...start, [side]: px / width };
-      setDrag({ side, margins: latest });
+      const px = resolveMargin(width, Math.max(0, side === "left" ? x : width - x) / width);
+      latest = px / width;
+      setDrag({ side, margin: latest });
     };
     const onEnd = () => {
       handle.removeEventListener("pointermove", onMove);
       handle.removeEventListener("pointerup", onEnd);
       handle.removeEventListener("pointercancel", onEnd);
-      if (latest !== start) setStoredMargins(latest);
+      if (latest !== null) setStoredMargin(latest);
       setDrag(null);
     };
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", onEnd);
     handle.addEventListener("pointercancel", onEnd);
   };
-  const reset = () => setStoredMargins(DEFAULT_MARGINS);
+  const reset = () => setStoredMargin(DEFAULT_MARGIN);
 
   return (
     <div ref={frameRef} className={cn("relative", className)} style={style}>
@@ -169,10 +154,10 @@ export function CenteredLayoutFrame({
               aria-label={gt`Resize centered layout`}
               className={cn(
                 "absolute inset-y-0 z-20 w-1.5 -translate-x-1/2 cursor-col-resize touch-none transition-colors hover:bg-primary/40",
-                drag?.side === side && "bg-primary/40",
+                drag !== null && "bg-primary/40",
               )}
               style={{
-                left: side === "left" ? resolved.left : width - resolved.right,
+                left: side === "left" ? margin : width - margin,
               }}
               onPointerDown={startDrag(side)}
               onDoubleClick={reset}
