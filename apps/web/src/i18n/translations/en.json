@@ -22881,6 +22881,19 @@
   "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
   "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion",
+  "19b63b33f06a34ff": "Show reviewed files",
+  "bdc035394c3b5ecb": "All files are hidden by the current filters.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reviewed file hidden"],
+        "other": [["count"], " reviewed files hidden"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Hide reviewed files",
   "02862b2fb834c0c0": "Show spaces as dots and tabs as arrows in file and diff views.",
   "4d9badb7b6eef288": "Show whitespace characters",
   "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",

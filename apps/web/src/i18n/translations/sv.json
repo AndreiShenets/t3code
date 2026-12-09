@@ -23016,6 +23016,19 @@
   "1108860eb12b1a2c": "Öppna panelerna för subagenter, pull requests och ändringar proaktivt",
   "5343a6d5a58c9fee": "Öppna aktiva subagenter och länkade pull requests först. Annars öppnas Ändringar för redigeringar av minst 3 filer eller 50 rader.",
   "03f05e395eb0ecad": "proaktiv öppna automatiskt subagenter agenter diff pull request pr högerpanel agent slutförd",
+  "19b63b33f06a34ff": "Visa granskade filer",
+  "bdc035394c3b5ecb": "De aktuella filtren döljer alla filer.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " granskad fil dold"],
+        "other": [["count"], " granskade filer dolda"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Dölj granskade filer",
   "02862b2fb834c0c0": "Visa mellanslag som prickar och tabbar som pilar i fil- och diffvyer.",
   "4d9badb7b6eef288": "Visa blanktecken",
   "6744f5461ba8328f": "mellanslag tabbar prickar pilar osynliga indrag fil diff vyer",
