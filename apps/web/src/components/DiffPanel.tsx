@@ -93,7 +93,8 @@ import {
 } from "../state/entities";
 import { useClientSettings, updateClientSettings } from "../hooks/useSettings";
 import { formatRelativeTimeLabel, formatShortTimestamp } from "../timestampFormat";
-import { DiffFilePathCopyButton } from "./DiffFilePathCopyButton";
+import { DiffFileHeaderActions, type DiffFileEditorAction } from "./diffs/DiffFileHeaderActions";
+import { useDiffEditorAction } from "./diffs/useDiffEditorAction";
 import { DiffPanelLoadingState, DiffPanelShell, type DiffPanelMode } from "./DiffPanelShell";
 import { useDiffWorkerPool, useDiffWorkerPoolReady } from "./DiffWorkerPoolProvider";
 import { DiffStatLabel } from "./chat/DiffStatLabel";
@@ -224,6 +225,8 @@ const DiffFileHeaderSuffix = memo(function DiffFileHeaderSuffix({
   error,
   truncated,
   onRetry,
+  onOpenFile,
+  editorAction,
 }: {
   filePath: string;
   workspaceRoot: string | undefined;
@@ -231,11 +234,18 @@ const DiffFileHeaderSuffix = memo(function DiffFileHeaderSuffix({
   error: boolean;
   truncated: boolean;
   onRetry: (path: string) => void;
+  onOpenFile: (path: string) => void;
+  editorAction: DiffFileEditorAction | null;
 }) {
   return (
     <>
       <span data-diff-copy-path className="inline-flex">
-        <DiffFilePathCopyButton filePath={filePath} workspaceRoot={workspaceRoot} />
+        <DiffFileHeaderActions
+          filePath={filePath}
+          workspaceRoot={workspaceRoot}
+          onOpenFile={onOpenFile}
+          editorAction={editorAction}
+        />
       </span>
       {hasStat && (error || truncated) ? (
         <DiffFileStatus error={error} retry={() => onRetry(filePath)} />
@@ -451,6 +461,11 @@ export default function DiffPanel({
   // Turn and git diffs name files from the repository root; a tool call's diff names them as
   // its provider recorded them, absolute or relative to the workspace.
   const diffPathRepositoryRoot = toolCallSelection ? undefined : activeRepositoryRoot;
+  const getEditorAction = useDiffEditorAction(
+    activeThread?.environmentId ?? null,
+    activeCwd,
+    diffPathRepositoryRoot,
+  );
   const isGitSelection =
     diffSelection.kind === "branch" ||
     diffSelection.kind === "unstaged" ||
@@ -2024,6 +2039,8 @@ export default function DiffPanel({
                             error={state?.error ?? false}
                             truncated={state?.truncated ?? false}
                             onRetry={retry}
+                            onOpenFile={openDiffFile}
+                            editorAction={getEditorAction(path)}
                           />
                         );
                       }}
