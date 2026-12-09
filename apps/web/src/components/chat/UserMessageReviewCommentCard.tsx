@@ -1,6 +1,8 @@
 import { use } from "react";
 import { useMessages } from "gt-react";
-import { FileDiff } from "@pierre/diffs/react";
+import { FileDiff, type FileDiffOptions } from "@pierre/diffs/react";
+import { useCodeDisplay } from "~/hooks/useCodeDisplay";
+import { CODE_WHITESPACE_UNSAFE_CSS } from "~/lib/codeWhitespace";
 import { isUserAuthoredReviewComment } from "@t3tools/shared/reviewCommentFormat";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
@@ -30,6 +32,20 @@ export default function UserMessageReviewCommentCard({
   const ctx = use(TimelineRowCtx);
   const patch = buildReviewCommentRenderablePatch(comment);
   const renderablePatch = getRenderablePatch(patch, `review-comment:${comment.id}`, undefined, m);
+  const cwd = ctx.workspaceRoot ?? ctx.markdownCwd;
+  const { onPostRender: onCodePostRender } = useCodeDisplay(
+    cwd ? { environmentId: ctx.activeThreadEnvironmentId, cwd } : null,
+    renderablePatch?.kind === "files" ? [comment.filePath] : [],
+  );
+  const diffOptions: FileDiffOptions<undefined, undefined> = {
+    collapsed: false,
+    diffStyle: "unified",
+    theme: diffThemeName,
+    preferredHighlighter: PREFERRED_HIGHLIGHTER,
+    unsafeCSS: CODE_WHITESPACE_UNSAFE_CSS,
+    onPostRender: (container, _instance, phase) =>
+      onCodePostRender(container, comment.filePath, phase),
+  };
 
   return (
     <div className="space-y-2 rounded-lg border border-border/70 bg-background/70 p-3">
@@ -70,12 +86,7 @@ export default function UserMessageReviewCommentCard({
             <FileDiff
               key={resolveFileDiffPath(fileDiff)}
               fileDiff={fileDiff}
-              options={{
-                collapsed: false,
-                diffStyle: "unified",
-                theme: diffThemeName,
-                preferredHighlighter: PREFERRED_HIGHLIGHTER,
-              }}
+              options={diffOptions}
             />
           ))}
         </DiffWorkerPoolProvider>

@@ -24836,5 +24836,9 @@
   "8b1104bea547a5fe": "Current checkout. Changes are saved automatically.",
   "94685b799a62ea47": "Current checkout. Read-only connection.",
   "bb9d6586f64d5d33": "This file is outside the project checkout.",
-  "dab12df0cf8228c0": "Open file in current checkout"
+  "dab12df0cf8228c0": "Open file in current checkout",
+  "02862b2fb834c0c0": "Show spaces as dots and tabs as arrows in file and diff views.",
+  "4d9badb7b6eef288": "Show whitespace characters",
+  "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
+  "efec9a15447ce789": "Reset show whitespace characters to default"
 }
