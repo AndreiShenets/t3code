@@ -15082,5 +15082,13 @@
   "5a6ecd53c23f1ef1": [["address"], " · sparowano bezpośrednio"],
   "d26940b4c84bc412": "Nie udało się sparować bezpośrednio",
   "cf60d69dc03bf548": "Podczas parowania ta trasa została zmieniona lub usunięta.",
-  "20102b1884591f73": "Brak agentów"
+  "20102b1884591f73": "Brak agentów",
+  "39ef61d19684ff19": "Approved with suggestions",
+  "3c7307df7aea0036": "The host may have accepted more of this review. Refresh and check the PR before retrying to avoid duplicates.",
+  "4cd8dea320a6cd6e": "Rejected",
+  "5ec8619e8caee24c": "I checked the PR; allow retry",
+  "8024f2fe27b642d0": "Review feedback posted; vote not confirmed.",
+  "9f39bf685b4e40e8": "Waiting for author",
+  "d46cf97136bf0636": "No vote",
+  "e688b817fcfe852c": "Some review feedback was not posted."
 }

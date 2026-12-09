@@ -14044,5 +14044,13 @@
   "5a6ecd53c23f1ef1": [["address"], " · associé directement"],
   "d26940b4c84bc412": "Impossible d’associer directement",
   "cf60d69dc03bf548": "Cette route a été modifiée ou supprimée pendant l’association.",
-  "20102b1884591f73": "Pas encore d’agent"
+  "20102b1884591f73": "Pas encore d’agent",
+  "39ef61d19684ff19": "Approuvé avec suggestions",
+  "3c7307df7aea0036": "L’hébergeur a peut-être accepté d’autres éléments de cette revue. Actualisez et vérifiez la pull request avant de réessayer pour éviter les doublons.",
+  "4cd8dea320a6cd6e": "Rejeté",
+  "5ec8619e8caee24c": "J’ai vérifié la pull request ; autoriser une nouvelle tentative",
+  "8024f2fe27b642d0": "Commentaires de revue publiés ; vote non confirmé.",
+  "9f39bf685b4e40e8": "En attente de l’auteur",
+  "d46cf97136bf0636": "Aucun vote",
+  "e688b817fcfe852c": "Certains commentaires de revue n’ont pas été publiés."
 }

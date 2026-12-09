@@ -23282,5 +23282,9 @@
   "1108860eb12b1a2c": "Ouvrir proactivement les panneaux des sous-agents, des pull requests et des modifications",
   "5343a6d5a58c9fee": "Ouvre d’abord les sous-agents actifs et les pull requests associées. Sinon, ouvre Modifications pour des changements touchant au moins 3 fichiers ou 50 lignes.",
   "03f05e395eb0ecad": "proactif ouvrir automatiquement sous-agents agents diff pull request pr panneau de droite agent fin",
-  "eb90ea210a721058": ["fork non officiel de ", ["upstream"]]
+  "eb90ea210a721058": ["fork non officiel de ", ["upstream"]],
+  "705521aef399b4fe": "Commentaires de revue publiés ; vote non confirmé",
+  "87cf82b7892a83d5": "Certains commentaires de revue n’ont pas été publiés",
+  "989ff012ff56fd1f": "J’ai vérifié la pull request ; autoriser une nouvelle tentative",
+  "c195cb3fc2835367": "L’hébergeur a peut-être accepté d’autres éléments de cette revue. Actualisez et vérifiez la pull request avant de réessayer pour éviter les doublons."
 }

@@ -22881,5 +22881,9 @@
   "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
   "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion",
-  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"]
+  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"],
+  "705521aef399b4fe": "Review feedback posted; vote not confirmed",
+  "87cf82b7892a83d5": "Some review feedback was not posted",
+  "989ff012ff56fd1f": "I checked the PR; allow retry",
+  "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates."
 }
