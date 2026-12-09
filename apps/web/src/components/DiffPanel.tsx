@@ -60,7 +60,7 @@ import {
   useDiffPanelStore,
 } from "../diffPanelStore";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { CenteredLayoutFrame, CenteredLayoutToggle } from "./diffs/centeredLayout";
+import { CenteredLayoutFrame, CenteredLayoutToggle, hasCenteredDiff } from "./diffs/centeredLayout";
 import { isTestChangedFile } from "@t3tools/shared/changedFileKind";
 import { workspaceRelativeFilePath } from "@t3tools/shared/path";
 import { isWorkspaceImagePreviewPath } from "@t3tools/shared/mediaPreview";
@@ -1027,6 +1027,7 @@ export default function DiffPanel({
     collapsed:
       collapsedDiffFileKeys.has(fileKey) || fileDiff.cacheKey?.endsWith(":pending") === true,
   }));
+  const centeredDiffShown = hasCenteredDiff(codeViewFiles, diffLayout);
   const pendingFiles = renderableFiles.filter(
     (file) => file.cacheKey?.endsWith(":pending") && isFileShown(file),
   );
@@ -1998,6 +1999,7 @@ export default function DiffPanel({
                   <CenteredLayoutFrame
                     className="h-full min-h-0"
                     centerChangedFiles={diffLayout !== "split"}
+                    resizable={centeredDiffShown}
                   >
                     <AnnotatableCodeView
                       key={collapseScopeKey ?? reviewSectionId}

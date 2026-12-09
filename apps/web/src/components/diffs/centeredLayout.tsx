@@ -1,3 +1,4 @@
+import type { FileDiffMetadata } from "@pierre/diffs";
 import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
 import { PanelLeftRightDashedIcon } from "lucide-react";
@@ -61,6 +62,18 @@ export function CenteredLayoutToggle() {
   );
 }
 
+/** Split view leaves changed files full width, so only expanded new and deleted files stay centered. */
+export function hasCenteredDiff(
+  files: ReadonlyArray<{ fileDiff: FileDiffMetadata; collapsed?: boolean | undefined }>,
+  layout: "stacked" | "split",
+) {
+  return files.some(
+    ({ fileDiff, collapsed }) =>
+      collapsed !== true &&
+      (layout !== "split" || fileDiff.type === "new" || fileDiff.type === "deleted"),
+  );
+}
+
 function findScroller(frame: HTMLElement) {
   let element = frame.firstElementChild;
   while (element && getComputedStyle(element).display === "contents") {
@@ -81,10 +94,13 @@ function resolveMargin(width: number, ratio: number) {
 export function CenteredLayoutFrame({
   className,
   centerChangedFiles = true,
+  resizable = true,
   children,
 }: {
   className?: string;
   centerChangedFiles?: boolean;
+  /** False when nothing is centered right now, such as when every file is collapsed. */
+  resizable?: boolean;
   children: ReactNode;
 }) {
   const gt = useGT();
@@ -113,7 +129,7 @@ export function CenteredLayoutFrame({
     "--t3-center-margin": `${margin}px`,
     "--t3-center-split-margin": `${centerChangedFiles ? margin : 0}px`,
   } as CSSProperties;
-  const showHandles = enabled && width > MIN_CENTER_WIDTH;
+  const showHandles = enabled && resizable && width > MIN_CENTER_WIDTH;
 
   const startDrag = (side: "left" | "right") => (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;

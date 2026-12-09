@@ -125,7 +125,11 @@ import { useCodeViewScrollRestore } from "../diffs/useCodeViewScrollRestore";
 import { useHideTestFiles } from "../diffs/useHideTestFiles";
 import { diffFileTreeEntries } from "../diffs/diffFileTree.logic";
 import { StyledDiffCodeView } from "../diffs/StyledDiffCodeView";
-import { CenteredLayoutFrame, CenteredLayoutToggle } from "../diffs/centeredLayout";
+import {
+  CenteredLayoutFrame,
+  CenteredLayoutToggle,
+  hasCenteredDiff,
+} from "../diffs/centeredLayout";
 import { Button, InlineButton } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
@@ -2127,7 +2131,11 @@ function PullRequestCodeTab({
         >
           {/* The viewer must own its scroll element to position virtual rows within it. */}
           <FileViewedToggleContext value={fileViewedToggle}>
-            <CenteredLayoutFrame className="h-full" centerChangedFiles={diffLayout !== "split"}>
+            <CenteredLayoutFrame
+              className="h-full"
+              centerChangedFiles={diffLayout !== "split"}
+              resizable={hasCenteredDiff(items, diffLayout)}
+            >
               <StyledDiffCodeView<ReviewAnnotationGroup>
                 className="@container h-full overflow-auto [scrollbar-gutter:stable]"
                 containerRef={(node) => {
