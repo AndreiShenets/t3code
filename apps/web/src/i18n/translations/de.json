@@ -23246,6 +23246,11 @@
   "1108860eb12b1a2c": "Subagenten-, Pull-Request- und Änderungs-Panels proaktiv öffnen",
   "5343a6d5a58c9fee": "Aktive Subagenten und verknüpfte Pull Requests zuerst öffnen. Andernfalls „Änderungen“ bei Bearbeitungen an mindestens 3 Dateien oder 50 Zeilen öffnen.",
   "03f05e395eb0ecad": "proaktiv automatisch öffnen subagenten agenten diff pull request pr rechter bereich agent abschluss",
+  "49f6c3cca80415f1": "Diese Datei ist zu groß zum Bearbeiten. Es wird nur ein Teil angezeigt.",
+  "8b1104bea547a5fe": "Aktueller Checkout. Änderungen werden automatisch gespeichert.",
+  "94685b799a62ea47": "Aktueller Checkout. Schreibgeschützte Verbindung.",
+  "bb9d6586f64d5d33": "Diese Datei liegt außerhalb des Projekt-Checkouts.",
+  "dab12df0cf8228c0": "Datei im aktuellen Checkout öffnen",
   "1212e3da3a8ff18f": "Benutzerdefinierten Build installieren",
   "5a57b92043809565": [
     "Benutzerdefinierten Build ",

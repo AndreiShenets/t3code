@@ -23016,6 +23016,11 @@
   "1108860eb12b1a2c": "Öppna panelerna för subagenter, pull requests och ändringar proaktivt",
   "5343a6d5a58c9fee": "Öppna aktiva subagenter och länkade pull requests först. Annars öppnas Ändringar för redigeringar av minst 3 filer eller 50 rader.",
   "03f05e395eb0ecad": "proaktiv öppna automatiskt subagenter agenter diff pull request pr högerpanel agent slutförd",
+  "49f6c3cca80415f1": "Filen är för stor för att redigera. En delvis förhandsvisning visas.",
+  "8b1104bea547a5fe": "Aktuell arbetskopia. Ändringar sparas automatiskt.",
+  "94685b799a62ea47": "Aktuell arbetskopia. Anslutningen är skrivskyddad.",
+  "bb9d6586f64d5d33": "Filen ligger utanför projektets arbetskopia.",
+  "dab12df0cf8228c0": "Öppna filen i den aktuella arbetskopian",
   "1212e3da3a8ff18f": "Installera anpassad version",
   "5a57b92043809565": [
     "Installera anpassad version ",

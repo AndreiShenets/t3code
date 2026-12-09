@@ -23175,6 +23175,11 @@
   "1108860eb12b1a2c": "Abrir los paneles de subagentes, pull requests y cambios de forma proactiva",
   "5343a6d5a58c9fee": "Abre primero los subagentes activos y las pull requests vinculadas. Si no hay, abre Cambios cuando se editan al menos 3 archivos o 50 líneas.",
   "03f05e395eb0ecad": "proactivo abrir automáticamente subagentes agentes diff pull request pr panel derecho agente finalización",
+  "49f6c3cca80415f1": "El archivo es demasiado grande para editarlo. Se muestra una vista previa parcial.",
+  "8b1104bea547a5fe": "Copia de trabajo actual. Los cambios se guardan automáticamente.",
+  "94685b799a62ea47": "Copia de trabajo actual. Conexión de solo lectura.",
+  "bb9d6586f64d5d33": "Este archivo está fuera de la copia de trabajo del proyecto.",
+  "dab12df0cf8228c0": "Abrir archivo en la copia de trabajo actual",
   "1212e3da3a8ff18f": "Instalar compilación personalizada",
   "5a57b92043809565": [
     "¿Instalar la compilación personalizada ",
