@@ -23,16 +23,15 @@ const DEFAULT_MARGIN = 0.1909;
 const MIN_CENTER_WIDTH = 400;
 
 /* Custom properties inherit into the viewer's shadow roots. Single-column bodies (stacked
-   diffs, new and deleted files in split view, plain files) take the centered margins; split
-   bodies and changed-file headers take the "changed" margins, which split view zeroes. */
+   diffs, new and deleted files in split view, plain files) take the centered margin; headers
+   and split bodies take the "split" margin, which split view zeroes so headers stay aligned. */
 export const CENTERED_LAYOUT_UNSAFE_CSS = `
-[data-diffs-header],
 pre {
   margin-inline: var(--t3-center-margin, 0px) !important;
 }
-[data-diffs-header]:not([data-change-type="new"], [data-change-type="deleted"]),
+[data-diffs-header],
 pre[data-diff-type="split"] {
-  margin-inline: var(--t3-center-changed-margin, 0px) !important;
+  margin-inline: var(--t3-center-split-margin, 0px) !important;
 }
 `;
 
@@ -112,7 +111,7 @@ export function CenteredLayoutFrame({
   const margin = enabled && width > 0 ? resolveMargin(width, drag?.margin ?? storedMargin) : 0;
   const style = {
     "--t3-center-margin": `${margin}px`,
-    "--t3-center-changed-margin": `${centerChangedFiles ? margin : 0}px`,
+    "--t3-center-split-margin": `${centerChangedFiles ? margin : 0}px`,
   } as CSSProperties;
   const showHandles = enabled && width > MIN_CENTER_WIDTH;
 
