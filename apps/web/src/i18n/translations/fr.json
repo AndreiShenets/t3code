@@ -23336,5 +23336,10 @@
   "ad53ee520e569628": "Fichier sélectionné affiché malgré le filtre",
   "b431c388c1ddb203": "Charger plus de fichiers",
   "d8a7f99f353ef4e9": "Fichier lié affiché malgré le filtre",
-  "fc717ea963027bc1": [["count"], " fichiers chargés sur ", ["total"]]
+  "fc717ea963027bc1": [["count"], " fichiers chargés sur ", ["total"]],
+  "178b8ab368ccdcb2": "Coût de la session",
+  "42f4f2c212b1c97c": ["Depuis ", ["start"], " · Sous-agents inclus"],
+  "46112fd002da2ab2": "Utilisation du fil",
+  "5fd8e12b83f535c4": "Inclut les coûts déclarés des agents délégués.",
+  "84059354257974b9": "Le serveur de cet environnement ne peut pas indiquer l’utilisation d’un seul fil."
 }
