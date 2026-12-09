@@ -1,4 +1,5 @@
 import * as NodeURL from "node:url";
+import * as Path from "effect/Path";
 import { toolOutputImages } from "@t3tools/shared/toolOutput";
 import { T3_MCP_TOOL_NAMES } from "@t3tools/shared/t3McpToolPresentation";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -3798,6 +3799,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
   ])("$name", ({ external }) =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
+      const paths = yield* Path.Path;
       const attachmentsDir = yield* fileSystem.makeTempDirectoryScoped({
         prefix: "t3 oc2 #images-",
       });
@@ -3881,9 +3883,9 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
           text: [
             index === 0 ? "What is in this image?" : "And this one?",
             `[Attached image "${attachment.name}" is saved at: ${path}]`,
-            `[Attached image "missing.png" is saved at: ${attachmentsDir}/${missing.id}.png]`,
-            `[Attached image "diagram.svg" is saved at: ${attachmentsDir}/${unsupported.id}.svg]`,
-            `[Attached file "requirements.pdf" is saved at: ${attachmentsDir}/${document.id}.pdf]`,
+            `[Attached image "missing.png" is saved at: ${paths.join(attachmentsDir, `${missing.id}.png`)}]`,
+            `[Attached image "diagram.svg" is saved at: ${paths.join(attachmentsDir, `${unsupported.id}.svg`)}]`,
+            `[Attached file "requirements.pdf" is saved at: ${paths.join(attachmentsDir, `${document.id}.pdf`)}]`,
           ].join("\n\n"),
         });
         if (external) {
