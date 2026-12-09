@@ -21010,7 +21010,6 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -22881,5 +22880,6 @@
   "56a3cb02e961194c": "No subagents yet",
   "1108860eb12b1a2c": "Open subagents, pull requests, and changes panels proactively",
   "5343a6d5a58c9fee": "Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
-  "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion"
+  "03f05e395eb0ecad": "proactive automatically open subagents agents diff pull request pr right panel agent completion",
+  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"]
 }
