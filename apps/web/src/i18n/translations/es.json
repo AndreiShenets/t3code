@@ -23275,5 +23275,10 @@
   "ad53ee520e569628": "Se muestra el archivo seleccionado aunque no coincida con el filtro",
   "b431c388c1ddb203": "Cargar más archivos",
   "d8a7f99f353ef4e9": "Se muestra el archivo enlazado aunque no coincida con el filtro",
-  "fc717ea963027bc1": [["count"], " de ", ["total"], " archivos cargados"]
+  "fc717ea963027bc1": [["count"], " de ", ["total"], " archivos cargados"],
+  "178b8ab368ccdcb2": "Costo de la sesión",
+  "42f4f2c212b1c97c": ["Desde ", ["start"], " · Incluye subagentes"],
+  "46112fd002da2ab2": "Uso del hilo",
+  "5fd8e12b83f535c4": "Incluye los costos informados de los agentes delegados.",
+  "84059354257974b9": "El servidor de este entorno no puede informar del uso de un solo hilo."
 }
