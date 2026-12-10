@@ -81,6 +81,7 @@ export function useEditorLauncher(
       input: {
         cwd: path,
         editor,
+        position: {},
         ...(revealFileManager && editor === "file-manager" ? { reveal: true } : {}),
       },
     });
