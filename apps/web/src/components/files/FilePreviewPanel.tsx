@@ -50,7 +50,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { mediaFileReference } from "@t3tools/client-runtime/media-reference";
-import { FolderTree, Globe2, WrapTextIcon } from "lucide-react";
+import { FolderTree, Globe2, PanelLeftRightDashedIcon, WrapTextIcon } from "lucide-react";
 import * as Schema from "effect/Schema";
 import {
   lazy,
@@ -132,6 +132,7 @@ import {
   FileSurfaceLoading,
 } from "./fileSurfaceChrome";
 import SourceFilePreview from "./ReadOnlySourcePreview";
+import { CenteredLayoutFrame, useCenteredLayoutEnabled } from "~/components/diffs/centeredLayout";
 import LargeFilePreview from "./LargeFilePreview";
 import { FULL_TEXT_MAX_BYTES } from "./largeTextProtocol";
 import { resolveCenteredFileLineScrollTop } from "./fileLineReveal";
@@ -921,7 +922,11 @@ function WorkspaceSourcePreview({
   ...props
 }: Omit<ComponentProps<typeof SourceFilePreview>, "cacheKey"> & { cwd: string }) {
   const cacheKey = projectFileCacheKey(cwd, name, text);
-  return <SourceFilePreview {...props} name={name} text={text} cacheKey={cacheKey} />;
+  return (
+    <CenteredLayoutFrame className="flex min-h-0 flex-1 flex-col">
+      <SourceFilePreview {...props} name={name} text={text} cacheKey={cacheKey} />
+    </CenteredLayoutFrame>
+  );
 }
 
 interface EditableFileSurfaceProps {
@@ -1178,68 +1183,74 @@ function EditableFileSurface({
   return (
     <EditProvider createEditor={createFileEditor}>
       <div ref={surfaceRef} className="flex min-h-0 flex-1">
-        <Virtualizer
-          className="file-preview-virtualizer min-h-0 flex-1 overflow-auto"
-          config={{
-            overscrollSize: 600,
-            intersectionObserverMargin: 1200,
-          }}
-        >
-          <File<FileCommentAnnotationGroup>
-            file={externalFile}
-            edit={editable}
-            editorOptions={editorOptions}
-            onEditChange={handleEditChange}
-            options={{
-              disableFileHeader: true,
-              enableGutterUtility: !hasOpenCommentForm,
-              enableLineSelection: !hasOpenCommentForm,
-              onGutterUtilityClick: setSelectedRange,
-              onLineSelectionChange: setSelectedRange,
-              onLineSelectionEnd: handleLineSelectionEnd,
-              overflow: wordWrap ? "wrap" : "scroll",
-              theme: diffThemeName,
-              preferredHighlighter: PREFERRED_HIGHLIGHTER,
-              themeType: resolvedTheme,
-              unsafeCSS: FILE_LINK_REVEAL_UNSAFE_CSS,
-              onPostRender: handlePostRender,
+        <CenteredLayoutFrame className="flex min-h-0 min-w-0 flex-1">
+          <Virtualizer
+            className="file-preview-virtualizer min-h-0 flex-1 overflow-auto"
+            config={{
+              overscrollSize: 600,
+              intersectionObserverMargin: 1200,
             }}
-            selectedLines={selectedRange}
-            lineAnnotations={lineAnnotations}
-            renderAnnotation={(annotation) => {
-              // Sent comments stay annotated so a failed send can restore them at remapped lines.
-              const entries = promptFileCommentEntries(
-                annotation.metadata.entries,
-                promptCommentIds,
-              );
-              if (entries.length === 0) return null;
-              return (
-                <div className="py-1">
-                  {entries.map((entry) => (
-                    <DiffCommentAnnotation
-                      key={entry.id}
-                      environmentId={environmentId}
-                      projectId={projectId}
-                      ownerKey={JSON.stringify([
-                        environmentId,
-                        composerDraftTarget,
-                        relativePath,
-                        entry.id,
-                      ])}
-                      kind={entry.kind}
-                      rangeLabel={formatFileCommentRange(entry.startLine, entry.endLine, messages)}
-                      text={entry.text}
-                      onCancel={() => removeAnnotationEntry(entry.id)}
-                      onComment={(text) => submitAnnotationEntry(entry.id, text)}
-                      onDelete={() => removeAnnotationEntry(entry.id)}
-                    />
-                  ))}
-                </div>
-              );
-            }}
-            className="min-h-full"
-          />
-        </Virtualizer>
+          >
+            <File<FileCommentAnnotationGroup>
+              file={externalFile}
+              edit={editable}
+              editorOptions={editorOptions}
+              onEditChange={handleEditChange}
+              options={{
+                disableFileHeader: true,
+                enableGutterUtility: !hasOpenCommentForm,
+                enableLineSelection: !hasOpenCommentForm,
+                onGutterUtilityClick: setSelectedRange,
+                onLineSelectionChange: setSelectedRange,
+                onLineSelectionEnd: handleLineSelectionEnd,
+                overflow: wordWrap ? "wrap" : "scroll",
+                theme: diffThemeName,
+                preferredHighlighter: PREFERRED_HIGHLIGHTER,
+                themeType: resolvedTheme,
+                unsafeCSS: FILE_LINK_REVEAL_UNSAFE_CSS,
+                onPostRender: handlePostRender,
+              }}
+              selectedLines={selectedRange}
+              lineAnnotations={lineAnnotations}
+              renderAnnotation={(annotation) => {
+                // Sent comments stay annotated so a failed send can restore them at remapped lines.
+                const entries = promptFileCommentEntries(
+                  annotation.metadata.entries,
+                  promptCommentIds,
+                );
+                if (entries.length === 0) return null;
+                return (
+                  <div className="py-1">
+                    {entries.map((entry) => (
+                      <DiffCommentAnnotation
+                        key={entry.id}
+                        environmentId={environmentId}
+                        projectId={projectId}
+                        ownerKey={JSON.stringify([
+                          environmentId,
+                          composerDraftTarget,
+                          relativePath,
+                          entry.id,
+                        ])}
+                        kind={entry.kind}
+                        rangeLabel={formatFileCommentRange(
+                          entry.startLine,
+                          entry.endLine,
+                          messages,
+                        )}
+                        text={entry.text}
+                        onCancel={() => removeAnnotationEntry(entry.id)}
+                        onComment={(text) => submitAnnotationEntry(entry.id, text)}
+                        onDelete={() => removeAnnotationEntry(entry.id)}
+                      />
+                    ))}
+                  </div>
+                );
+              }}
+              className="min-h-full"
+            />
+          </Virtualizer>
+        </CenteredLayoutFrame>
       </div>
     </EditProvider>
   );
@@ -1493,6 +1504,7 @@ function FilePreviewPanelContent({
     // HTML keeps it: it swaps in the browser preview, which the document preview cannot.
     (isHtml || !rendersDocumentPreview) &&
     (!isMarkdown || markdownRenderable);
+  const [centeredLayout, setCenteredLayout] = useCenteredLayoutEnabled();
   const showsRawText =
     previewPath !== null &&
     !isMedia &&
@@ -1774,6 +1786,15 @@ function FilePreviewPanelContent({
               onPress={() => setWordWrapOverride(!wordWrap)}
             >
               <WrapTextIcon className="size-3.5" />
+            </FileSurfaceAction>
+          ) : null}
+          {showsRawText && !showsLargeText ? (
+            <FileSurfaceAction
+              label={centeredLayout ? gt`Disable centered layout` : gt`Enable centered layout`}
+              pressed={centeredLayout}
+              onPress={() => setCenteredLayout(!centeredLayout)}
+            >
+              <PanelLeftRightDashedIcon className="size-3.5" />
             </FileSurfaceAction>
           ) : null}
           {canToggleRendered && renderedMode ? (
