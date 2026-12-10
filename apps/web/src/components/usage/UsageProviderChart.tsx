@@ -37,7 +37,12 @@ interface UsageProviderChartProps {
   readonly resolution: "day" | "hour";
   readonly timeZone: string;
   readonly hour12: boolean;
+  /** Called with the inclusive period indexes a pointer drag covered. */
+  readonly onSelectRange?: ((start: number, end: number) => void) | undefined;
 }
+
+// Below this many pixels a press is a click, which keeps the hover tooltip usable.
+const DRAG_THRESHOLD_PX = 4;
 
 export interface DayColumn {
   readonly bands: readonly {
@@ -305,6 +310,7 @@ function UsageChartPlot({
   loadingProviders,
   format,
   formatTooltipPeriod,
+  onSelectRange,
   children,
 }: {
   readonly periods: readonly string[];
@@ -314,6 +320,7 @@ function UsageChartPlot({
   readonly loadingProviders: ReadonlySet<UsageProviderKind>;
   readonly format: (value: number) => string;
   readonly formatTooltipPeriod: (period: string) => string;
+  readonly onSelectRange: ((start: number, end: number) => void) | undefined;
   readonly children: React.ReactNode;
 }) {
   // The pointer's x as a fraction of the plot, so a period change re-derives the hovered bucket.
@@ -321,10 +328,19 @@ function UsageChartPlot({
   const plotRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const hoverPositionRef = useRef<{ x: number; y: number } | null>(null);
+  const [brush, setBrush] = useState<{
+    readonly startX: number;
+    readonly start: number;
+    readonly end: number;
+    readonly dragging: boolean;
+  } | null>(null);
+  const selectable = onSelectRange !== undefined && periods.length > 1;
+  const indexAt = (fraction: number) =>
+    Math.min(periods.length - 1, Math.round(fraction * (periods.length - 1)));
   const hoverIndex =
-    hoverFraction === null || periods.length === 0
+    hoverFraction === null || periods.length === 0 || brush?.dragging === true
       ? null
-      : Math.min(periods.length - 1, Math.round(hoverFraction * (periods.length - 1)));
+      : indexAt(hoverFraction);
 
   const positionTooltip = () => {
     const plot = plotRef.current;
@@ -363,16 +379,45 @@ function UsageChartPlot({
     return observeResize([plot, tooltip], positionTooltip);
   }, [hoverIndex, positionTooltip]);
 
-  const handleMove = (event: React.MouseEvent<HTMLDivElement>) => {
+  const pointerFraction = (clientX: number) => {
+    const bounds = plotRef.current?.getBoundingClientRect();
+    if (bounds === undefined || bounds.width === 0) return null;
+    return Math.min(1, Math.max(0, (clientX - bounds.left) / bounds.width));
+  };
+
+  const handleMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const plot = plotRef.current;
     if (plot === null || periods.length === 0) return;
     const bounds = plot.getBoundingClientRect();
     if (bounds.width === 0) return;
     const localX = Math.min(bounds.width, Math.max(0, event.clientX - bounds.left));
     const localY = Math.min(bounds.height, Math.max(0, event.clientY - bounds.top));
+    if (brush !== null) {
+      const dragging =
+        brush.dragging || Math.abs(event.clientX - brush.startX) >= DRAG_THRESHOLD_PX;
+      setBrush({ ...brush, end: indexAt(localX / bounds.width), dragging });
+    }
     hoverPositionRef.current = { x: localX, y: localY };
     positionTooltip();
     setHoverFraction(localX / bounds.width);
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!selectable || event.button !== 0) return;
+    const fraction = pointerFraction(event.clientX);
+    if (fraction === null) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const index = indexAt(fraction);
+    setBrush({ startX: event.clientX, start: index, end: index, dragging: false });
+  };
+
+  const handlePointerUp = () => {
+    if (brush === null) return;
+    setBrush(null);
+    if (brush.dragging) {
+      onSelectRange?.(Math.min(brush.start, brush.end), Math.max(brush.start, brush.end));
+    }
   };
 
   const hoveredPeriod = hoverIndex === null ? undefined : periods[hoverIndex];
@@ -381,9 +426,15 @@ function UsageChartPlot({
   return (
     <div
       ref={plotRef}
-      className="relative h-56 flex-1"
-      onMouseMove={handleMove}
-      onMouseLeave={() => {
+      className={cn(
+        "relative h-56 flex-1",
+        selectable && "cursor-crosshair touch-none select-none",
+      )}
+      onPointerMove={handleMove}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => setBrush(null)}
+      onPointerLeave={() => {
         hoverPositionRef.current = null;
         setHoverFraction(null);
       }}
@@ -395,6 +446,20 @@ function UsageChartPlot({
         aria-hidden
       >
         {children}
+        {brush?.dragging === true ? (
+          <rect
+            x={Math.max(0, (Math.min(brush.start, brush.end) - 0.5) * stepX)}
+            y={0}
+            width={
+              Math.min(VIEW_WIDTH, (Math.max(brush.start, brush.end) + 0.5) * stepX) -
+              Math.max(0, (Math.min(brush.start, brush.end) - 0.5) * stepX)
+            }
+            height={VIEW_HEIGHT}
+            fill="currentColor"
+            fillOpacity={0.12}
+            className="text-foreground"
+          />
+        ) : null}
         {hoverIndex === null ? null : (
           <line
             x1={hoverX}
@@ -436,6 +501,7 @@ export function UsageProviderChart({
   resolution,
   timeZone,
   hour12,
+  onSelectRange,
 }: UsageProviderChartProps) {
   const gt = useGT();
   const locale = useLocale();
@@ -493,6 +559,7 @@ export function UsageProviderChart({
           loadingProviders={loadingProviders}
           format={format}
           formatTooltipPeriod={formatTooltipPeriod}
+          onSelectRange={onSelectRange}
         >
           {scale.ticks.map((tick) => {
             const y = toY(tick);

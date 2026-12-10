@@ -10,7 +10,13 @@ import {
   type UsageProviderKind,
   type UsageSummaryInput,
 } from "@t3tools/contracts";
-import { CircleAlertIcon, ChevronDownIcon, InfoIcon, SlidersHorizontalIcon } from "lucide-react";
+import {
+  CircleAlertIcon,
+  ChevronDownIcon,
+  InfoIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from "lucide-react";
 import { T, useGT, useLocale, useMessages, Var, plural, part } from "gt-react";
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
@@ -96,6 +102,7 @@ import { UsagePriceOverrides } from "./UsagePriceOverrides";
 import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
 import { UsageShareBar } from "./UsageShareBar";
+import { narrowUsageWindow } from "./usageRange";
 import {
   breakdownHourLabel,
   costTypeSegments,
@@ -208,6 +215,8 @@ export function UsagePage() {
   const [windowSelection, setWindowSelection] = useState(() => ({
     days: preferences.windowDays,
     window: makeWindow(preferences.windowDays),
+    // A range narrowed on the chart; deliberately not saved with the page preferences.
+    narrowed: false,
   }));
   const metric = preferences.metric;
   const showingLimits = metric === "limits";
@@ -219,7 +228,7 @@ export function UsagePage() {
   const [selectedEnvironmentIds, setSelectedEnvironmentIds] =
     useState<ReadonlySet<EnvironmentId> | null>(null);
   const hiddenProviders = new Set(preferences.hiddenProviders);
-  const { days: windowDays, window } = windowSelection;
+  const { days: windowDays, window, narrowed } = windowSelection;
   const {
     merged: answeredUsage,
     environments,
@@ -266,8 +275,10 @@ export function UsagePage() {
     setWindowSelection({
       days,
       window: makeWindow(days),
+      narrowed: false,
     });
   };
+  const resetRange = () => selectWindow(windowDays);
   const selectMetric = (nextMetric: UsageMetric) => {
     if (nextMetric === "limits") setLimitsNow(Date.now());
     updatePreferences({ metric: nextMetric });
@@ -340,14 +351,14 @@ export function UsagePage() {
       });
       return;
     }
-    const nextWindow = makeWindow(windowDays);
+    const nextWindow = narrowed ? window : makeWindow(windowDays);
     if (
       nextWindow.sinceDay !== window.sinceDay ||
       nextWindow.untilDay !== window.untilDay ||
       nextWindow.sinceTime !== window.sinceTime ||
       nextWindow.untilTime !== window.untilTime
     ) {
-      setWindowSelection({ days: windowDays, window: nextWindow });
+      setWindowSelection({ days: windowDays, window: nextWindow, narrowed });
     }
     refreshingRef.current = true;
     setIsRefreshing(true);
@@ -387,10 +398,28 @@ export function UsagePage() {
         (presentation.serverConfig?.providers ?? []).some(usesChatGptSharing),
     );
 
-  const windowLabel =
-    shownHourly && shownWindow.sinceTime !== undefined && shownWindow.untilTime !== undefined
-      ? gt`${{ start: formatDateTimeShort(shownWindow.sinceTime, shownWindow.timeZone, hour12, locale) }} to ${{ end: formatDateTimeShort(shownWindow.untilTime, shownWindow.timeZone, hour12, locale) }}`
-      : gt`${{ start: formatDayShort(shownWindow.sinceDay, locale) }} to ${{ end: formatDayShort(shownWindow.untilDay, locale) }}`;
+  const formatWindow = (target: UsageSummaryInput) =>
+    target.resolution === "hour" && target.sinceTime !== undefined && target.untilTime !== undefined
+      ? gt`${{ start: formatDateTimeShort(target.sinceTime, target.timeZone, hour12, locale) }} to ${{ end: formatDateTimeShort(target.untilTime, target.timeZone, hour12, locale) }}`
+      : gt`${{ start: formatDayShort(target.sinceDay, locale) }} to ${{ end: formatDayShort(target.untilDay, locale) }}`;
+  const windowLabel = formatWindow(shownWindow);
+  const selectRange = (start: number, end: number) => {
+    const next = narrowUsageWindow(shownWindow, shownHourly ? hours : days, start, end);
+    if (next !== null) setWindowSelection({ days: windowDays, window: next, narrowed: true });
+  };
+  const rangeChip =
+    narrowed && !showingLimits ? (
+      <Button
+        size="compact"
+        variant="secondary"
+        onClick={resetRange}
+        title={gt`Reset selected range`}
+        className="min-w-0"
+      >
+        <span className="truncate">{formatWindow(window)}</span>
+        <XIcon aria-hidden />
+      </Button>
+    ) : null;
   const windowOptionLabel = WINDOW_OPTIONS.find((option) => option.days === windowDays)?.label;
   const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
   const topbarContent = (
@@ -424,7 +453,7 @@ export function UsagePage() {
           />
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
-      {!showingLimits ? (
+      {!showingLimits && !narrowed ? (
         <span className="hidden min-w-0 truncate text-xs text-muted-foreground @7xl/usage-header:block">
           {windowLabel}
         </span>
@@ -432,11 +461,12 @@ export function UsagePage() {
       <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
         {/* Limits are always current, so they have no period. The period sits before the metric
             tabs so dropping it never moves them. */}
+        {rangeChip}
         {showingLimits ? null : (
           <ToggleGroup
             aria-label={gt`Usage period`}
             variant="segmented"
-            value={[String(windowDays)]}
+            value={narrowed ? [] : [String(windowDays)]}
             onValueChange={(next) => {
               const value = next[0];
               if (value) selectWindow(value);
@@ -475,7 +505,8 @@ export function UsagePage() {
           <RefreshIcon size="sm" refreshing={isRefreshing} />
         </Button>
       </div>
-      <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+      <div className="ms-auto flex min-w-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+        {rangeChip}
         {showingLimits ? null : (
           <Select
             value={String(windowDays)}
@@ -594,6 +625,8 @@ export function UsagePage() {
                 refreshingUsage={refreshingUsage}
                 showChatGptSharing={showChatGptSharing}
                 onSelectModel={selectUsageModel}
+                onSelectRange={selectRange}
+                relativeHours={!narrowed}
               />
             )}
           </WorkspacePageContainer>
@@ -609,7 +642,8 @@ export function UsagePage() {
             hours,
             resolution: shownHourly ? "hour" : "day",
             timeZone: shownWindow.timeZone,
-            referenceTime: shownWindow.untilTime,
+            // A narrowed range can end in the past, so "today" and "yesterday" would mislabel its hours.
+            referenceTime: narrowed ? undefined : shownWindow.untilTime,
             hour12,
           }}
           onSetPrice={(model) => setPriceDialog({ model })}
@@ -642,6 +676,8 @@ function UsageOverview({
   refreshingUsage,
   showChatGptSharing,
   onSelectModel,
+  onSelectRange,
+  relativeHours,
 }: {
   readonly merged: MergedUsage;
   readonly shownWindow: UsageSummaryInput;
@@ -655,6 +691,8 @@ function UsageOverview({
   readonly refreshingUsage: boolean;
   readonly showChatGptSharing: boolean;
   readonly onSelectModel: (key: string) => void;
+  readonly onSelectRange: (start: number, end: number) => void;
+  readonly relativeHours: boolean;
 }) {
   const gt = useGT();
   const locale = useLocale();
@@ -876,10 +914,11 @@ function UsageOverview({
             hours={hours}
             hourly={merged.hourly}
             metric={metric}
-            referenceTime={shownWindow.untilTime}
+            referenceTime={relativeHours ? shownWindow.untilTime : undefined}
             resolution={shownHourly ? "hour" : "day"}
             timeZone={shownWindow.timeZone}
             hour12={hour12}
+            onSelectRange={onSelectRange}
           />
         </div>
       </section>

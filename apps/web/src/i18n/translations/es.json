@@ -23222,5 +23222,6 @@
   "39b83a62239554fc": "Restablecer la dirección de las barras de límites de uso al valor predeterminado",
   "1d28859f957f9a4b": "Usado",
   "4817dcff4ca87b3a": ["Debería haberse usado un ", ["elapsed"], "% a estas alturas"],
-  "e06d5ad0cf3e00ae": "Uso: período: hoy"
+  "e06d5ad0cf3e00ae": "Uso: período: hoy",
+  "f86ad03d96a9e40a": "Restablecer el rango seleccionado"
 }

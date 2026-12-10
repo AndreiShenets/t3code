@@ -22922,5 +22922,6 @@
   "39b83a62239554fc": "Reset usage limit bar direction to default",
   "1d28859f957f9a4b": "Used",
   "4817dcff4ca87b3a": [["elapsed"], "% used by now"],
-  "e06d5ad0cf3e00ae": "Usage: Period: Today"
+  "e06d5ad0cf3e00ae": "Usage: Period: Today",
+  "f86ad03d96a9e40a": "Reset selected range"
 }
