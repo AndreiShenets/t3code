@@ -14,6 +14,7 @@ import { Button } from "~/components/ui/button";
 import { Toggle } from "~/components/ui/toggle";
 import { DIFF_SURFACE_THEME_UNSAFE_CSS } from "~/lib/diffRendering";
 import { CENTERED_LAYOUT_UNSAFE_CSS } from "~/components/diffs/centeredLayout";
+import { CODE_WHITESPACE_UNSAFE_CSS } from "~/lib/codeWhitespace";
 import { cn, isMacPlatform } from "~/lib/utils";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
@@ -25,6 +26,7 @@ export const FILE_LINK_REVEAL_ATTRIBUTE = "data-file-link-reveal";
 export const FILE_LINK_REVEAL_UNSAFE_CSS = `
   ${DIFF_SURFACE_THEME_UNSAFE_CSS}
   ${CENTERED_LAYOUT_UNSAFE_CSS}
+  ${CODE_WHITESPACE_UNSAFE_CSS}
 
   diffs-container {
     --diffs-bg: var(--code-background, var(--background)) !important;
