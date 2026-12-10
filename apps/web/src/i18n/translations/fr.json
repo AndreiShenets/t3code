@@ -23332,5 +23332,8 @@
   "705521aef399b4fe": "Commentaires de revue publiés ; vote non confirmé",
   "87cf82b7892a83d5": "Certains commentaires de revue n’ont pas été publiés",
   "989ff012ff56fd1f": "J’ai vérifié la pull request ; autoriser une nouvelle tentative",
-  "c195cb3fc2835367": "L’hébergeur a peut-être accepté d’autres éléments de cette revue. Actualisez et vérifiez la pull request avant de réessayer pour éviter les doublons."
+  "c195cb3fc2835367": "L’hébergeur a peut-être accepté d’autres éléments de cette revue. Actualisez et vérifiez la pull request avant de réessayer pour éviter les doublons.",
+  "244c14d1cb69f90c": "Désactiver la mise en page centrée",
+  "1d1cc404ba170f41": "Activer la mise en page centrée",
+  "fa12252564f14341": "Redimensionner la mise en page centrée"
 }
