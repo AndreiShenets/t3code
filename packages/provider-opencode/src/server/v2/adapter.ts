@@ -877,6 +877,16 @@ const turnTokenUsage = (turn: ActiveTurn, status: OrchestrationV2ProviderTurn["s
       };
 };
 
+const stepTokenUsage = (step: Tokens, maxTokens: number | undefined, updatedAt: DateTime.Utc) => ({
+  usedTokens: step.input + step.cache.read + step.cache.write + step.output,
+  maxTokens: maxTokens ?? null,
+  inputTokens: step.input + step.cache.read + step.cache.write,
+  cachedInputTokens: step.cache.read,
+  outputTokens: step.output,
+  reasoningOutputTokens: step.reasoning,
+  updatedAt: DateTime.formatIso(updatedAt),
+});
+
 export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: ProviderInstanceId) {
   const server = yield* OpenCode2Server.OpenCode2Server;
   const idAllocator = yield* IdAllocator.IdAllocatorV2;
@@ -2544,13 +2554,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         turnTokenUsage: turnTokenUsage(turn, terminal.status),
         ...(lastStep === undefined
           ? {}
-          : {
-              tokenUsage: {
-                ...contextUsageOfStep(lastStep, window),
-                maxTokens: window ?? null,
-                updatedAt: DateTime.formatIso(completedAt),
-              },
-            }),
+          : { tokenUsage: stepTokenUsage(lastStep, window, completedAt) }),
       });
       // Subagent turns are runless; their calls own settlement.
       if (state.subagent !== undefined) {
@@ -3131,6 +3135,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           turn.usage.cacheWrite += tokens.cache.write;
           turn.usage.output += tokens.output + tokens.reasoning;
           turn.usage.reasoning += tokens.reasoning;
+          // A long turn, like a subagent's only one, would otherwise show no context usage until it ends.
           const window = windowOf(turn.input.runtimePolicy.cwd, turn.input.modelSelection.model);
           const usage = contextUsageOfStep(tokens, window);
           const updatedAt = yield* DateTime.now;
@@ -3150,11 +3155,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           };
           yield* emitProviderTurn(turn, {
             ...turn.providerTurn,
-            tokenUsage: {
-              ...usage,
-              maxTokens: window ?? null,
-              updatedAt: DateTime.formatIso(updatedAt),
-            },
+            tokenUsage: stepTokenUsage(tokens, window, updatedAt),
           });
           yield* emit({
             type: "provider_thread.updated",
