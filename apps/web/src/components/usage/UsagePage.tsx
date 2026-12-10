@@ -677,7 +677,7 @@ export function UsageOverview({
   showChatGptSharing,
   onSelectModel,
   onSelectRange,
-  relativeHours,
+  relativeHours = true,
 }: {
   readonly merged: MergedUsage;
   readonly shownWindow: UsageSummaryInput;
@@ -691,8 +691,8 @@ export function UsageOverview({
   readonly refreshingUsage: boolean;
   readonly showChatGptSharing: boolean;
   readonly onSelectModel: (key: string) => void;
-  readonly onSelectRange: (start: number, end: number) => void;
-  readonly relativeHours: boolean;
+  readonly onSelectRange?: ((start: number, end: number) => void) | undefined;
+  readonly relativeHours?: boolean;
 }) {
   const gt = useGT();
   const locale = useLocale();
