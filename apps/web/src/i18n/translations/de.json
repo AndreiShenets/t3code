@@ -23292,6 +23292,11 @@
   "39b83a62239554fc": "Richtung der Nutzungslimit-Balken auf Standard zurücksetzen",
   "1d28859f957f9a4b": "Verbraucht",
   "4817dcff4ca87b3a": [["elapsed"], " % sollten jetzt verbraucht sein"],
+  "49f6c3cca80415f1": "Diese Datei ist zu groß zum Bearbeiten. Es wird nur ein Teil angezeigt.",
+  "8b1104bea547a5fe": "Aktueller Checkout. Änderungen werden automatisch gespeichert.",
+  "94685b799a62ea47": "Aktueller Checkout. Schreibgeschützte Verbindung.",
+  "bb9d6586f64d5d33": "Diese Datei liegt außerhalb des Projekt-Checkouts.",
+  "dab12df0cf8228c0": "Datei im aktuellen Checkout öffnen",
   "1212e3da3a8ff18f": "Benutzerdefinierten Build installieren",
   "5a57b92043809565": [
     "Benutzerdefinierten Build ",

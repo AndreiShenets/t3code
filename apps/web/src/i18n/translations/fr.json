@@ -23328,6 +23328,11 @@
   "39b83a62239554fc": "Réinitialiser le sens des barres de limite d’utilisation à la valeur par défaut",
   "1d28859f957f9a4b": "Utilisé",
   "4817dcff4ca87b3a": [["elapsed"], " % utilisé à ce stade"],
+  "49f6c3cca80415f1": "Ce fichier est trop volumineux pour être modifié. L’aperçu est partiel.",
+  "8b1104bea547a5fe": "Copie de travail actuelle. Les modifications sont enregistrées automatiquement.",
+  "94685b799a62ea47": "Copie de travail actuelle. Connexion en lecture seule.",
+  "bb9d6586f64d5d33": "Ce fichier se trouve hors de la copie de travail du projet.",
+  "dab12df0cf8228c0": "Ouvrir le fichier dans la copie de travail actuelle",
   "1212e3da3a8ff18f": "Installer la version personnalisée",
   "5a57b92043809565": [
     "Installer la version personnalisée ",
