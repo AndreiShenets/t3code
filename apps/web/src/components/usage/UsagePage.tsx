@@ -10,7 +10,13 @@ import {
   type UsageProviderKind,
   type UsageSummaryInput,
 } from "@t3tools/contracts";
-import { CircleAlertIcon, ChevronDownIcon, InfoIcon, SlidersHorizontalIcon } from "lucide-react";
+import {
+  CircleAlertIcon,
+  ChevronDownIcon,
+  InfoIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from "lucide-react";
 import { T, useGT, useLocale, useMessages, Var, plural, part } from "gt-react";
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
@@ -30,6 +36,12 @@ import {
   type HourlyTotals,
   type MergedUsage,
 } from "@t3tools/shared/usageMerge";
+import {
+  usageModelKey,
+  usageSeriesKey,
+  usageSeriesTotals,
+  usageSeriesValue,
+} from "@t3tools/shared/usageSeries";
 
 import { cn } from "../../lib/utils";
 import {
@@ -90,6 +102,7 @@ import { UsagePriceOverrides } from "./UsagePriceOverrides";
 import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
 import { UsageShareBar } from "./UsageShareBar";
+import { narrowUsageWindow } from "./usageRange";
 import {
   breakdownHourLabel,
   costTypeSegments,
@@ -108,6 +121,7 @@ import {
   PROVIDER_ORDER,
   PROVIDER_PRESENTATION,
   providersWithUsage,
+  usagePresentation,
   rankProvidersByMetric,
 } from "./usageProviders";
 import {
@@ -120,7 +134,7 @@ function isUsageMetric(value: string | null | undefined): value is UsageMetric {
   return METRIC_OPTIONS.some((option) => option.value === value);
 }
 
-function isUsageWindowDays(value: number): value is UsagePagePreferences["windowDays"] {
+function isUsageWindowDays(value: string | number): value is UsagePagePreferences["windowDays"] {
   return WINDOW_OPTIONS.some((option) => option.days === value);
 }
 
@@ -168,7 +182,7 @@ export function UsageModelDialogHost({
   const model =
     selectedKey === null
       ? undefined
-      : models.find((candidate) => `${candidate.provider}:${candidate.model}` === selectedKey);
+      : models.find((candidate) => usageModelKey(candidate) === selectedKey);
   if (model === undefined) return null;
   return (
     <UsageModelDialog
@@ -200,11 +214,9 @@ export function UsagePage() {
   };
   const [windowSelection, setWindowSelection] = useState(() => ({
     days: preferences.windowDays,
-    window: makeWindow(
-      preferences.windowDays,
-      undefined,
-      preferences.windowDays === 1 ? "hour" : "day",
-    ),
+    window: makeWindow(preferences.windowDays),
+    // A range narrowed on the chart; deliberately not saved with the page preferences.
+    narrowed: false,
   }));
   const metric = preferences.metric;
   const showingLimits = metric === "limits";
@@ -216,8 +228,7 @@ export function UsagePage() {
   const [selectedEnvironmentIds, setSelectedEnvironmentIds] =
     useState<ReadonlySet<EnvironmentId> | null>(null);
   const hiddenProviders = new Set(preferences.hiddenProviders);
-  const { days: windowDays, window } = windowSelection;
-  const isPast24Hours = windowDays === 1;
+  const { days: windowDays, window, narrowed } = windowSelection;
   const {
     merged: answeredUsage,
     environments,
@@ -257,14 +268,17 @@ export function UsagePage() {
     setPreferences(nextPreferences);
     saveUsagePagePreferences(nextPreferences);
   };
-  const selectWindow = (days: number) => {
+  const selectWindow = (value: string | number) => {
+    const days = value === "today" ? value : Number(value);
     if (!isUsageWindowDays(days)) return;
     updatePreferences({ windowDays: days });
     setWindowSelection({
       days,
-      window: makeWindow(days, undefined, days === 1 ? "hour" : "day"),
+      window: makeWindow(days),
+      narrowed: false,
     });
   };
+  const resetRange = () => selectWindow(windowDays);
   const selectMetric = (nextMetric: UsageMetric) => {
     if (nextMetric === "limits") setLimitsNow(Date.now());
     updatePreferences({ metric: nextMetric });
@@ -337,14 +351,14 @@ export function UsagePage() {
       });
       return;
     }
-    const nextWindow = makeWindow(windowDays, undefined, isPast24Hours ? "hour" : "day");
+    const nextWindow = narrowed ? window : makeWindow(windowDays);
     if (
       nextWindow.sinceDay !== window.sinceDay ||
       nextWindow.untilDay !== window.untilDay ||
       nextWindow.sinceTime !== window.sinceTime ||
       nextWindow.untilTime !== window.untilTime
     ) {
-      setWindowSelection({ days: windowDays, window: nextWindow });
+      setWindowSelection({ days: windowDays, window: nextWindow, narrowed });
     }
     refreshingRef.current = true;
     setIsRefreshing(true);
@@ -384,10 +398,28 @@ export function UsagePage() {
         (presentation.serverConfig?.providers ?? []).some(usesChatGptSharing),
     );
 
-  const windowLabel =
-    shownHourly && shownWindow.sinceTime !== undefined && shownWindow.untilTime !== undefined
-      ? gt`${{ start: formatDateTimeShort(shownWindow.sinceTime, shownWindow.timeZone, hour12, locale) }} to ${{ end: formatDateTimeShort(shownWindow.untilTime, shownWindow.timeZone, hour12, locale) }}`
-      : gt`${{ start: formatDayShort(shownWindow.sinceDay, locale) }} to ${{ end: formatDayShort(shownWindow.untilDay, locale) }}`;
+  const formatWindow = (target: UsageSummaryInput) =>
+    target.resolution === "hour" && target.sinceTime !== undefined && target.untilTime !== undefined
+      ? gt`${{ start: formatDateTimeShort(target.sinceTime, target.timeZone, hour12, locale) }} to ${{ end: formatDateTimeShort(target.untilTime, target.timeZone, hour12, locale) }}`
+      : gt`${{ start: formatDayShort(target.sinceDay, locale) }} to ${{ end: formatDayShort(target.untilDay, locale) }}`;
+  const windowLabel = formatWindow(shownWindow);
+  const selectRange = (start: number, end: number) => {
+    const next = narrowUsageWindow(shownWindow, shownHourly ? hours : days, start, end);
+    if (next !== null) setWindowSelection({ days: windowDays, window: next, narrowed: true });
+  };
+  const rangeChip =
+    narrowed && !showingLimits ? (
+      <Button
+        size="compact"
+        variant="secondary"
+        onClick={resetRange}
+        title={gt`Reset selected range`}
+        className="min-w-0"
+      >
+        <span className="truncate">{formatWindow(window)}</span>
+        <XIcon aria-hidden />
+      </Button>
+    ) : null;
   const windowOptionLabel = WINDOW_OPTIONS.find((option) => option.days === windowDays)?.label;
   const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
   const topbarContent = (
@@ -421,7 +453,7 @@ export function UsagePage() {
           />
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
-      {!showingLimits ? (
+      {!showingLimits && !narrowed ? (
         <span className="hidden min-w-0 truncate text-xs text-muted-foreground @7xl/usage-header:block">
           {windowLabel}
         </span>
@@ -429,14 +461,15 @@ export function UsagePage() {
       <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
         {/* Limits are always current, so they have no period. The period sits before the metric
             tabs so dropping it never moves them. */}
+        {rangeChip}
         {showingLimits ? null : (
           <ToggleGroup
             aria-label={gt`Usage period`}
             variant="segmented"
-            value={[String(windowDays)]}
+            value={narrowed ? [] : [String(windowDays)]}
             onValueChange={(next) => {
               const value = next[0];
-              if (value) selectWindow(Number(value));
+              if (value) selectWindow(value);
             }}
           >
             {WINDOW_OPTIONS.map((option) => (
@@ -472,9 +505,15 @@ export function UsagePage() {
           <RefreshIcon size="sm" refreshing={isRefreshing} />
         </Button>
       </div>
-      <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+      <div className="ms-auto flex min-w-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+        {rangeChip}
         {showingLimits ? null : (
-          <Select value={String(windowDays)} onValueChange={(value) => selectWindow(Number(value))}>
+          <Select
+            value={String(windowDays)}
+            onValueChange={(value) => {
+              if (value) selectWindow(value);
+            }}
+          >
             <SelectTrigger
               aria-label={gt`Usage period`}
               size="compact"
@@ -586,6 +625,8 @@ export function UsagePage() {
                 refreshingUsage={refreshingUsage}
                 showChatGptSharing={showChatGptSharing}
                 onSelectModel={selectUsageModel}
+                onSelectRange={selectRange}
+                relativeHours={!narrowed}
               />
             )}
           </WorkspacePageContainer>
@@ -601,7 +642,8 @@ export function UsagePage() {
             hours,
             resolution: shownHourly ? "hour" : "day",
             timeZone: shownWindow.timeZone,
-            referenceTime: shownWindow.untilTime,
+            // A narrowed range can end in the past, so "today" and "yesterday" would mislabel its hours.
+            referenceTime: narrowed ? undefined : shownWindow.untilTime,
             hour12,
           }}
           onSetPrice={(model) => setPriceDialog({ model })}
@@ -634,6 +676,8 @@ export function UsageOverview({
   refreshingUsage,
   showChatGptSharing,
   onSelectModel,
+  onSelectRange,
+  relativeHours,
 }: {
   readonly merged: MergedUsage;
   readonly shownWindow: UsageSummaryInput;
@@ -647,6 +691,8 @@ export function UsageOverview({
   readonly refreshingUsage: boolean;
   readonly showChatGptSharing: boolean;
   readonly onSelectModel: (key: string) => void;
+  readonly onSelectRange: (start: number, end: number) => void;
+  readonly relativeHours: boolean;
 }) {
   const gt = useGT();
   const locale = useLocale();
@@ -670,6 +716,11 @@ export function UsageOverview({
   const chartLoadingProviders = new Set(
     activeProviders.filter((provider) => loadingProviders.has(provider)),
   );
+  const seriesTotals = usageSeriesTotals(merged);
+  const activeSeries = activeProviders.flatMap((provider) => {
+    const matching = seriesTotals.filter((series) => series.provider === provider);
+    return matching.length > 0 ? matching : [{ provider, costUsd: 0, totalTokens: 0 }];
+  });
   const sourceMessages = usageSourceMessages(
     selectedEnvironments.flatMap(
       (environment) =>
@@ -691,6 +742,9 @@ export function UsageOverview({
     0,
   );
   const rankedProviders = rankProvidersByMetric(activeProviders, merged.providers, metric);
+  const rankedSeries = rankedProviders.flatMap((provider) =>
+    activeSeries.filter((series) => series.provider === provider),
+  );
 
   return (
     <div aria-busy={loadingPartial} className="flex flex-col gap-6">
@@ -753,10 +807,22 @@ export function UsageOverview({
             </div>
           ) : null}
 
-          {rankedProviders.map((provider) => {
-            const totals = merged.providers.find((entry) => entry.provider === provider);
-            const share = metric === "cost" ? (totals?.costShare ?? 0) : (totals?.tokenShare ?? 0);
-            const providerSessions = totals?.sessions ?? 0;
+          {rankedSeries.map((series) => {
+            const provider = series.provider;
+            const presentation = usagePresentation(series);
+            const totals = seriesTotals.find(
+              (entry) => usageSeriesKey(entry) === usageSeriesKey(series),
+            );
+            const share =
+              metric === "cost"
+                ? merged.costUsd === 0
+                  ? 0
+                  : (totals?.costUsd ?? 0) / merged.costUsd
+                : merged.totalTokens === 0
+                  ? 0
+                  : (totals?.totalTokens ?? 0) / merged.totalTokens;
+            const providerSessions =
+              merged.providers.find((entry) => entry.provider === provider)?.sessions ?? 0;
             const formatted = formatCount(providerSessions, locale);
             const sessionLabel = gt`${plural(
               { count: providerSessions },
@@ -765,28 +831,33 @@ export function UsageOverview({
             const providerLoading = loadingProviders.has(provider);
             const awaitingData = providerLoading && !providersWithData.has(provider);
             return (
-              <div key={provider} className="flex flex-col gap-1">
+              <div key={usageSeriesKey(series)} className="flex flex-col gap-1">
                 <dl className="flex items-baseline justify-between gap-4">
                   <dt className="flex min-w-0 items-center gap-2 text-sm text-foreground">
                     <span
                       aria-hidden
                       className="size-2 shrink-0 rounded-full"
                       style={{
-                        backgroundColor: PROVIDER_PRESENTATION[provider].color,
+                        backgroundColor: presentation.color,
                       }}
                     />
                     <ProviderMark provider={provider} className="size-4" />
                     <span className="flex min-w-0 items-baseline gap-1.5">
-                      <span className="truncate">{PROVIDER_PRESENTATION[provider].label}</span>
-                      <span
-                        className={cn(
-                          "shrink-0 whitespace-nowrap text-2xs text-muted-foreground tabular-nums",
-                          figureClass(providerLoading),
-                          awaitingData && "invisible",
-                        )}
-                      >
-                        {sessionLabel}
-                      </span>
+                      <span className="truncate">{presentation.label}</span>
+                      {!activeSeries.some(
+                        (entry) =>
+                          entry.provider === provider && entry.upstreamProvider !== undefined,
+                      ) ? (
+                        <span
+                          className={cn(
+                            "shrink-0 whitespace-nowrap text-2xs text-muted-foreground tabular-nums",
+                            figureClass(providerLoading),
+                            awaitingData && "invisible",
+                          )}
+                        >
+                          {sessionLabel}
+                        </span>
+                      ) : null}
                     </span>
                   </dt>
                   <dd
@@ -836,16 +907,18 @@ export function UsageOverview({
           </h2>
           <UsageProviderChart
             providers={activeProviders}
+            series={activeSeries}
             loadingProviders={chartLoadingProviders}
             days={days}
             daily={merged.daily}
             hours={hours}
             hourly={merged.hourly}
             metric={metric}
-            referenceTime={shownWindow.untilTime}
+            referenceTime={relativeHours ? shownWindow.untilTime : undefined}
             resolution={shownHourly ? "hour" : "day"}
             timeZone={shownWindow.timeZone}
             hour12={hour12}
+            onSelectRange={onSelectRange}
           />
         </div>
       </section>
@@ -968,7 +1041,7 @@ export function UsageOverview({
                 </tr>
               ) : (
                 breakdownModels.map((model, index) => {
-                  const key = `${model.provider}:${model.model}`;
+                  const key = usageModelKey(model);
                   const value = metric === "tokens" ? model.totalTokens : model.costUsd;
                   const hasBar = value > 0 && breakdownPeak > 0;
                   const share = modelShare(model, metric === "tokens" ? "tokens" : "cost");
@@ -989,7 +1062,14 @@ export function UsageOverview({
                           )}
                         >
                           <ProviderMark provider={model.provider} className="size-3.5" />
-                          {model.model}
+                          <span>
+                            {model.model}
+                            {model.upstreamProvider === undefined ? null : (
+                              <span className="block text-xs text-muted-foreground">
+                                {usagePresentation(model).label}
+                              </span>
+                            )}
+                          </span>
                         </button>
                         {hasBar ? (
                           <div aria-hidden className={cn("mt-1.5 h-0.5 max-w-48", rowFigures)}>
@@ -997,7 +1077,7 @@ export function UsageOverview({
                               className="h-full rounded-full"
                               style={{
                                 width: `max(0.5rem, ${(value / breakdownPeak) * 100}%)`,
-                                backgroundColor: PROVIDER_PRESENTATION[model.provider].color,
+                                backgroundColor: usagePresentation(model).color,
                               }}
                             />
                           </div>
@@ -1038,9 +1118,9 @@ export function UsageOverview({
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="py-2 pl-2 font-normal">{shownHourly ? gt`Hour` : gt`Day`}</th>
-                  {activeProviders.map((provider) => (
-                    <th key={provider} className="py-2 pl-4 text-right font-normal">
-                      {PROVIDER_PRESENTATION[provider].label}
+                  {activeSeries.map((series) => (
+                    <th key={usageSeriesKey(series)} className="py-2 pl-4 text-right font-normal">
+                      {usagePresentation(series).label}
                     </th>
                   ))}
                   <th className="py-2 pl-4 text-right font-normal">
@@ -1055,7 +1135,7 @@ export function UsageOverview({
                 {breakdownPeriods.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={activeProviders.length + 3}
+                      colSpan={activeSeries.length + 3}
                       className="py-6 text-center text-muted-foreground"
                     >
                       <T>No activity in this window.</T>
@@ -1078,15 +1158,15 @@ export function UsageOverview({
                             )
                           : formatDayShort(period.day, locale)}
                       </td>
-                      {activeProviders.map((provider) => (
+                      {activeSeries.map((series) => (
                         <td
-                          key={provider}
+                          key={usageSeriesKey(series)}
                           className={cn(
                             "py-2 pl-4 text-right text-muted-foreground tabular-nums",
-                            figureClass(loadingProviders.has(provider)),
+                            figureClass(loadingProviders.has(series.provider)),
                           )}
                         >
-                          {formatUsd(period.byProvider.get(provider)?.costUsd ?? 0, locale)}
+                          {formatUsd(usageSeriesValue(period, series)?.costUsd ?? 0, locale)}
                         </td>
                       ))}
                       <td
