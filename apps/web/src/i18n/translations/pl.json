@@ -24856,6 +24856,8 @@
   "39b83a62239554fc": "Zresetuj kierunek pasków limitów użycia do domyślnego",
   "1d28859f957f9a4b": "Wykorzystano",
   "4817dcff4ca87b3a": ["Do tej pory wykorzystano ", ["elapsed"], "%"],
+  "4dcf5b7296eaadf5": "Codex usage source",
+  "a18aeb350ec17a8b": "Codex usage",
   "19b63b33f06a34ff": "Show reviewed files",
   "bdc035394c3b5ecb": "All files are hidden by the current filters.",
   "e47903014878f2e5": [
