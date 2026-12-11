@@ -23393,6 +23393,11 @@
   "db0bfe85f6f725aa": ["Versions d’AndreiShenets/t3code. Version installée : ", ["build"], "."],
   "e8fda13de251fceb": "Aucune version personnalisée plus récente n’est disponible pour Windows.",
   "ff1b9a3a4c5fb335": "Télécharger la version personnalisée",
+  "49f6c3cca80415f1": "Ce fichier est trop volumineux pour être modifié. L’aperçu est partiel.",
+  "8b1104bea547a5fe": "Copie de travail actuelle. Les modifications sont enregistrées automatiquement.",
+  "94685b799a62ea47": "Copie de travail actuelle. Connexion en lecture seule.",
+  "bb9d6586f64d5d33": "Ce fichier se trouve hors de la copie de travail du projet.",
+  "dab12df0cf8228c0": "Ouvrir le fichier dans la copie de travail actuelle",
   "ade31d8f3cd4a6ba": [
     "Copier le lien ",
     [
