@@ -122,6 +122,7 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     ipcRenderer.on(IpcChannels.CUSTOM_BUILD_STATE_CHANNEL, handler);
     return () => ipcRenderer.removeListener(IpcChannels.CUSTOM_BUILD_STATE_CHANNEL, handler);
   },
+  chooseCustomFrontend: () => ipcRenderer.invoke(IpcChannels.CHOOSE_CUSTOM_FRONTEND_CHANNEL),
   getDatabaseMigrationProgress: () =>
     ipcRenderer.invoke(IpcChannels.GET_DATABASE_MIGRATION_PROGRESS_CHANNEL),
   getAppBranding: () => {
