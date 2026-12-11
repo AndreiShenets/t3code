@@ -23268,6 +23268,10 @@
   "94685b799a62ea47": "Copia de trabajo actual. Conexión de solo lectura.",
   "bb9d6586f64d5d33": "Este archivo está fuera de la copia de trabajo del proyecto.",
   "dab12df0cf8228c0": "Abrir archivo en la copia de trabajo actual",
+  "02862b2fb834c0c0": "Muestra espacios como puntos y tabulaciones como flechas en las vistas de archivos y diferencias.",
+  "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
+  "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas",
+  "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
   "ade31d8f3cd4a6ba": [
     "Copiar enlace de ",
     [
