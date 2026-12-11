@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { usageSeriesKey } from "@t3tools/shared/usageSeries";
 import { buildChartDays } from "./usageChartData";
 
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Pins the provider order so the fixture stacks only OpenCode upstreams.
 vi.mock("./usageProviders", () => ({ PROVIDER_ORDER: ["opencode"] }));
 
 describe("buildChartDays", () => {
