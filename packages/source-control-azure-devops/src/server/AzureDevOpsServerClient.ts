@@ -160,12 +160,12 @@ export const make = Effect.gen(function* () {
       settings.sourceControlHosts["azure-devops-custom-server"] ?? {},
     ).pipe(
       Effect.mapError(
-        (cause) =>
+        () =>
+          // oxlint-disable-next-line t3code/require-error-cause -- the failure can echo settings, request or response text containing the PAT
           new AzureDevOpsServerError({
             operation: "settings",
             reason: "failed",
             outcome: "not-sent",
-            cause,
           }),
       ),
     );
@@ -396,12 +396,12 @@ export const make = Effect.gen(function* () {
         if (body !== undefined) {
           const encoded = yield* encodeJson(body).pipe(
             Effect.mapError(
-              (cause) =>
+              () =>
+                // oxlint-disable-next-line t3code/require-error-cause -- the failure can echo settings, request or response text containing the PAT
                 new AzureDevOpsServerError({
                   operation: "encode",
                   reason: "failed",
                   outcome: "not-sent",
-                  cause,
                 }),
             ),
           );
@@ -482,12 +482,12 @@ export const make = Effect.gen(function* () {
       if (!response.body.trim()) return undefined;
       return yield* decodeJson(response.body).pipe(
         Effect.mapError(
-          (cause) =>
+          () =>
+            // oxlint-disable-next-line t3code/require-error-cause -- the failure can echo settings, request or response text containing the PAT
             new AzureDevOpsServerError({
               operation: "decode",
               reason: "failed",
               outcome: mutation ? "unknown" : "rejected",
-              cause,
             }),
         ),
       );
