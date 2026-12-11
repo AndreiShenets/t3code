@@ -645,6 +645,8 @@ function PullRequestCodeTab({
     setSliceState((previous) => {
       const slices = previous.key === scopeKey ? previous.slices : NO_SLICES;
       const next = reconcileDiffSlices(slices, {
+        headSha: data.headSha,
+        baseSha: data.baseSha,
         source: data,
         cursor,
         patch: data.patch,
