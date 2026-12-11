@@ -13973,6 +13973,8 @@
   "9f39bf685b4e40e8": "Väntar på författaren",
   "d46cf97136bf0636": "Ingen röst",
   "e688b817fcfe852c": "Vissa granskningskommentarer publicerades inte.",
+  "372dedf5f8ad5111": "I dag sedan midnatt",
+  "449d7c48b8113f6a": "I dag",
   "7a101aceb8045610": [
     ["count", "plural", { "one": [["count"], " körs"], "other": [["count"], " körs"] }]
   ],
