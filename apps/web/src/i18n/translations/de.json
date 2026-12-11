@@ -23358,6 +23358,13 @@
   "f61c4a12d3c5db17": "Geprüfte Dateien ausblenden",
   "4dcf5b7296eaadf5": "Quelle für Codex-Nutzung",
   "a18aeb350ec17a8b": "Codex-Nutzung",
+  "21075446120d457a": "Dateifilter zurücksetzen",
+  "88e9bcc48e0e7c11": "Dateien filtern",
+  "977dc9dcf9c6d740": "Geänderte Dateien filtern",
+  "ad53ee520e569628": "Ausgewählte Datei trotz Filter angezeigt",
+  "b431c388c1ddb203": "Weitere Dateien laden",
+  "d8a7f99f353ef4e9": "Verknüpfte Datei trotz Filter angezeigt",
+  "fc717ea963027bc1": [["count"], " von ", ["total"], " geladenen Dateien"],
   "ade31d8f3cd4a6ba": [
     [
       "term",
