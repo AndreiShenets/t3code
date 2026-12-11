@@ -24879,6 +24879,9 @@
   "87cf82b7892a83d5": "Some review feedback was not posted",
   "989ff012ff56fd1f": "I checked the PR; allow retry",
   "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
+  "244c14d1cb69f90c": "Wyłącz układ wyśrodkowany",
+  "1d1cc404ba170f41": "Włącz układ wyśrodkowany",
+  "fa12252564f14341": "Zmień rozmiar układu wyśrodkowanego",
   "ade31d8f3cd4a6ba": [
     "Kopiuj link ",
     [
