@@ -73,7 +73,7 @@ export function reviewCommentsForSubmission(
 export function clearSubmittedReview(
   current: ReviewDraft,
   submitted: ReviewDraft,
-  result: PullRequestSubmitReviewResult = undefined,
+  result?: PullRequestSubmitReviewResult,
 ): ReviewDraft {
   const posted =
     result === undefined

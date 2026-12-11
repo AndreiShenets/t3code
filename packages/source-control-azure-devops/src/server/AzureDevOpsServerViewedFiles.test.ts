@@ -73,6 +73,7 @@ function fixture(
     });
     const provider = yield* make.pipe(
       Effect.provide(
+        // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Stands in for the self-hosted Azure DevOps Server REST API, which has no local fake.
         Layer.mock(Client.AzureDevOpsServerClient)({
           resolve: () => Effect.succeed(context),
           request: (input) =>
