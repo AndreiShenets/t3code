@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Incremental hashing keeps installers out of memory.
+// oxlint-disable effecttsgo/node-builtin-import -- Incremental hashing keeps installers out of memory.
 import * as NodeCrypto from "node:crypto";
 import { type DesktopCustomBuildAction, type DesktopCustomBuildState } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";

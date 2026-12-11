@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
-// @effect-diagnostics-next-line nodeBuiltinImport:off - Metadata is acquired before Clerk registration, where yielding would race Electron's ready event.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Metadata is acquired before Clerk registration, where yielding would race Electron's ready event.
 import * as NodeFS from "node:fs";
 
 import * as Electron from "electron";

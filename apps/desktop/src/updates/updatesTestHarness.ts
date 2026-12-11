@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Mock filesystem paths must use the host's separators.
+// oxlint-disable effecttsgo/node-builtin-import -- Mock filesystem paths must use the host's separators.
 import * as NodePath from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";

@@ -1,4 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off - Fixtures hash the same byte strings as the streamed installer.
+// oxlint-disable effecttsgo/node-builtin-import -- Fixtures hash the same byte strings as the streamed installer.
+// oxlint-disable t3code/no-mock-soup-in-tests -- Electron main-process modules and services cannot load under Vitest; stubs isolate the custom updater flow.
 import * as NodeCrypto from "node:crypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
