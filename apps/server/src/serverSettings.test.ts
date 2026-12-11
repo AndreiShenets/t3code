@@ -2527,7 +2527,7 @@ it.live.skipIf(!symlinksSupported)(
       assert.isTrue(Option.isSome(reloaded));
     }).pipe(
       Effect.scoped,
-      // @effect-diagnostics-next-line multipleEffectProvide:off -- the settings layer reads the Node services provided below.
+      // oxlint-disable-next-line effecttsgo/multiple-effect-provide -- the settings layer reads the Node services provided below.
       Effect.provide(layerServerSettings()),
       Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
     ),
