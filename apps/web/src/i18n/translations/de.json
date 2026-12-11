@@ -23362,6 +23362,10 @@
   "94685b799a62ea47": "Aktueller Checkout. Schreibgeschützte Verbindung.",
   "bb9d6586f64d5d33": "Diese Datei liegt außerhalb des Projekt-Checkouts.",
   "dab12df0cf8228c0": "Datei im aktuellen Checkout öffnen",
+  "02862b2fb834c0c0": "Leerzeichen als Punkte und Tabulatoren als Pfeile in Datei- und Diff-Ansichten anzeigen.",
+  "4d9badb7b6eef288": "Leerraumzeichen anzeigen",
+  "6744f5461ba8328f": "Leerzeichen Tabs Punkte Pfeile unsichtbar Einrückung Datei Diff Ansichten",
+  "efec9a15447ce789": "Anzeige der Leerraumzeichen auf Standard zurücksetzen",
   "ade31d8f3cd4a6ba": [
     [
       "term",
