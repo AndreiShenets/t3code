@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-mock-soup-in-tests -- Renders the custom UI against stubbed app state and RPC modules; browser tests have no in-memory app runtime.
 import { act, render } from "../../../test/render";
 import { RegistryContext } from "@effect/atom-react";
 import {
