@@ -123,9 +123,11 @@ import { DiffFileTree } from "../diffs/DiffFileTree";
 import { DiffFileHeaderActions } from "../diffs/DiffFileHeaderActions";
 import { useDiffEditorAction } from "../diffs/useDiffEditorAction";
 import { diffHeaderToggleFileKey } from "../diffs/diffHeaderInteraction";
+import { DiffFileFilter, useDiffFileFilter } from "../diffs/DiffFileFilter";
 import { FileExplorerPane } from "../files/FileExplorerPane";
 import { useCodeViewFileReveal } from "../diffs/useCodeViewFileReveal";
 import { useCodeViewScrollRestore } from "../diffs/useCodeViewScrollRestore";
+import { useDiffSearchShortcut } from "../diffs/useDiffSearchShortcut";
 import { useHideTestFiles } from "../diffs/useHideTestFiles";
 import { diffFileTreeEntries } from "../diffs/diffFileTree.logic";
 import { StyledDiffCodeView } from "../diffs/StyledDiffCodeView";
@@ -549,6 +551,7 @@ function PullRequestCodeTab({
     false,
     Schema.Boolean,
   );
+  const fileFilter = useDiffFileFilter();
   const [selectedLines, setSelectedLines] = useState<{
     id: string;
     range: SelectedLineRange;
@@ -562,6 +565,10 @@ function PullRequestCodeTab({
     readonly cursor: string | null;
     readonly slices: ReadonlyArray<DiffSlice>;
   }>({ key: "", cursor: null, slices: NO_SLICES });
+  const [viewer, setViewer] = useState<CodeViewHandle<ReviewAnnotationGroup, undefined> | null>(
+    null,
+  );
+  useDiffSearchShortcut(viewer);
 
   const referenceKey = pullRequestReviewKey(reference);
   // A commit opened from the timeline or left selected across a force-push may no longer be
@@ -599,6 +606,7 @@ function PullRequestCodeTab({
     setFoldsState(foldsByScopeKey.get(scopeKey) ?? EMPTY_PULL_REQUEST_DIFF_FOLDS);
     setVisibleCommitCount(COMMIT_PAGE_SIZE);
     setOrphansOpen(false);
+    fileFilter.setValue((previous) => ({ ...previous, query: "" }));
     setSliceState({ key: scopeKey, cursor: null, slices: NO_SLICES });
   }
 
@@ -872,14 +880,19 @@ function PullRequestCodeTab({
       })
     : loadedFiles;
   const hiddenTestFileCount = loadedFiles.length - testFilteredFiles.length;
-  const files = hideReviewedFiles
+  const reviewedFilteredFiles = hideReviewedFiles
     ? testFilteredFiles.filter((file) => {
         const path = resolveFileDiffPath(file);
         return path === revealRequest?.path || path === linkPath || !foldsAsViewed(path);
       })
     : testFilteredFiles;
-  const hiddenReviewedFileCount = testFilteredFiles.length - files.length;
-  const filePaths = testFilteredFiles.map((file) => resolveFileDiffPath(file));
+  const hiddenReviewedFileCount = testFilteredFiles.length - reviewedFilteredFiles.length;
+  const files = reviewedFilteredFiles.filter((file) => {
+    const path = resolveFileDiffPath(file);
+    return path === revealRequest?.path || path === linkPath || fileFilter.matchesFile(file);
+  });
+  const shownOutsideFilter =
+    fileFilter.active && files.some((file) => !fileFilter.matchesFile(file));
   const nextCursor = loadedSlices.at(-1)?.nextCursor ?? null;
   const draftFile =
     draft === null
@@ -896,6 +909,7 @@ function PullRequestCodeTab({
       setSelectedLines(null);
     }
   }
+  const filePaths = testFilteredFiles.map((file) => resolveFileDiffPath(file));
   const omittedFileStats = new Map(
     loadedSlices.flatMap((slice) =>
       slice.omittedFileStats.map((file) => [file.path, file] as const),
@@ -908,7 +922,7 @@ function PullRequestCodeTab({
     const placed = new Set<string>();
     // Commit diffs use different line coordinates; list conversations separately.
     if (commit !== null) return placed;
-    for (const file of files) {
+    for (const file of testFilteredFiles) {
       for (const thread of threadsByPath.get(resolveFileDiffPath(file)) ?? []) {
         if (thread.line !== null && isLineInFileDiff(file, thread.side, thread.line)) {
           placed.add(thread.id);
@@ -1049,7 +1063,7 @@ function PullRequestCodeTab({
       ? parsedSlices.flatMap((parsed) => (parsed?.kind === "raw" ? [parsed] : []))
       : [];
   const rawSlicesView =
-    files.length === 0 && rawSlices.length > 0 ? (
+    !fileFilter.active && files.length === 0 && rawSlices.length > 0 ? (
       <div className="space-y-4 px-4 py-5">
         {rawSlices.map((slice) => (
           <div key={`${slice.reason}:${slice.text.slice(0, 64)}`} className="space-y-2">
@@ -1118,6 +1132,7 @@ function PullRequestCodeTab({
     (handle: CodeViewHandle<ReviewAnnotationGroup, undefined> | null) => {
       codeViewScroll.attach(handle);
       codeViewReveal.attach(handle);
+      setViewer(handle);
     },
   );
   const sentinelRef = (node: HTMLDivElement | null) => {
@@ -1262,7 +1277,7 @@ function PullRequestCodeTab({
   const renderCodeViewFooter = () =>
     nextCursor === null ? null : (
       <div
-        ref={sentinelRef}
+        ref={fileFilter.active ? undefined : sentinelRef}
         className="flex items-center justify-center gap-2 py-2 text-xs text-muted-foreground"
       >
         {diffQuery.error !== null ? (
@@ -1276,6 +1291,10 @@ function PullRequestCodeTab({
           </>
         ) : diffQuery.isPending ? (
           gt`Loading more files...`
+        ) : fileFilter.active ? (
+          <Button size="xs" variant="outline" onClick={loadNextSlice}>
+            <T>Load more files</T>
+          </Button>
         ) : null}
       </div>
     );
@@ -1581,8 +1600,8 @@ function PullRequestCodeTab({
     setSelectedLines(null);
   };
   const toolbar = (
-    <div className="@container flex h-10 min-h-10 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-background px-4 text-xs text-muted-foreground">
-      <div className="flex min-w-0 flex-1 items-center gap-3 overflow-x-clip">
+    <div className="@container flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-background px-4 py-1 text-xs text-muted-foreground">
+      <div className="flex min-w-0 basis-full flex-wrap items-center gap-x-3 gap-y-1 overflow-x-clip @xl:flex-1 @xl:basis-0 @xl:flex-nowrap">
         {orderedCommits.length > 0 ? (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -1646,14 +1665,18 @@ function PullRequestCodeTab({
         <PullRequestMetaLine>
           <span className="flex shrink-0 items-center gap-1.5">
             <span className="tabular-nums">
-              {gt`${plural(
-                { count: displayedFileCount },
-                {
-                  one: part`${{ count: displayedFileCount }} file`,
-                  other: part`${{ count: displayedFileCount }} files`,
-                },
-              )}`}
-              {hideReviewedFiles && nextCursor !== null ? "+" : fileCountSuffix}
+              {fileFilter.active
+                ? gt`${{ count: files.length }} of ${{ total: testFilteredFiles.length }} loaded files`
+                : gt`${plural(
+                    { count: displayedFileCount },
+                    {
+                      one: part`${{ count: displayedFileCount }} file`,
+                      other: part`${{ count: displayedFileCount }} files`,
+                    },
+                  )}`}
+              {(fileFilter.active || hideReviewedFiles) && nextCursor !== null
+                ? "+"
+                : fileCountSuffix}
             </span>
             {hiddenTestFilesLabel !== null && (files.length > 0 || nextCursor !== null) ? (
               <span className="hidden items-center gap-1.5 @2xl:flex">
@@ -1686,6 +1709,11 @@ function PullRequestCodeTab({
                 },
               )}`}
             </Button>
+          ) : null}
+          {shownOutsideFilter ? (
+            <span>
+              <T>Linked file shown outside filter</T>
+            </span>
           ) : null}
           {filesViewed.enabled && loadedFiles.length > 0 ? (
             <span className="flex min-w-0 items-center gap-1 tabular-nums">
@@ -1799,7 +1827,10 @@ function PullRequestCodeTab({
           ) : null}
         </PullRequestMetaLine>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="order-last ml-auto w-full @5xl:order-none @5xl:w-80">
+        <DiffFileFilter value={fileFilter.value} onChange={fileFilter.setValue} />
+      </div>
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         <DropdownMenu>
           <SharedTooltipTrigger
             render={
@@ -2097,6 +2128,17 @@ function PullRequestCodeTab({
     return withToolbar(rawSlicesView);
   }
 
+  if (items.length === 0 && fileFilter.active) {
+    return withToolbar(
+      <div>
+        <p className="px-4 py-5 text-sm text-muted-foreground">
+          <T>No matching files.</T>
+        </p>
+        {renderCodeViewFooter()}
+      </div>,
+    );
+  }
+
   if (items.length === 0 && nextCursor === null) {
     if (hiddenTestFilesLabel !== null && files.length === 0) {
       return withToolbar(
@@ -2132,7 +2174,9 @@ function PullRequestCodeTab({
     return withToolbar(diffLoading);
   }
 
-  const orphanThreads = detail.reviewThreads.filter((thread) => !placedThreadIds.has(thread.id));
+  const orphanThreads = detail.reviewThreads.filter(
+    (thread) => !placedThreadIds.has(thread.id) && fileFilter.matches(thread.path),
+  );
   const orphanFiles = new Map<string, PullRequestReviewThread[]>();
   for (const thread of orphanThreads) {
     const existing = orphanFiles.get(thread.path);
