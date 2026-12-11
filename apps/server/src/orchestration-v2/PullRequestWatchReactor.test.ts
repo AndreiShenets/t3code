@@ -1264,6 +1264,7 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
         let detailReads = 0;
         const provider = yield* AzurePullRequests.make.pipe(
           Effect.provide(
+            // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Stands in for the self-hosted Azure DevOps Server REST API, which has no local fake.
             Layer.mock(AzureClient.AzureDevOpsServerClient)({
               resolve: () => Effect.succeed(context),
               request: (input) =>
@@ -1336,6 +1337,7 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
         const host = Layer.mergeAll(
           NodeServices.layer,
           NodeCrypto.layer,
+          // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Routes the watch's PR reads to the Azure Server provider under test.
           Layer.mock(PullRequestService.PullRequestService)({
             detail: () =>
               provider.getChangeRequest(reference).pipe(
