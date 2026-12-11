@@ -310,6 +310,7 @@ function UsageChartPlot({
   loadingProviders,
   format,
   formatTooltipPeriod,
+  formatRange,
   onSelectRange,
   children,
 }: {
@@ -320,6 +321,7 @@ function UsageChartPlot({
   readonly loadingProviders: ReadonlySet<UsageProviderKind>;
   readonly format: (value: number) => string;
   readonly formatTooltipPeriod: (period: string) => string;
+  readonly formatRange: (start: number, end: number) => string;
   readonly onSelectRange: ((start: number, end: number) => void) | undefined;
   readonly children: React.ReactNode;
 }) {
@@ -422,6 +424,19 @@ function UsageChartPlot({
 
   const hoveredPeriod = hoverIndex === null ? undefined : periods[hoverIndex];
   const hoverX = periods.length === 1 ? VIEW_WIDTH / 2 : (hoverIndex ?? 0) * stepX;
+  const selection =
+    brush?.dragging === true
+      ? (() => {
+          const start = Math.min(brush.start, brush.end);
+          const end = Math.max(brush.start, brush.end);
+          const left = Math.max(0, (start - 0.5) * stepX);
+          const right = Math.min(VIEW_WIDTH, (end + 0.5) * stepX);
+          const total = columns
+            .slice(start, end + 1)
+            .reduce((sum, column) => sum + column.total, 0);
+          return { start, end, left, right, total };
+        })()
+      : null;
 
   return (
     <div
@@ -446,20 +461,30 @@ function UsageChartPlot({
         aria-hidden
       >
         {children}
-        {brush?.dragging === true ? (
-          <rect
-            x={Math.max(0, (Math.min(brush.start, brush.end) - 0.5) * stepX)}
-            y={0}
-            width={
-              Math.min(VIEW_WIDTH, (Math.max(brush.start, brush.end) + 0.5) * stepX) -
-              Math.max(0, (Math.min(brush.start, brush.end) - 0.5) * stepX)
-            }
-            height={VIEW_HEIGHT}
-            fill="currentColor"
-            fillOpacity={0.12}
-            className="text-foreground"
-          />
-        ) : null}
+        {selection === null ? null : (
+          <g className="text-primary">
+            <rect
+              x={selection.left}
+              y={0}
+              width={selection.right - selection.left}
+              height={VIEW_HEIGHT}
+              fill="currentColor"
+              fillOpacity={0.16}
+            />
+            {[selection.left, selection.right].map((x) => (
+              <line
+                key={x}
+                x1={x}
+                x2={x}
+                y1={0}
+                y2={VIEW_HEIGHT}
+                stroke="currentColor"
+                strokeWidth={1.5}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </g>
+        )}
         {hoverIndex === null ? null : (
           <line
             x1={hoverX}
@@ -473,6 +498,21 @@ function UsageChartPlot({
           />
         )}
       </svg>
+
+      {selection === null ? null : (
+        <div
+          className="pointer-events-none absolute top-1 z-10 whitespace-nowrap rounded-md border border-primary/40 bg-popover px-2 py-1 text-xs shadow-md tabular-nums"
+          style={
+            // Anchor to the band edge nearest the plot's middle so the label stays inside the plot.
+            selection.left + selection.right <= VIEW_WIDTH
+              ? { left: `${(selection.left / VIEW_WIDTH) * 100}%` }
+              : { right: `${100 - (selection.right / VIEW_WIDTH) * 100}%` }
+          }
+        >
+          <span className="text-foreground">{formatRange(selection.start, selection.end)}</span>
+          <span className="text-muted-foreground"> · {format(selection.total)}</span>
+        </div>
+      )}
 
       {hoverIndex === null || hoveredPeriod === undefined ? null : (
         <UsageChartTooltip
@@ -533,6 +573,18 @@ export function UsageProviderChart({
     resolution === "hour" && referenceTime !== undefined
       ? formatRelativeHourShort(period, referenceTime, timeZone, hour12, m, locale)
       : formatPeriod(period);
+  // Matches the range the drag applies: whole days inclusive, or hours up to the last hour's end.
+  const formatRange = (start: number, end: number) => {
+    const first = periods[start] ?? "";
+    const last = periods[end] ?? "";
+    if (resolution === "hour") {
+      const lastEnd = new Date(Date.parse(last) + 60 * 60 * 1000).toISOString();
+      return `${formatHourShort(first, timeZone, hour12, locale)} – ${formatHourShort(lastEnd, timeZone, hour12, locale)}`;
+    }
+    return start === end
+      ? formatDayShort(first, locale)
+      : `${formatDayShort(first, locale)} – ${formatDayShort(last, locale)}`;
+  };
 
   return (
     <div className="flex flex-col gap-1">
@@ -559,6 +611,7 @@ export function UsageProviderChart({
           loadingProviders={loadingProviders}
           format={format}
           formatTooltipPeriod={formatTooltipPeriod}
+          formatRange={formatRange}
           onSelectRange={onSelectRange}
         >
           {scale.ticks.map((tick) => {
