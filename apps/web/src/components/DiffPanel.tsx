@@ -32,6 +32,8 @@ import {
 import * as Schema from "effect/Schema";
 import { memo, type MouseEvent, useContext, useEffect, useRef, useState } from "react";
 import { useCodeViewFileReveal } from "./diffs/useCodeViewFileReveal";
+import { useDiffSearchShortcut } from "./diffs/useDiffSearchShortcut";
+import { DiffFileFilter, useDiffFileFilter } from "./diffs/DiffFileFilter";
 import { useCodeViewScrollRestore } from "./diffs/useCodeViewScrollRestore";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { useOpenInPreferredEditor } from "../editorPreferences";
@@ -327,6 +329,9 @@ export default function DiffPanel({
   const [scopeMenuOpen, setScopeMenuOpen] = useState(false);
   // The open commit menu keeps the list it opened with, so rows do not move under the pointer.
   const [openCommitMenu, setOpenCommitMenu] = useState<ReviewBranchCommitsResult | null>(null);
+  const [codeView, setCodeView] = useState<AnnotatableCodeViewHandle | null>(null);
+  const fileFilter = useDiffFileFilter();
+  useDiffSearchShortcut(codeView);
 
   const activeThreadId = threadRef?.threadId ?? null;
   const serverThread = useQuietThreadShell(threadRef);
@@ -1010,7 +1015,10 @@ export default function DiffPanel({
   // Hiding is display-only: lazy loading indexes into the full list. A requested file stays visible.
   const isFileShown = (file: FileDiffMetadata) => {
     const path = resolveFileDiffPath(file);
-    return !hideTestFiles || path === selectedFilePath || !isTestChangedFile(path);
+    return (
+      path === selectedFilePath ||
+      ((!hideTestFiles || !isTestChangedFile(path)) && fileFilter.matchesFile(file))
+    );
   };
   const shownFileEntries = renderableFileEntries.filter(({ fileDiff }) => isFileShown(fileDiff));
   const shownFileKeys = shownFileEntries.map((file) => file.fileKey);
@@ -1073,6 +1081,7 @@ export default function DiffPanel({
   const attachCodeView = useStableCallback((handle: AnnotatableCodeViewHandle | null) => {
     codeViewScroll.attach(handle);
     codeViewReveal.attach(handle);
+    setCodeView(handle);
   });
   const flushCodeView = useStableCallback(() => {
     codeViewScroll.flush();
@@ -1109,7 +1118,13 @@ export default function DiffPanel({
     if (revealDiffFile(selectedFilePath)) {
       externalRevealRef.current = key;
     }
-  }, [collapseScopeKey, selectedFilePath, selectedFileRevealRequestId, revealDiffFile]);
+  }, [
+    collapseScopeKey,
+    externalRevealRef,
+    selectedFilePath,
+    selectedFileRevealRequestId,
+    revealDiffFile,
+  ]);
 
   // A tracked repository's file is named from the thread's folder; on disk it belongs to the
   // repository's own folder, which may sit outside the thread's.
@@ -1899,6 +1914,20 @@ export default function DiffPanel({
 
   return (
     <DiffPanelShell mode={mode} header={headerRow}>
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-b border-border/60 px-4 py-1">
+        {fileFilter.active &&
+        shownFileEntries.some(
+          ({ fileDiff }) =>
+            resolveFileDiffPath(fileDiff) === selectedFilePath && !fileFilter.matchesFile(fileDiff),
+        ) ? (
+          <span className="text-xs text-muted-foreground">
+            <T>Selected file shown outside filter</T>
+          </span>
+        ) : null}
+        <div className="w-full max-w-80">
+          <DiffFileFilter value={fileFilter.value} onChange={fileFilter.setValue} />
+        </div>
+      </div>
       {!activeThread ? (
         <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/70">
           <T>Select a thread to inspect turn diffs.</T>
@@ -1977,7 +2006,10 @@ export default function DiffPanel({
                   </p>
                 </div>
               )
-            ) : shownFileEntries.length === 0 && testFileCount > 0 ? (
+            ) : hideTestFiles &&
+              !fileFilter.active &&
+              shownFileEntries.length === 0 &&
+              testFileCount > 0 ? (
               <div className="flex h-full flex-wrap items-center justify-center gap-2 px-3 py-2 text-xs text-muted-foreground/70">
                 <p>
                   {gt`${plural(
@@ -1997,7 +2029,7 @@ export default function DiffPanel({
             ) : lazySource || renderablePatch?.kind === "files" ? (
               <div className="flex min-h-0 flex-1 overflow-hidden">
                 <div
-                  className="min-h-0 min-w-0 flex-1"
+                  className="relative min-h-0 min-w-0 flex-1"
                   aria-keyshortcuts="Space Shift+Space"
                   onWheelCapture={codeViewReveal.cancel}
                   onTouchStartCapture={codeViewReveal.cancel}
@@ -2040,6 +2072,11 @@ export default function DiffPanel({
                     centerChangedFiles={diffLayout !== "split"}
                     resizable={centeredDiffShown}
                   >
+                    {codeViewFiles.length === 0 && fileFilter.active ? (
+                      <p className="pointer-events-none absolute inset-x-0 top-0 z-10 px-4 py-5 text-sm text-muted-foreground">
+                        <T>No matching files.</T>
+                      </p>
+                    ) : null}
                     <AnnotatableCodeView
                       key={collapseScopeKey ?? reviewSectionId}
                       workspace={
