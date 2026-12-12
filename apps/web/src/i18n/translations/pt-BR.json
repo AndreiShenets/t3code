@@ -21376,7 +21376,6 @@
   "5d79960ab601b701": "Escolher atalho",
   "2fbd421139ce3c29": "Voltar",
   "c4828c33d09ed09c": "Avançar",
-  "18600b36873c0a35": "Início do T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -23315,6 +23314,7 @@
   "39b83a62239554fc": "Redefinir a direção das barras de limite de uso para o padrão",
   "1d28859f957f9a4b": "Usado",
   "4817dcff4ca87b3a": [["elapsed"], "% usado até agora"],
+  "eb90ea210a721058": ["fork não oficial de ", ["upstream"]],
   "291741e84bb0c0fd": "Redimensionar imagens anexadas",
   "0385e3e3daecde0e": "Redimensiona imagens anexadas para no máximo 2000px no lado maior. Desative para manter as dimensões originais até 10 MB; alguns provedores rejeitam imagens grandes em threads longas. Salvo neste dispositivo.",
   "1665f300c7036112": "Redefinir o redimensionamento de imagens anexadas para o padrão",
