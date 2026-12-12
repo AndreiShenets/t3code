@@ -23339,6 +23339,19 @@
   "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
   "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas",
   "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
+  "19b63b33f06a34ff": "Mostrar archivos revisados",
+  "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " archivo revisado oculto"],
+        "other": [["count"], " archivos revisados ocultos"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Ocultar archivos revisados",
   "291741e84bb0c0fd": "Redimensionar imágenes adjuntas",
   "0385e3e3daecde0e": "Escala las imágenes adjuntas a un máximo de 2000px en el lado más largo. Desactívalo para conservar las dimensiones originales hasta 10 MB; algunos proveedores rechazan imágenes muy grandes en hilos largos. Se guarda en este dispositivo.",
   "1665f300c7036112": "Restablecer el redimensionamiento de imágenes adjuntas al valor predeterminado",

@@ -24984,6 +24984,19 @@
   "4d9badb7b6eef288": "Show whitespace characters",
   "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
   "efec9a15447ce789": "Reset show whitespace characters to default",
+  "19b63b33f06a34ff": "Show reviewed files",
+  "bdc035394c3b5ecb": "All files are hidden by the current filters.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reviewed file hidden"],
+        "other": [["count"], " reviewed files hidden"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Hide reviewed files",
   "291741e84bb0c0fd": "Zmieniaj rozmiar załączonych obrazów",
   "0385e3e3daecde0e": "Skaluj załączone obrazy do maksymalnie 2000px na dłuższym boku. Wyłącz, aby zachować oryginalne wymiary do 10 MB; niektórzy dostawcy odrzucają zbyt duże obrazy w długich wątkach. Zapisane na tym urządzeniu.",
   "1665f300c7036112": "Przywróć domyślne skalowanie załączonych obrazów",

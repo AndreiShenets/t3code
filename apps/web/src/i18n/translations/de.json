@@ -23410,6 +23410,19 @@
   "4d9badb7b6eef288": "Leerraumzeichen anzeigen",
   "6744f5461ba8328f": "Leerzeichen Tabs Punkte Pfeile unsichtbar Einrückung Datei Diff Ansichten",
   "efec9a15447ce789": "Anzeige der Leerraumzeichen auf Standard zurücksetzen",
+  "19b63b33f06a34ff": "Geprüfte Dateien anzeigen",
+  "bdc035394c3b5ecb": "Die aktuellen Filter blenden alle Dateien aus.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " geprüfte Datei ausgeblendet"],
+        "other": [["count"], " geprüfte Dateien ausgeblendet"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Geprüfte Dateien ausblenden",
   "291741e84bb0c0fd": "Bildanhänge skalieren",
   "0385e3e3daecde0e": "Angehängte Bilder an der längsten Seite auf höchstens 2000px skalieren. Deaktivieren, um die Originalgröße bis 10 MB beizubehalten; manche Anbieter lehnen sehr große Bilder in langen Threads ab. Auf diesem Gerät gespeichert.",
   "1665f300c7036112": "Skalierung von Bildanhängen auf Standard zurücksetzen",

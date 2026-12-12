@@ -23180,6 +23180,19 @@
   "4d9badb7b6eef288": "Visa blanktecken",
   "6744f5461ba8328f": "mellanslag tabbar prickar pilar osynliga indrag fil diff vyer",
   "efec9a15447ce789": "Återställ visning av blanktecken till standard",
+  "19b63b33f06a34ff": "Visa granskade filer",
+  "bdc035394c3b5ecb": "De aktuella filtren döljer alla filer.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " granskad fil dold"],
+        "other": [["count"], " granskade filer dolda"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Dölj granskade filer",
   "291741e84bb0c0fd": "Ändra storlek på bifogade bilder",
   "0385e3e3daecde0e": "Skala bifogade bilder till högst 2000px på den längsta sidan. Stäng av för att behålla originalmåtten upp till 10 MB; vissa leverantörer avvisar för stora bilder i långa trådar. Sparas på den här enheten.",
   "1665f300c7036112": "Återställ storleksändring av bifogade bilder till standard",
