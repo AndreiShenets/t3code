@@ -126,6 +126,7 @@ it("keeps the indentation of a reply that opens with indented code", async () =>
   await using screen = await render(
     <ReviewThreadCard
       thread={thread}
+      capabilities={capabilities}
       workspaceRoot="/workspace"
       canReply
       canResolve={false}
