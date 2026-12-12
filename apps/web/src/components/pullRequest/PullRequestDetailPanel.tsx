@@ -191,6 +191,7 @@ import { PullRequestGuideTab } from "./PullRequestGuideTab";
 import { guideRunKey, useGuideRunStore } from "./guide/guideRunStore";
 import { useReviewGuideWriter } from "./guide/useReviewGuideWriter";
 import { resolvePullRequestFileWorkspace } from "./pullRequestFileEditing.logic";
+import { savePullRequestScroll, type PullRequestViewStateStore } from "./pullRequestViewState";
 
 import { changeRequestTermKind, type ChangeRequestTermKind } from "./changeRequestTerm";
 
@@ -405,6 +406,7 @@ export function PullRequestDetailPanel({
   onBack,
   onSelectPullRequest,
   onGuideShown,
+  viewState,
   revealUrl,
   onRevealSettled,
   initialTab = "summary",
@@ -433,6 +435,7 @@ export function PullRequestDetailPanel({
   composerDraftTarget?: ScopedThreadRef | DraftId;
   onBack?: (() => void) | undefined;
   onGuideShown?: (() => void) | undefined;
+  viewState?: PullRequestViewStateStore;
   /** A clicked link into this pull request, waiting to be shown. */
   revealUrl?: string | undefined;
   /** Reports the link it was given shown or missing, so a newer link stays pending. */
@@ -489,6 +492,7 @@ export function PullRequestDetailPanel({
   useEnvironmentQuery(pullRequestEnvironment.changeBreakdown({ environmentId, input: reference }));
   const [threadPickerOpen, setThreadPickerOpen] = useState(false);
   const [openReviewRequest, setOpenReviewRequest] = useState(0);
+  const savedView = viewState?.getState();
   const backgroundThread = use(BackgroundThreadContext);
   // The panel's own window: a thread pop-out's panel must not take the main window's keys.
   const view = useOwnerWindow();
@@ -542,11 +546,17 @@ export function PullRequestDetailPanel({
     else setTab(next);
     onTabChange?.(next);
   };
-  const [timelineOrder, setTimelineOrder] = useState<"newest" | "oldest">("newest");
+  const [timelineOrder, setTimelineOrder] = useState<"newest" | "oldest">(
+    savedView?.timelineOrder ?? "newest",
+  );
   const [codeCommitScope, setCodeCommitScope] = useState<{
     readonly pullRequestKey: string;
     readonly oid: string | null;
-  }>(() => ({ pullRequestKey, oid: pullRequestLinkCommit(revealUrl) }));
+  }>(() => ({
+    pullRequestKey,
+    oid:
+      revealUrl === undefined ? (savedView?.commitOid ?? null) : pullRequestLinkCommit(revealUrl),
+  }));
   const selectedCodeCommitOid =
     codeCommitScope.pullRequestKey === pullRequestKey ? codeCommitScope.oid : null;
   const selectCodeCommit = (oid: string | null) => {
@@ -619,21 +629,41 @@ export function PullRequestDetailPanel({
   // Each tab restores the condensed state its own scrolling left behind.
   const [condensedByTab, setCondensedByTab] = useState<
     Partial<Record<PullRequestDetailTab, boolean>>
-  >(() => condensedByScopeKey.get(tabScopeKey) ?? {});
+  >(
+    () =>
+      savedView?.condensedByTab ??
+      // A newly opened owning tab starts at the top.
+      (viewState ? undefined : condensedByScopeKey.get(tabScopeKey)) ??
+      {},
+  );
   const condensed = condensedByTab[tab] ?? false;
   const scrollerByTab = useRef<Partial<Record<PullRequestDetailTab, HTMLElement | null>>>({});
   // Fresh ref callbacks would detach and reattach every scroller on each render.
   const [scrollerRefs] = useState(() => ({
     summary: (node: HTMLElement | null) => {
       scrollerByTab.current.summary = node;
+      const scroll = viewState?.getState().scrollByTab.summary;
+      if (node && scroll) {
+        node.scrollTop = scroll.top;
+        node.scrollLeft = scroll.left;
+      }
     },
     timeline: (node: HTMLElement | null) => {
       scrollerByTab.current.timeline = node;
+      const scroll = viewState?.getState().scrollByTab.timeline;
+      if (node && scroll) {
+        node.scrollTop = scroll.top;
+        node.scrollLeft = scroll.left;
+      }
     },
     code: (node: HTMLElement | null) => {
       scrollerByTab.current.code = node;
     },
   }));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Save review navigation to the owning tab's external store before panel unmount.
+  useLayoutEffect(() => {
+    viewState?.setState({ timelineOrder, commitOid: selectedCodeCommitOid, condensedByTab });
+  }, [viewState, timelineOrder, selectedCodeCommitOid, condensedByTab]);
   const foldRef = useRef<HTMLDivElement | null>(null);
   const condensedRowRef = useRef<HTMLDivElement | null>(null);
   // Save the target before collapse: the browser may clamp scrollTop as the viewport grows,
@@ -655,7 +685,8 @@ export function PullRequestDetailPanel({
     )
       return;
     compensation.scroller.scrollTop = Math.max(0, compensation.target);
-  }, [condensed, tab]);
+    savePullRequestScroll(viewState, tab, compensation.scroller);
+  }, [condensed, tab, viewState]);
   const lastSelectedMergeMethod = useUiStateStore((state) => state.pullRequestMergeMethod);
   const setLastSelectedMergeMethod = useUiStateStore((state) => state.setPullRequestMergeMethod);
   const resolveProjectDefaultMergeMethod = usePullRequestDefaultMergeMethodResolver(
@@ -858,6 +889,8 @@ export function PullRequestDetailPanel({
     refreshNativeStack();
   };
   const [refreshToken, setRefreshToken] = useState(0);
+  const [revisionToken, setRevisionToken] = useState(0);
+  const backgroundRefreshToken = revisionToken + (turnRefresh ?? 0);
   const seenHeadKey = `${environmentId}:${pullRequestKey}`;
   const [storedSeenHead, setSeenHead] = useState<ReturnType<typeof seenPullRequestHead> | null>(
     null,
@@ -890,7 +923,7 @@ export function PullRequestDetailPanel({
       // Interrupting a mutation's activity refresh can leave SWR displaying stale data.
       setActivityRevision(next);
       setActivityRevalidations((count) => count + 1);
-      setRefreshToken((token) => token + 1);
+      setRevisionToken((token) => token + 1);
     }
   }
   const revalidateActivity = useEffectEvent(() => {
@@ -2389,6 +2422,7 @@ export function PullRequestDetailPanel({
           const scroller = scrollerByTab.current[tab];
           if (event.target !== scroller || scroller === null || scroller === undefined) return;
           const top = scroller.scrollTop;
+          savePullRequestScroll(viewState, tab, scroller);
           const previous = condensedByTab[tab] ?? false;
           const foldHeight = foldRef.current?.scrollHeight ?? 0;
           let next = previous;
@@ -2401,7 +2435,7 @@ export function PullRequestDetailPanel({
           }
           if (next === previous) return;
           const nextByTab = { ...condensedByTab, [tab]: next };
-          condensedByScopeKey.set(tabScopeKey, nextByTab);
+          if (!viewState) condensedByScopeKey.set(tabScopeKey, nextByTab);
           setCondensedByTab(nextByTab);
         }}
       >
@@ -2448,6 +2482,7 @@ export function PullRequestDetailPanel({
               <div className={cn("absolute inset-0", tab !== "summary" && "invisible")}>
                 <PullRequestSummaryTab
                   scrollerRef={scrollerRefs.summary}
+                  viewState={viewState}
                   revealUrl={tab === "summary" ? revealUrl : undefined}
                   onRevealSettled={settleRevealStable}
                   environmentId={environmentId}
@@ -2517,6 +2552,7 @@ export function PullRequestDetailPanel({
                 ) : (
                   <PullRequestTimelineTab
                     scrollerRef={scrollerRefs.timeline}
+                    viewState={viewState}
                     revealUrl={tab === "timeline" ? revealUrl : undefined}
                     onRevealSettled={settleReveal}
                     detail={detail}
@@ -2565,7 +2601,8 @@ export function PullRequestDetailPanel({
                     {...(attachTarget === null ? {} : { onAddToChat: addCommentToChat })}
                     onRefresh={refreshDetail}
                     refreshToken={refreshToken}
-                    backgroundRefreshToken={turnRefresh ?? 0}
+                    backgroundRefreshToken={backgroundRefreshToken}
+                    {...(viewState ? { viewState } : {})}
                     revealRequest={codeRevealRequest}
                     onOpenFile={openCheckoutFile}
                     fileWorkspace={fileWorkspace}
