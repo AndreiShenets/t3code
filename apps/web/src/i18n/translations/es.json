@@ -23352,6 +23352,8 @@
     ]
   ],
   "f61c4a12d3c5db17": "Ocultar archivos revisados",
+  "4dcf5b7296eaadf5": "Fuente de los límites de Codex",
+  "a18aeb350ec17a8b": "Uso de Codex",
   "291741e84bb0c0fd": "Redimensionar imágenes adjuntas",
   "0385e3e3daecde0e": "Escala las imágenes adjuntas a un máximo de 2000px en el lado más largo. Desactívalo para conservar las dimensiones originales hasta 10 MB; algunos proveedores rechazan imágenes muy grandes en hilos largos. Se guarda en este dispositivo.",
   "1665f300c7036112": "Restablecer el redimensionamiento de imágenes adjuntas al valor predeterminado",

@@ -23052,6 +23052,8 @@
     ]
   ],
   "f61c4a12d3c5db17": "Hide reviewed files",
+  "4dcf5b7296eaadf5": "Codex usage source",
+  "a18aeb350ec17a8b": "Codex usage",
   "291741e84bb0c0fd": "Resize image attachments",
   "0385e3e3daecde0e": "Scale attached images to at most 2000px on the longest edge. Turn off to keep original dimensions up to 10 MB; some providers reject oversized images in long threads. Saved on this device.",
   "1665f300c7036112": "Reset image attachment resizing to default",
