@@ -23437,6 +23437,8 @@
   "46112fd002da2ab2": "Thread-Nutzung",
   "5fd8e12b83f535c4": "Enthält gemeldete Kosten delegierter Agents.",
   "84059354257974b9": "Der Server dieser Umgebung kann keine Nutzung für einen einzelnen Thread melden.",
+  "e06d5ad0cf3e00ae": "Nutzung: Zeitraum: Heute",
+  "f86ad03d96a9e40a": "Ausgewählten Zeitraum zurücksetzen",
   "291741e84bb0c0fd": "Bildanhänge skalieren",
   "0385e3e3daecde0e": "Angehängte Bilder an der längsten Seite auf höchstens 2000px skalieren. Deaktivieren, um die Originalgröße bis 10 MB beizubehalten; manche Anbieter lehnen sehr große Bilder in langen Threads ab. Auf diesem Gerät gespeichert.",
   "1665f300c7036112": "Skalierung von Bildanhängen auf Standard zurücksetzen",

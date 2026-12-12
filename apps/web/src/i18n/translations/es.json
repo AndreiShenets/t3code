@@ -23366,6 +23366,8 @@
   "46112fd002da2ab2": "Uso del hilo",
   "5fd8e12b83f535c4": "Incluye los costos informados de los agentes delegados.",
   "84059354257974b9": "El servidor de este entorno no puede informar del uso de un solo hilo.",
+  "e06d5ad0cf3e00ae": "Uso: período: hoy",
+  "f86ad03d96a9e40a": "Restablecer el rango seleccionado",
   "291741e84bb0c0fd": "Redimensionar imágenes adjuntas",
   "0385e3e3daecde0e": "Escala las imágenes adjuntas a un máximo de 2000px en el lado más largo. Desactívalo para conservar las dimensiones originales hasta 10 MB; algunos proveedores rechazan imágenes muy grandes en hilos largos. Se guarda en este dispositivo.",
   "1665f300c7036112": "Restablecer el redimensionamiento de imágenes adjuntas al valor predeterminado",

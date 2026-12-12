@@ -23374,6 +23374,8 @@
   "46112fd002da2ab2": "Uso da thread",
   "5fd8e12b83f535c4": "Inclui os custos informados dos agentes delegados.",
   "84059354257974b9": "O servidor deste ambiente não consegue informar o uso de uma única thread.",
+  "e06d5ad0cf3e00ae": "Uso: período: hoje",
+  "f86ad03d96a9e40a": "Redefinir o intervalo selecionado",
   "291741e84bb0c0fd": "Redimensionar imagens anexadas",
   "0385e3e3daecde0e": "Redimensiona imagens anexadas para no máximo 2000px no lado maior. Desative para manter as dimensões originais até 10 MB; alguns provedores rejeitam imagens grandes em threads longas. Salvo neste dispositivo.",
   "1665f300c7036112": "Redefinir o redimensionamento de imagens anexadas para o padrão",

@@ -14109,6 +14109,8 @@
   "9f39bf685b4e40e8": "En attente de l’auteur",
   "d46cf97136bf0636": "Aucun vote",
   "e688b817fcfe852c": "Certains commentaires de revue n’ont pas été publiés.",
+  "372dedf5f8ad5111": "Aujourd’hui depuis minuit",
+  "449d7c48b8113f6a": "Aujourd’hui",
   "675ace56292fd9f2": "Filtrer par projet",
   "291741e84bb0c0fd": "Redimensionner les images jointes",
   "602d54948e55dfc7": "Redimensionne les images jointes à 2000px maximum sur le côté le plus long. Désactivez pour conserver les dimensions d’origine jusqu’à 10 Mo ; certains fournisseurs refusent les images trop grandes dans les longs fils.",

@@ -23207,6 +23207,8 @@
   "46112fd002da2ab2": "Trådanvändning",
   "5fd8e12b83f535c4": "Inkluderar rapporterade kostnader för delegerade agenter.",
   "84059354257974b9": "Den här miljöns server kan inte rapportera användning för en enskild tråd.",
+  "e06d5ad0cf3e00ae": "Användning: Period: I dag",
+  "f86ad03d96a9e40a": "Återställ valt intervall",
   "291741e84bb0c0fd": "Ändra storlek på bifogade bilder",
   "0385e3e3daecde0e": "Skala bifogade bilder till högst 2000px på den längsta sidan. Stäng av för att behålla originalmåtten upp till 10 MB; vissa leverantörer avvisar för stora bilder i långa trådar. Sparas på den här enheten.",
   "1665f300c7036112": "Återställ storleksändring av bifogade bilder till standard",

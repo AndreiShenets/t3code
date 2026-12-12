@@ -25011,6 +25011,8 @@
   "46112fd002da2ab2": "Thread usage",
   "5fd8e12b83f535c4": "Includes reported delegated-agent costs.",
   "84059354257974b9": "This environment's server can't report usage for a single thread.",
+  "e06d5ad0cf3e00ae": "Usage: Period: Today",
+  "f86ad03d96a9e40a": "Resetuj wybrany zakres",
   "291741e84bb0c0fd": "Zmieniaj rozmiar załączonych obrazów",
   "0385e3e3daecde0e": "Skaluj załączone obrazy do maksymalnie 2000px na dłuższym boku. Wyłącz, aby zachować oryginalne wymiary do 10 MB; niektórzy dostawcy odrzucają zbyt duże obrazy w długich wątkach. Zapisane na tym urządzeniu.",
   "1665f300c7036112": "Przywróć domyślne skalowanie załączonych obrazów",
