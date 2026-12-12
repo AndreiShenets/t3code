@@ -598,6 +598,7 @@ it("uses the owning surface's tab selection across thread and panel switches", a
         surface={selected}
         activeSurfaceId={selected?.id ?? null}
         threadRef={ref}
+        serverThreadRef={ref}
         environmentId={ref.environmentId}
         visible
         composerDraftTarget={ref}
