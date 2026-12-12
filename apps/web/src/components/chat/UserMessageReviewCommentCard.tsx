@@ -3,7 +3,10 @@ import { useMessages } from "gt-react";
 import { FileDiff, type FileDiffOptions } from "@pierre/diffs/react";
 import { useCodeDisplay } from "~/hooks/useCodeDisplay";
 import { CODE_WHITESPACE_UNSAFE_CSS } from "~/lib/codeWhitespace";
-import { isUserAuthoredReviewComment } from "@t3tools/shared/reviewCommentFormat";
+import {
+  isUserAuthoredReviewComment,
+  resolveReviewCommentSectionTitle,
+} from "@t3tools/shared/reviewCommentFormat";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import {
@@ -53,6 +56,7 @@ ${CODE_WHITESPACE_UNSAFE_CSS}`,
     onPostRender: (container, _instance, phase) =>
       onCodePostRender(container, comment.filePath, phase),
   };
+  const sectionTitle = resolveReviewCommentSectionTitle(comment);
 
   return (
     <div className="space-y-2 rounded-lg border border-border/70 bg-background/70 p-3">
@@ -61,7 +65,7 @@ ${CODE_WHITESPACE_UNSAFE_CSS}`,
           {formatWorkspaceRelativePath(comment.filePath, ctx.workspaceRoot)}
         </div>
         <div className="text-2xs text-muted-foreground">
-          {reviewCommentSectionText(comment.sectionTitle, m)} ·{" "}
+          {reviewCommentSectionText(sectionTitle, m)} ·{" "}
           {reviewCommentRangeText(comment.rangeLabel, m)}
         </div>
       </div>
