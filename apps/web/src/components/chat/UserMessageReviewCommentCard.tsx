@@ -1,6 +1,8 @@
 import { use } from "react";
 import { useMessages } from "gt-react";
-import { FileDiff } from "@pierre/diffs/react";
+import { FileDiff, type FileDiffOptions } from "@pierre/diffs/react";
+import { useCodeDisplay } from "~/hooks/useCodeDisplay";
+import { CODE_WHITESPACE_UNSAFE_CSS } from "~/lib/codeWhitespace";
 import {
   isUserAuthoredReviewComment,
   resolveReviewCommentSectionTitle,
@@ -38,6 +40,22 @@ export default function UserMessageReviewCommentCard({
   const ctx = use(TimelineRowCtx);
   const patch = buildReviewCommentRenderablePatch(comment);
   const renderablePatch = getRenderablePatch(patch, `review-comment:${comment.id}`, undefined, m);
+  const cwd = ctx.workspaceRoot ?? ctx.markdownCwd;
+  const { onPostRender: onCodePostRender } = useCodeDisplay(
+    cwd ? { environmentId: ctx.activeThreadEnvironmentId, cwd } : null,
+    renderablePatch?.kind === "files" ? [comment.filePath] : [],
+  );
+  const diffOptions: FileDiffOptions<undefined, undefined> = {
+    collapsed: false,
+    diffStyle: "unified",
+    theme: diffThemeName,
+    themeType: renderedAppearance,
+    preferredHighlighter: PREFERRED_HIGHLIGHTER,
+    unsafeCSS: `${DIFF_SURFACE_THEME_UNSAFE_CSS}
+${CODE_WHITESPACE_UNSAFE_CSS}`,
+    onPostRender: (container, _instance, phase) =>
+      onCodePostRender(container, comment.filePath, phase),
+  };
   const sectionTitle = resolveReviewCommentSectionTitle(comment);
 
   return (
@@ -79,14 +97,7 @@ export default function UserMessageReviewCommentCard({
             <FileDiff
               key={resolveFileDiffPath(fileDiff)}
               fileDiff={fileDiff}
-              options={{
-                collapsed: false,
-                diffStyle: "unified",
-                theme: diffThemeName,
-                themeType: renderedAppearance,
-                preferredHighlighter: PREFERRED_HIGHLIGHTER,
-                unsafeCSS: DIFF_SURFACE_THEME_UNSAFE_CSS,
-              }}
+              options={diffOptions}
             />
           ))}
         </DiffWorkerPoolProvider>
