@@ -1143,6 +1143,7 @@ export function EditableFileSurface({
   };
 
   const quoteAnnotationEntry = (entryId: string, text: string) => {
+    if (composerDraftTarget === null) return;
     if (text.trim().length > 0) {
       submitAnnotationEntry(entryId, text);
       return;
@@ -1259,6 +1260,7 @@ export function EditableFileSurface({
     return placement ? { range, placement } : null;
   };
   const quoteSelectedRange = ({ startLine, endLine }: FileLineSelectionRange) => {
+    if (composerDraftTarget === null) return;
     addReviewComment(
       composerDraftTarget,
       buildFileReviewComment({
@@ -1381,7 +1383,7 @@ export function EditableFileSurface({
         </Virtualizer>
         <FileSelectionToolbar
           container={scrollContainer}
-          disabled={hasOpenCommentForm}
+          disabled={composerDraftTarget === null || hasOpenCommentForm}
           resetKey={`${externalFile.cacheKey}:${selectionDismissRevision}`}
           watchKeyboard
           toolbarElementRef={toolbarElementRef}
