@@ -224,9 +224,9 @@ export function PullRequestComposer({
               reference={reference}
               headSha={shownHeadSha}
               completionScope={pullRequestCompletionScope(detail, environmentId, reference)}
-              term={term}
               verdicts={verdicts}
               verdictOnly={detail.capabilities.review.verdictOnly === true}
+              approvalAdvisory={detail.viewerPermissions.approvalAdvisory === true}
               requestChangesSummaryRequired={sourceControlClients
                 .get(detail.provider)
                 .reviewSummaryRequired("request-changes")}
