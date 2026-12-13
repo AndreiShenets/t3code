@@ -962,7 +962,7 @@ interface EditableFileSurfaceProps {
   projectId?: ProjectId | undefined;
   cwd: string;
   relativePath: string;
-  composerDraftTarget: ScopedThreadRef | DraftId;
+  composerDraftTarget: ScopedThreadRef | DraftId | null;
   contents: string;
   resolvedTheme: "light" | "dark";
   revealRequestId: number;
@@ -977,7 +977,7 @@ interface FileSelectionOverride {
   range: SelectedLineRange | null;
 }
 
-function EditableFileSurface({
+export function EditableFileSurface({
   environmentId,
   projectId,
   cwd,
@@ -999,7 +999,9 @@ function EditableFileSurface({
   const promptCommentIds = new Set(
     useComposerDraftStore(
       (store) =>
-        store.getComposerDraft(composerDraftTarget)?.reviewComments ?? EMPTY_REVIEW_COMMENTS,
+        (composerDraftTarget === null
+          ? undefined
+          : store.getComposerDraft(composerDraftTarget)?.reviewComments) ?? EMPTY_REVIEW_COMMENTS,
     ).map((comment) => comment.id),
   );
   const [lineAnnotations, setLineAnnotations] = useState<FileCommentLineAnnotation[]>([]);
@@ -1075,7 +1077,7 @@ function EditableFileSurface({
     setEditedContents(file.contents);
     setProjectFileQueryData(environmentId, cwd, relativePath, file.contents);
     changeFileSaveSession(saveTarget, file.contents);
-    if (!nextLineAnnotations) return;
+    if (!nextLineAnnotations || composerDraftTarget === null) return;
     const remapped = remapFileCommentAnnotations(nextLineAnnotations);
     // The editor hands back the array it was given until an edit moves an annotation.
     setLineAnnotations((current) => (current === nextLineAnnotations ? current : remapped));
@@ -1098,6 +1100,7 @@ function EditableFileSurface({
   };
 
   const removeAnnotationEntry = (entryId: string) => {
+    if (composerDraftTarget === null) return;
     setSelectedRange(null);
     removeReviewComment(composerDraftTarget, entryId);
     setLineAnnotations((current) => {
@@ -1112,6 +1115,7 @@ function EditableFileSurface({
     editorRef.current?.getText() ?? editedContents ?? externalFile.contents;
 
   const submitAnnotationEntry = (entryId: string, text: string) => {
+    if (composerDraftTarget === null) return;
     setSelectedRange(null);
     const entry = lineAnnotations
       .flatMap((annotation) => annotation.metadata.entries)
@@ -1144,6 +1148,7 @@ function EditableFileSurface({
   };
 
   const quoteAnnotationEntry = (entryId: string, text: string) => {
+    if (composerDraftTarget === null) return;
     if (text.trim().length > 0) {
       submitAnnotationEntry(entryId, text);
       return;
@@ -1260,6 +1265,7 @@ function EditableFileSurface({
     return placement ? { range, placement } : null;
   };
   const quoteSelectedRange = ({ startLine, endLine }: FileLineSelectionRange) => {
+    if (composerDraftTarget === null) return;
     addReviewComment(
       composerDraftTarget,
       buildFileReviewComment({
@@ -1321,8 +1327,8 @@ function EditableFileSurface({
               onEditChange={handleEditChange}
               options={{
                 disableFileHeader: true,
-                enableGutterUtility: !hasOpenCommentForm,
-                enableLineSelection: !hasOpenCommentForm,
+                enableGutterUtility: composerDraftTarget !== null && !hasOpenCommentForm,
+                enableLineSelection: composerDraftTarget !== null && !hasOpenCommentForm,
                 onGutterUtilityClick: setSelectedRange,
                 onLineSelectionChange: setSelectedRange,
                 onLineSelectionEnd: handleLineSelectionEnd,
@@ -1388,7 +1394,7 @@ function EditableFileSurface({
         </CenteredLayoutFrame>
         <FileSelectionToolbar
           container={scrollContainer}
-          disabled={hasOpenCommentForm}
+          disabled={composerDraftTarget === null || hasOpenCommentForm}
           resetKey={`${externalFile.cacheKey}:${selectionDismissRevision}`}
           watchKeyboard
           toolbarElementRef={toolbarElementRef}
