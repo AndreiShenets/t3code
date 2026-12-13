@@ -42,6 +42,7 @@ import {
   shouldShowDesktopUpdateCheckIcon,
 } from "./DesktopUpdateStatusIcon";
 import { SidebarUpdateReleaseNotes } from "./SidebarUpdateReleaseNotes";
+import { SidebarCustomBuildUpdateButton } from "./SidebarCustomBuildUpdateButton";
 import { SidebarUpdateCapsule } from "./SidebarUpdateCapsule";
 import { UpdateEverythingDialog } from "./UpdateEverythingDialog";
 import type { UpdateEverythingRun, UpdateRunLocalState } from "./updateEverything.logic";
@@ -444,7 +445,11 @@ function SidebarUpdateControl() {
     state !== null &&
     getDesktopUpdateDisabledReason(state, updatesDenial, messages) === null;
 
-  let control: ReactNode = null;
+  let control: ReactNode = isElectron ? (
+    <SidebarMenuItem className="ml-auto flex shrink-0 items-center">
+      <SidebarCustomBuildUpdateButton />
+    </SidebarMenuItem>
+  ) : null;
   if (canShowIdleDesktopUpdate || showUpdateDetails || showCheckIcon) {
     const statusIcon = (
       <DesktopUpdateStatusIcon
@@ -465,6 +470,7 @@ function SidebarUpdateControl() {
             : { status: "waiting" };
       control = (
         <SidebarMenuItem className="@container/sidebar-update ml-auto flex min-w-8 flex-1">
+          <SidebarCustomBuildUpdateButton />
           <SidebarUpdateCapsule
             run={run}
             current={everything.machines}
@@ -541,7 +547,8 @@ function SidebarUpdateControl() {
       );
 
       control = (
-        <SidebarMenuItem className="ml-auto shrink-0">
+        <SidebarMenuItem className="ml-auto flex shrink-0 items-center">
+          <SidebarCustomBuildUpdateButton />
           <Popover
             handle={releaseNotesPopoverHandle}
             open={releaseNotesOpen && showReleaseNotesPopover}
