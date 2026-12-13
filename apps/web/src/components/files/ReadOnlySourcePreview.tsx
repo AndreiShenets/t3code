@@ -1,9 +1,9 @@
 import type { CodeViewItem, File as FileInstance, FileDiff, PostRenderPhase } from "@pierre/diffs";
 import type { FileOptions } from "@pierre/diffs/react";
-import type { EnvironmentId } from "@t3tools/contracts";
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { StyledDiffCodeView } from "~/components/diffs/StyledDiffCodeView";
+import type { CodeDisplayWorkspace } from "~/hooks/useCodeDisplay";
 import { useClientSettings } from "~/hooks/useSettings";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 import { useDiffThemeName } from "~/lib/diffRendering";
@@ -56,7 +56,7 @@ export default function ReadOnlySourcePreview(props: {
   readonly name: string;
   readonly text: string;
   readonly cacheKey?: string;
-  readonly workspace?: { readonly environmentId: EnvironmentId; readonly cwd: string };
+  readonly workspace?: CodeDisplayWorkspace;
   readonly onPostRender?: FileOptions<unknown, undefined>["onPostRender"];
   /** A preview's own wrap toggle; omitted follows the word wrap setting. */
   readonly wordWrap?: boolean;
@@ -210,6 +210,7 @@ export default function ReadOnlySourcePreview(props: {
           containerRef={setScrollContainer}
           className="file-preview-virtualizer min-h-0 flex-1 overflow-auto"
           items={items}
+          workspace={props.workspace ?? null}
           unsafeCSSExtra={READ_ONLY_SOURCE_UNSAFE_CSS}
           options={{
             disableFileHeader: true,
