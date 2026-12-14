@@ -53,7 +53,7 @@ export function useGuideDiffFiles({
   const query = useEnvironmentQuery(
     loading
       ? pullRequestEnvironment.diff({
-      environmentId,
+          environmentId,
           input: {
             ...reference,
             cacheHeadSha: revisionKey,
@@ -69,7 +69,7 @@ export function useGuideDiffFiles({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- retains asynchronous guide diff pages
   useEffect(() => {
     if (!loading) return;
-  let next = current;
+    let next = current;
     // Batch settled pages without render-phase updates, even for long cached chains.
     while (!next.done && wantedPaths.some((path) => !next.files.has(path))) {
       const atom = pullRequestEnvironment.diff({
@@ -84,21 +84,21 @@ export function useGuideDiffFiles({
       if (next === current && (isPending || !isSuccess || data === null)) break;
       if (result.waiting || !AsyncResult.isSuccess(result)) break;
       const page = result.value;
-    const parsed = getRenderablePatch(
+      const parsed = getRenderablePatch(
         page.patch,
-      `pull-request-guide:${key}:${next.cursor ?? "first"}`,
-    );
-    const files = new Map(next.files);
-    if (parsed?.kind === "files") {
-      for (const file of parsed.files) {
-        files.set(resolveFileDiffPath(file), file);
-        snapshots.set(file, { headSha: data.headSha, baseSha: data.baseSha });
+        `pull-request-guide:${key}:${next.cursor ?? "first"}`,
+      );
+      const files = new Map(next.files);
+      if (parsed?.kind === "files") {
+        for (const file of parsed.files) {
+          files.set(resolveFileDiffPath(file), file);
+          snapshots.set(file, { headSha: page.headSha, baseSha: page.baseSha });
+        }
       }
-    }
       // A host repeating its cursor would otherwise reread the same settled page forever.
       const done = page.nextCursor === null || page.nextCursor === next.cursor;
       next = { key, cursor: page.nextCursor, done, files };
-  }
+    }
     if (next !== current) {
       // oxlint-disable-next-line react/set-state-in-effect -- Retain asynchronous query pages after advancing or unsubscribing.
       setLoaded(next);
