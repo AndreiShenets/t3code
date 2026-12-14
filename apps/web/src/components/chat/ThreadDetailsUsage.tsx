@@ -110,7 +110,8 @@ export function ThreadDetailsUsage({
   const quotas = resolveThreadHttpQuotas(providerInstanceId, sources);
 
   const provider = providers.find((entry) => entry.instanceId === providerInstanceId);
-  const limitsProvider = (resolved?.kind === "instance" && resolved.source) || provider;
+  const source = resolved?.kind === "instance" ? resolved.source : undefined;
+  const limitsProvider = source ?? provider;
   const limits = resolved?.kind === "instance" ? resolved.limits : undefined;
   const notice = limits && limitsNotice(limits, m);
   const showStatus = resolved?.kind === "stale" || (notice && quotas.length === 0);
@@ -178,7 +179,12 @@ export function ThreadDetailsUsage({
           />
         ) : showStatus ? (
           <UsageRow
-            label={gt({ context: "usage limits row label" })`Limits`}
+            label={
+              source
+                ? source.displayName?.trim() ||
+                  (providerClients.get(source.driver)?.label ?? source.driver)
+                : gt({ context: "usage limits row label" })`Limits`
+            }
             fill={null}
             tone={null}
             value={notice ? gt`Unavailable` : gt`Refresh needed`}
