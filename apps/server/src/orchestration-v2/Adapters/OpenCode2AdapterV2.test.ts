@@ -71,7 +71,10 @@ const bigPickle: ModelSelection = { instanceId, model: "opencode/big-pickle" };
 const defaultModel = { id: "big-pickle", providerID: "opencode", variant: "default" };
 const testLayer = AdapterHarness.testLayer();
 
-const policy = (runtimeMode: "full-access" | "approval-required" = "full-access", cwd = WORK) => ({
+const policy = (
+  runtimeMode: "full-access" | "approval-required" | "auto" = "full-access",
+  cwd = WORK,
+) => ({
   runtimeMode,
   interactionMode: "default" as const,
   cwd,
@@ -1954,6 +1957,99 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         assert.equal(term.status, "failed");
         assert.include(term.failure?.message ?? "", "asked for a link to open");
       }),
+  );
+
+  it.effect.each(["default", "plan"] as const)(
+    "creates Auto sessions without overriding native permissions in %s mode",
+    (interactionMode) =>
+      Effect.gen(function* () {
+        const planPaths = [rule("edit", "/home/.opencode/plan/*", "allow")];
+        const permissions = [
+          ...(interactionMode === "plan" ? [rule("edit", "*", "deny")] : []),
+          ...buildPaths,
+          ...(interactionMode === "plan" ? planPaths : []),
+          ...mcpRules,
+        ];
+        const h = yield* openHarness([
+          ...opening,
+          ...req("agent.list", "<any>", {
+            ...agentList,
+            data: [...agentList.data, { ...agentList.data[0], id: "plan", permissions: planPaths }],
+          }),
+          ...reqData(
+            "session.create",
+            {
+              location: { directory: WORK },
+              model: { providerID: "opencode", id: "big-pickle" },
+              permissions,
+            },
+            sessionInfo({ permissions }),
+          ),
+        ]);
+        const created = yield* h.ensureThread({
+          runtimePolicy: { ...policy("auto"), interactionMode },
+        });
+        assert.equal(created.currentProviderThread().nativeThreadRef?.nativeId, SESSION);
+      }),
+  );
+
+  it.effect(
+    "resumes Auto sessions without stale overrides and still forwards native approvals",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* openHarness([
+          ...opening,
+          ...reqData(
+            "session.get",
+            { sessionID: SESSION },
+            sessionInfo({ permissions: supervisedRules }),
+          ),
+          ...openRequests(),
+          ...withInstructions([
+            ...req("agent.list", "<any>", agentList),
+            ...req("session.update", {
+              sessionID: SESSION,
+              permissions: [...buildPaths, ...mcpRules],
+            }),
+            ...promptSeq(),
+            ev("permission.asked", shellAsk),
+            ...permReply(shellAsk.id),
+            execOk(),
+          ]),
+        ]);
+        const thread = yield* h.ensureThread({
+          runtimePolicy: policy("auto"),
+          existingProviderThread: baseProviderThread(yield* DateTime.now),
+        });
+        const turn = yield* thread.startTurn("hi", { runtimePolicy: policy("auto") });
+        const request = yield* turn.awaitRequest();
+        assert.equal(request.nativeRequestRef?.nativeId, shellAsk.id);
+        yield* turn.respond({ requestId: request.id, decision: "accept" });
+        assert.equal((yield* turn.awaitTerminal()).status, "completed");
+      }),
+  );
+
+  it.effect("removes supervised overrides in Auto and restores them when switching back", () =>
+    Effect.gen(function* () {
+      const { thread } = yield* openResumed(
+        [
+          ...req("session.update", {
+            sessionID: SESSION,
+            permissions: [...buildPaths, ...mcpRules],
+          }),
+          ...promptSeq(),
+          execOk(),
+          ...req("session.update", { sessionID: SESSION, permissions: supervisedRules }),
+          ...promptSeq(),
+          execOk(),
+        ],
+        { supervised: true },
+      );
+      for (const mode of ["auto", "approval-required"] as const) {
+        const { terminal } = yield* thread.turn("hi", { runtimePolicy: policy(mode) });
+        assert.equal(terminal.status, "completed");
+      }
+    }),
   );
 
   it.effect("allows a thread's extra roots except ones matching siblings", () =>
