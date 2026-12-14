@@ -14064,6 +14064,8 @@
   "d3763974939986f2": "prozent",
   "0f31682a17c49180": [["used"], " % verbraucht"],
   "c7f781342da64658": ["Gleichmäßiges Tempo: jetzt ", ["elapsed"], " % verbraucht"],
+  "372dedf5f8ad5111": "Heute seit Mitternacht",
+  "449d7c48b8113f6a": "Heute",
   "39ef61d19684ff19": "Mit Vorschlägen genehmigt",
   "3c7307df7aea0036": "Der Host hat möglicherweise weitere Teile des Reviews angenommen. Aktualisieren und prüfen Sie die Pull Request vor einem erneuten Versuch, um Duplikate zu vermeiden.",
   "4cd8dea320a6cd6e": "Abgelehnt",

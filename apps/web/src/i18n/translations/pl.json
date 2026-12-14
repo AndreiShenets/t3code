@@ -25013,6 +25013,8 @@
   "ca834f7ebabb9f37": [["label"], ": wykorzystano ", ["used"], "% na ", ["accounts"], " kontach"],
   "39b83a62239554fc": "Zresetuj kierunek pasków limitów użycia do domyślnego",
   "1d28859f957f9a4b": "Wykorzystano",
+  "e06d5ad0cf3e00ae": "Usage: Period: Today",
+  "f86ad03d96a9e40a": "Resetuj wybrany zakres",
   "178b8ab368ccdcb2": "Session cost",
   "42f4f2c212b1c97c": ["Since ", ["start"], " · Includes subagents"],
   "46112fd002da2ab2": "Thread usage",

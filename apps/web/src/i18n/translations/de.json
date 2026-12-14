@@ -23407,6 +23407,8 @@
   "ca834f7ebabb9f37": [["label"], ": ", ["used"], " % verbraucht über ", ["accounts"], " Konten"],
   "39b83a62239554fc": "Richtung der Nutzungslimit-Balken auf Standard zurücksetzen",
   "1d28859f957f9a4b": "Verbraucht",
+  "e06d5ad0cf3e00ae": "Nutzung: Zeitraum: Heute",
+  "f86ad03d96a9e40a": "Ausgewählten Zeitraum zurücksetzen",
   "178b8ab368ccdcb2": "Sitzungskosten",
   "42f4f2c212b1c97c": ["Seit ", ["start"], " · Inklusive Subagents"],
   "46112fd002da2ab2": "Thread-Nutzung",

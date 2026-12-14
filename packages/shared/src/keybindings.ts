@@ -180,13 +180,15 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   { key: "c", command: "usage.cost", when: "usagePageOpen" },
   { key: "t", command: "usage.tokens", when: "usagePageOpen" },
   { key: "l", command: "usage.limits", when: "usagePageOpen" },
-  { key: "mod+shift+1", command: "usage.period.day", when: "usagePageOpen" },
-  { key: "mod+shift+2", command: "usage.period.week", when: "usagePageOpen" },
-  // macOS reserves Cmd+Shift+3 and Cmd+Shift+4 for screenshots, so the app never sees them there.
-  { key: "mod+shift+3", command: "usage.period.month", when: "usagePageOpen && !isMac" },
-  { key: "mod+shift+4", command: "usage.period.quarter", when: "usagePageOpen && !isMac" },
-  { key: "mod+alt+3", command: "usage.period.month", when: "usagePageOpen && isMac" },
-  { key: "mod+alt+4", command: "usage.period.quarter", when: "usagePageOpen && isMac" },
+  { key: "mod+shift+1", command: "usage.period.today", when: "usagePageOpen" },
+  { key: "mod+shift+2", command: "usage.period.day", when: "usagePageOpen" },
+  // macOS reserves Cmd+Shift+3, 4 and 5 for screenshots, so the app never sees them there.
+  { key: "mod+shift+3", command: "usage.period.week", when: "usagePageOpen && !isMac" },
+  { key: "mod+shift+4", command: "usage.period.month", when: "usagePageOpen && !isMac" },
+  { key: "mod+shift+5", command: "usage.period.quarter", when: "usagePageOpen && !isMac" },
+  { key: "mod+alt+3", command: "usage.period.week", when: "usagePageOpen && isMac" },
+  { key: "mod+alt+4", command: "usage.period.month", when: "usagePageOpen && isMac" },
+  { key: "mod+alt+5", command: "usage.period.quarter", when: "usagePageOpen && isMac" },
 ];
 
 function normalizeKeyToken(token: string): string {
