@@ -79,6 +79,7 @@ import {
   mergeWithDefaultKeybindings,
 } from "@t3tools/shared/keybindings";
 import { SOCKET_FRAME_PARTS_QUERY_PARAM } from "@t3tools/shared/socketFrameParts";
+import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 import * as Deferred from "effect/Deferred";
 import type { ProviderInstance } from "@t3tools/provider-core/server/driver";
 import * as DateTime from "effect/DateTime";
@@ -5377,32 +5378,34 @@ it.effect("getWorktreeThreadIds returns both active and archived threads owning 
   }).pipe(Effect.provide(Layer.fresh(layerOmittableShellTest)), Effect.scoped),
 );
 
-it.effect("getWorktreeThreadIds finds a thread that stores a symlink alias of the worktree", () =>
-  Effect.gen(function* () {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const tmp = yield* fileSystem.makeTempDirectoryScoped();
-    const worktree = `${tmp}/feature`;
-    const alias = `${tmp}/feature-alias`;
-    yield* fileSystem.makeDirectory(worktree);
-    yield* fileSystem.symlink(worktree, alias);
-    const aliasOwnerId = ThreadId.make("thread:worktree-alias-owner");
-    yield* seedOmittableShellThread({
-      id: aliasOwnerId,
-      projectId: ProjectId.make("project:worktree-alias"),
-      instanceId: ProviderInstanceId.make("codex-worktree-alias-instance"),
-      worktreePath: alias,
-      archived: true,
-    });
+it.effect.skipIf(!symlinksSupported)(
+  "getWorktreeThreadIds finds a thread that stores a symlink alias of the worktree",
+  () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const tmp = yield* fileSystem.makeTempDirectoryScoped();
+      const worktree = `${tmp}/feature`;
+      const alias = `${tmp}/feature-alias`;
+      yield* fileSystem.makeDirectory(worktree);
+      yield* fileSystem.symlink(worktree, alias);
+      const aliasOwnerId = ThreadId.make("thread:worktree-alias-owner");
+      yield* seedOmittableShellThread({
+        id: aliasOwnerId,
+        projectId: ProjectId.make("project:worktree-alias"),
+        instanceId: ProviderInstanceId.make("codex-worktree-alias-instance"),
+        worktreePath: alias,
+        archived: true,
+      });
 
-    const call = yield* makeOmittableShellWireCaller();
-    const result = yield* decodeWireWorktreeThreadIds(
-      yield* call(ORCHESTRATION_V2_WS_METHODS.getWorktreeThreadIds, { worktreePath: worktree }),
-    );
-    assert.deepEqual(result.threadIds, [aliasOwnerId]);
-  }).pipe(
-    Effect.provide(Layer.mergeAll(Layer.fresh(layerOmittableShellTest), NodeServices.layer)),
-    Effect.scoped,
-  ),
+      const call = yield* makeOmittableShellWireCaller();
+      const result = yield* decodeWireWorktreeThreadIds(
+        yield* call(ORCHESTRATION_V2_WS_METHODS.getWorktreeThreadIds, { worktreePath: worktree }),
+      );
+      assert.deepEqual(result.threadIds, [aliasOwnerId]);
+    }).pipe(
+      Effect.provide(Layer.mergeAll(Layer.fresh(layerOmittableShellTest), NodeServices.layer)),
+      Effect.scoped,
+    ),
 );
 
 const serverConfigEventJsonCodec = Schema.toCodecJson(ServerConfigStreamEvent);
