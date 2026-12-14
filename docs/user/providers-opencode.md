@@ -22,8 +22,8 @@ limits when both logins have the same email and workspace or organization. Selec
 subscription model or a Claude Agent model in OpenCode. API-key, proxy, cloud, and external-server
 connections do not inherit subscription limits. Refresh provider status after changing a login.
 
-For OpenAI models signed in with ChatGPT token sharing, **Codex usage** shows the Session and
-Weekly limits reported by Codex. A lone Codex instance is preselected. To choose a different
+For OpenAI models signed in with ChatGPT token sharing, thread details show the Session and
+Weekly limits reported by Codex under that Codex provider's name. A lone Codex instance is preselected. To choose a different
 instance or turn it off with **None**, go to **Settings → Providers → OpenCode → Runtime → Codex usage source**.
 
 Local OpenCode 2 threads using GitHub Copilot device sign-in can show monthly AI-credit usage
