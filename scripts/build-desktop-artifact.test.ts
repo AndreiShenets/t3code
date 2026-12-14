@@ -27,6 +27,7 @@ import {
   createBuildConfig,
   DESKTOP_FILE_EXCLUSIONS,
   packWindowsServerAsar,
+  preflightWindowsDesktopBuild,
   pruneOnnxBindings,
   renderMacPasskeyEntitlements,
   resolveMacFileExclusions,
