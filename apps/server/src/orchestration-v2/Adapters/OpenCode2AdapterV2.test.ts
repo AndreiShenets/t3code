@@ -1,3 +1,4 @@
+// oxlint-disable effecttsgo/node-builtin-import -- expected attachment paths use the host separator
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import { assert, it } from "@effect/vitest";

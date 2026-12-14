@@ -1360,17 +1360,17 @@ export function EditableFileSurface({
             }}
           >
             <File<FileCommentAnnotationGroup>
-            key={`${editStateKey}:${tabSize}`}
-            editStateKey={editStateKey}
-            style={{ "--diffs-tab-size": tabSize } as CSSProperties}
+              key={`${editStateKey}:${tabSize}`}
+              editStateKey={editStateKey}
+              style={{ "--diffs-tab-size": tabSize } as CSSProperties}
               file={externalFile}
               edit={editable}
               editorOptions={editorOptions}
               onEditChange={handleEditChange}
               options={{
                 disableFileHeader: true,
-              enableGutterUtility: composerDraftTarget !== null && !hasOpenCommentForm,
-              enableLineSelection: composerDraftTarget !== null && !hasOpenCommentForm,
+                enableGutterUtility: composerDraftTarget !== null && !hasOpenCommentForm,
+                enableLineSelection: composerDraftTarget !== null && !hasOpenCommentForm,
                 onGutterUtilityClick: setSelectedRange,
                 onLineSelectionChange: setSelectedRange,
                 onLineSelectionEnd: handleLineSelectionEnd,
