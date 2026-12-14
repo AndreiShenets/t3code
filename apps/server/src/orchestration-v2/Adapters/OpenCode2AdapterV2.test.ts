@@ -767,7 +767,13 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     Effect.gen(function* () {
       const { harness, thread } = yield* openResumed([
         ...promptSeq(),
-        stepEnded(stepTokens),
+        ev("session.step.ended", {
+          sessionID: SESSION,
+          assistantMessageID: ASSISTANT,
+          finish: "stop",
+          cost: 0.12,
+          tokens: stepTokens,
+        }),
         usageUpdated(3.03),
         usageUpdated(3.03),
         usageUpdated(3.15),
