@@ -40,7 +40,14 @@ describe("KeybindingsSettings.logic", () => {
     ]) {
       expect(
         filterKeybindingRows(buildKeybindingRows(bindings), "usage").map((row) => row.command),
-      ).toEqual(expected);
+      ).toEqual(
+        // These periods have a separate macOS shortcut, so each has two rows.
+        expected.flatMap((command) =>
+          ["usage.period.week", "usage.period.month", "usage.period.quarter"].includes(command)
+            ? [command, command]
+            : [command],
+        ),
+      );
       expect(
         buildKeybindingCommandOptions(bindings).filter((command) => command.startsWith("usage.")),
       ).toEqual(expected);
