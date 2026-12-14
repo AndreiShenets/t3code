@@ -44,6 +44,7 @@ import * as IpcChannels from "../ipc/channels.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopSshEnvironment from "../ssh/DesktopSshEnvironment.ts";
 import * as DesktopUpdatePolicy from "./DesktopUpdatePolicy.ts";
+import { isNightlyNotNewerThanCustomBuild } from "./customBuildRelease.ts";
 import {
   normalizeDesktopUpdateReleaseNotes,
   releaseNotesOfOfferedVersion,
@@ -88,8 +89,8 @@ const UpdateInfo = Schema.Struct({
   version: Schema.String,
   // Malformed notes must not block update-state decoding; normalizeDesktopUpdateReleaseNotes validates separately.
   releaseNotes: Schema.optional(Schema.Unknown),
+  releaseDate: Schema.optional(Schema.Unknown),
   releaseName: Schema.optional(Schema.NullOr(Schema.String)),
-  releaseDate: Schema.optional(Schema.String),
   downloadedFile: Schema.optional(Schema.String),
 });
 
@@ -537,6 +538,10 @@ export const make = Effect.gen(function* () {
         )
       : Option.none();
 
+  // Custom builds carry a stable version but follow official nightlies without a guarded switch.
+  const followsNightlyTrack = (state: DesktopUpdateState) =>
+    Boolean(environment.customBuildStamp) && state.channel === "nightly";
+
   const offerable = (version: string, state: DesktopUpdateState) =>
     Ref.get(releaseFloorRef).pipe(
       Effect.map((floor) => {
@@ -545,7 +550,9 @@ export const make = Effect.gen(function* () {
         // Manual checks follow the saved track without a reinstall or a downgrade.
         if (manualInstall) return compareSemverVersions(version, environment.appVersion) > 0;
         return (
-          Option.isSome(floor) || desktopUpdateChannelOf(environment.appVersion) === state.channel
+          Option.isSome(floor) ||
+          desktopUpdateChannelOf(environment.appVersion) === state.channel ||
+          followsNightlyTrack(state)
         );
       }),
     );
@@ -555,7 +562,12 @@ export const make = Effect.gen(function* () {
   const noOfferState = (state: DesktopUpdateState, checkedAt: string) =>
     Effect.map(Ref.get(releaseFloorRef), (floor) => {
       const buildChannel = desktopUpdateChannelOf(environment.appVersion);
-      if (manualInstall || Option.isSome(floor) || buildChannel === state.channel) {
+      if (
+        manualInstall ||
+        Option.isSome(floor) ||
+        buildChannel === state.channel ||
+        followsNightlyTrack(state)
+      ) {
         return reduceDesktopUpdateStateOnNoUpdate(state, checkedAt);
       }
       const blocked = channelBlockedReason(buildChannel);
@@ -618,16 +630,23 @@ export const make = Effect.gen(function* () {
   ) {
     yield* Effect.annotateCurrentSpan({ channel });
     const allowsPrerelease = channel === "nightly";
+    // A custom build's stable base sorts above same-base nightlies in semver.
+    // Request the target's notes rather than filtering them against that base.
+    const fullChangelog =
+      allowsPrerelease &&
+      (!environment.customBuildStamp ||
+        desktopUpdateChannelOf(environment.appVersion) === "nightly");
     yield* electronUpdater.setChannel(channel);
     yield* electronUpdater.setAllowPrerelease(allowsPrerelease);
-    // An older build can lack migrations this one ran. Only a guarded track switch's own check
-    // may offer one.
-    yield* electronUpdater.setAllowDowngrade(false);
-    yield* electronUpdater.setFullChangelog(allowsPrerelease);
+    // Custom builds use a stable base version; their newer same-base nightlies sort below it.
+    yield* electronUpdater.setAllowDowngrade(
+      Boolean(environment.customBuildStamp) && allowsPrerelease,
+    );
+    yield* electronUpdater.setFullChangelog(fullChangelog);
     yield* logUpdaterInfo("using update channel", {
       channel,
       allowPrerelease: allowsPrerelease,
-      fullChangelog: allowsPrerelease,
+      fullChangelog,
     });
   });
 
@@ -1240,12 +1259,37 @@ export const make = Effect.gen(function* () {
     );
   }).pipe(Effect.withSpan("desktop.updates.startPollers"));
 
+  const ignoreCoveredNightly = Effect.fn("desktop.updates.ignoreCoveredNightly")(function* (
+    info: typeof UpdateInfo.Type,
+  ) {
+    if (
+      !environment.customBuildStamp ||
+      !isNightlyNotNewerThanCustomBuild(
+        info.version,
+        info.releaseDate,
+        environment.customBuildTimestamp,
+      )
+    ) {
+      return false;
+    }
+    const state = yield* Ref.get(updateStateRef);
+    const checkedAt = yield* currentIsoTimestamp;
+    yield* setState(reduceDesktopUpdateStateOnNoUpdate(state, checkedAt));
+    yield* Ref.set(lastLoggedDownloadMilestoneRef, -1);
+    yield* logUpdaterInfo("ignoring nightly not newer than installed custom build", {
+      version: info.version,
+      customBuildTimestamp: environment.customBuildTimestamp,
+    });
+    return true;
+  });
+
   const handleUpdateAvailable = Effect.fn("desktop.updates.handleUpdateAvailable")(function* (
     raw: unknown,
   ) {
     yield* decodeUpdateInfo(raw).pipe(
       Effect.flatMap(
         Effect.fn("desktop.updates.applyUpdateAvailable")(function* (info) {
+          if (yield* ignoreCoveredNightly(info)) return;
           const state = yield* Ref.get(updateStateRef);
           if (!(yield* offerable(info.version, state))) {
             yield* logUpdaterInfo("ignoring update outside the selected channel or its floor", {
@@ -1272,7 +1316,7 @@ export const make = Effect.gen(function* () {
             policy.feedUrl !== undefined ? info.releaseNotes : releaseNotesOfOfferedVersion(info),
             info.version,
             state.channel,
-            info.releaseDate,
+            typeof info.releaseDate === "string" ? info.releaseDate : undefined,
           );
           yield* setState(
             reduceDesktopUpdateStateOnUpdateAvailable(
@@ -1393,6 +1437,7 @@ export const make = Effect.gen(function* () {
     yield* decodeUpdateInfo(raw).pipe(
       Effect.flatMap(
         Effect.fn("desktop.updates.applyUpdateDownloaded")(function* (info) {
+          if (yield* ignoreCoveredNightly(info)) return;
           const state = yield* Ref.get(updateStateRef);
           // A download can finish after its track switch moved on; never offer that build.
           if (!(yield* offerable(info.version, state))) {
