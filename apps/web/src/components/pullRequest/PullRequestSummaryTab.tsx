@@ -1,6 +1,7 @@
 import { pullRequestCommentPreview } from "./pullRequestMarkdown.logic";
 import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
 import { holdLinkedNodeInView, holdScrollTop } from "./holdLinkedNodeInView";
+import type { PullRequestViewStateStore } from "./pullRequestViewState";
 import { useAtomValue } from "@effect/atom-react";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -528,6 +529,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
   revealUrl,
   onRevealSettled,
   scrollerRef,
+  viewState,
   environmentId,
   threadRef,
   reference,
@@ -548,6 +550,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
   revealUrl?: string | undefined;
   onRevealSettled?: ((revealUrl: string) => void) | undefined;
   scrollerRef: (node: HTMLDivElement | null) => void;
+  viewState?: PullRequestViewStateStore | undefined;
   environmentId: EnvironmentId;
   threadRef: ScopedThreadRef | null;
   reference: PullRequestRef;
@@ -771,7 +774,11 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
   }, [revealUrl, description, checksReveals, descriptionReveals, editingDescription]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- puts a remounted Summary back at the scroll position it left, before paint
   useLayoutEffect(() => {
-    const scrollTop = summaryViewByScopeKey.get(viewKey)?.scrollTop ?? 0;
+    // An owning tab restores its own position; the session-wide one would mix threads.
+    const scrollTop =
+      (viewState
+        ? viewState.getState().scrollByTab.summary?.top
+        : summaryViewByScopeKey.get(viewKey)?.scrollTop) ?? 0;
     if (!scrollRef.current || scrollTop === 0) return;
     restoringScroll.current = true;
     stopHolding.current = holdScrollTop(scrollRef.current, scrollTop, () => {
@@ -985,7 +992,9 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
         scrollerRef(node);
       }}
       onScroll={(event) => {
-        if (!restoringScroll.current) rememberView({ scrollTop: event.currentTarget.scrollTop });
+        if (!viewState && !restoringScroll.current) {
+          rememberView({ scrollTop: event.currentTarget.scrollTop });
+        }
       }}
       tabIndex={-1}
       data-workspace-focus-default
