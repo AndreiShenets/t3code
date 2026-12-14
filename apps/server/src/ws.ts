@@ -2,6 +2,7 @@ import {
   AgentToolsListError,
   GitCommandError,
   OrchestrationDispatchCommandError,
+  UsageReadError,
 } from "@t3tools/contracts";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- A synchronous digest inside the pure provider mapping.
 import * as NodeCrypto from "node:crypto";
@@ -179,7 +180,7 @@ import {
   loadShellSnapshotParts,
   guardShellChains,
   shellStreamItemFromEnrichmentRefresh,
-  shellStreamItemFromThreadShell,
+  projectThreadShellItem,
   shellStreamItemsFromInitialSnapshot,
   loadSubscriberShellSnapshot,
   planShellResume,
@@ -1813,8 +1814,11 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
             if ("aggregateKind" in stored) {
               return yield* projectItem(stored);
             }
-            const shell = yield* shellReads.get(stored.event)!;
-            return shellStreamItemFromThreadShell({ stored, shell });
+            return yield* projectThreadShellItem(stored, (threadId) =>
+              threadId === stored.event.threadId
+                ? shellReads.get(stored.event)!
+                : threadManagement.getThreadShell(threadId),
+            );
           }),
         { concurrency: 8 },
       );
@@ -3798,7 +3802,20 @@ export const layerWsRpc = (
           processResourceMonitor.readHistory(input),
         [WS_METHODS.serverGetResourceTelemetryHistory]: (input) =>
           resourceTelemetry.readHistory(input),
-        [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
+        [WS_METHODS.serverGetUsageSummary]: (input) =>
+          input.threadId === undefined
+            ? usage.readSummary(input)
+            : threadManagement.listNativeSessionIds(input.threadId).pipe(
+                Effect.mapError(
+                  (cause) =>
+                    new UsageReadError({
+                      reason: "scanFailed",
+                      detail: "Could not read the thread's provider sessions.",
+                      cause,
+                    }),
+                ),
+                Effect.flatMap((sessionIds) => usage.readSummary(input, sessionIds)),
+              ),
         [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
         [WS_METHODS.serverRetryResourceTelemetry]: (_input) => resourceTelemetry.retry,
         [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
