@@ -52,6 +52,28 @@ it("does not use another environment's grant or change preferences when denied",
   expect(state.setPreference).not.toHaveBeenCalled();
 });
 
+it("does not displace an existing IDE with Visual Studio when no preference is saved", async () => {
+  state.allowed.add(secondary);
+  expect(
+    await useOpenInPreferredEditor(secondary, ["visual-studio", "rider", "vscode"])("/work"),
+  ).toMatchObject({ _tag: "Success", value: "vscode" });
+});
+
+it("uses a saved Visual Studio preference for file opens", async () => {
+  state.allowed.add(secondary);
+  state.getPreference.mockReturnValue("visual-studio");
+  const open = useOpenInPreferredEditor(secondary, ["vscode", "visual-studio"]);
+  expect(await open("C:\\work\\file.cs:5")).toMatchObject({
+    _tag: "Success",
+    value: "visual-studio",
+  });
+  expect(state.run).toHaveBeenCalledExactlyOnceWith({
+    environmentId: secondary,
+    input: { cwd: "C:\\work\\file.cs:5", editor: "visual-studio" },
+  });
+  expect(state.setPreference).not.toHaveBeenCalled();
+});
+
 it.each([
   ["file:///work/read%20me.md", "/work/read me.md", {}],
   ["file:///work/report.txt:12#L5C3", "/work/report.txt:12", { line: 5, column: 3 }],
