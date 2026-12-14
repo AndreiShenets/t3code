@@ -192,6 +192,21 @@ describe("official updates from custom builds", () => {
     ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
   });
 
+  it.effect("reports no nightly offer as up to date on a stable-versioned custom build", () => {
+    const harness = makeHarness({ ...customBuild, appVersion: "0.1.1", platform: "win32" });
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        assert.equal((yield* updates.getState).channel, "nightly");
+        yield* updates.check("startup");
+        harness.emit("update-not-available", {});
+        yield* flushCallbacks;
+        assert.equal((yield* updates.getState).status, "up-to-date");
+      }),
+    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+  });
+
   it.effect("does not filter the explicitly selected stable track", () => {
     const harness = makeHarness(customBuild);
     return Effect.scoped(
