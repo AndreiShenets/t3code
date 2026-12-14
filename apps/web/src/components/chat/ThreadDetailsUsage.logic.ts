@@ -22,9 +22,10 @@ export type ThreadDetailsLimits =
   | {
       readonly kind: "instance";
       readonly limits: ServerProviderUsageLimits;
-      readonly sourceLabel?: string;
-      readonly borrowedCodex?: boolean;
+      /** The provider whose subscription these limits belong to, when it is not the thread's own. */
+      readonly source?: ServerProvider;
     }
+  | { readonly kind: "stale" }
   | { readonly kind: "pool"; readonly windows: readonly LimitPoolWindow[] };
 
 // collectLimitAccounts keys its input by environment; the card reads one, so any id serves.
@@ -61,12 +62,7 @@ export function resolveThreadDetailsLimits(
       : fallbackOwn);
   if (!own) return null;
   if (provider.instanceId !== providerInstanceId) {
-    return {
-      kind: "instance",
-      limits: own,
-      sourceLabel: provider.displayName ?? provider.driver,
-      borrowedCodex: provider.driver === "codex",
-    };
+    return { kind: "instance", limits: own, source: provider };
   }
   const hubs = instanceHubs(provider, sources);
   if (limitsNotice(own) === null || hubs.length === 0) return { kind: "instance", limits: own };
@@ -137,10 +133,15 @@ function hubPool(
     ],
   ]);
   const pools = collectLimitPools(collectLimitAccounts(presentations), now);
-  return pools.length > 0 ? { kind: "pool", windows: pools.flatMap(displayLimitWindows) } : null;
+  const windows = pools
+    .flatMap(displayLimitWindows)
+    .flatMap((window) =>
+      window.currentMembers.length ? [{ ...window, members: window.currentMembers }] : [],
+    );
+  return windows.length > 0 ? { kind: "pool", windows } : { kind: "stale" };
 }
 
-export function poolSources(window: LimitPoolWindow) {
+export function poolSources(window: Pick<LimitPoolWindow, "members">) {
   const hubs = window.members.flatMap(({ account }) =>
     account.environments.length === 0 && account.sourceLabel ? [account.sourceLabel] : [],
   );
