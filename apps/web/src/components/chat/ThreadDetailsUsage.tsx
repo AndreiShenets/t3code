@@ -69,6 +69,7 @@ export interface ThreadDetailsUsageInput {
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
   readonly contextWindow: ContextWindowSnapshot | null;
+  readonly cwd?: string | null | undefined;
 }
 
 export type UsageTone = "error" | "warning" | null;
@@ -89,6 +90,7 @@ export function ThreadDetailsUsage({
   model,
   providers,
   sources,
+  cwd,
 }: Omit<ThreadDetailsUsageInput, "contextWindow"> & { readonly environmentId: EnvironmentId }) {
   const gt = useGT();
   const m = useMessages();
@@ -96,10 +98,18 @@ export function ThreadDetailsUsage({
   const limitsRef = useRef<HTMLDivElement>(null);
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
-  const resolved = resolveThreadDetailsLimits(providerInstanceId, model, providers, sources, now);
+  const resolved = resolveThreadDetailsLimits(
+    providerInstanceId,
+    model,
+    providers,
+    sources,
+    now,
+    cwd,
+  );
   const quotas = resolveThreadHttpQuotas(providerInstanceId, sources);
 
   const provider = providers.find((entry) => entry.instanceId === providerInstanceId);
+  const limitsProvider = (resolved?.kind === "instance" && resolved.source) || provider;
   const limits = resolved?.kind === "instance" ? resolved.limits : undefined;
   const notice = limits && limitsNotice(limits, m);
   const showStatus = resolved?.kind === "stale" || (notice && quotas.length === 0);
@@ -110,7 +120,7 @@ export function ThreadDetailsUsage({
       key: `${window.kind}:${window.id}`,
       window,
       accountLabel: undefined,
-      driver: "members" in window ? window.members[0]?.account.driver : provider?.driver,
+      driver: "members" in window ? window.members[0]?.account.driver : limitsProvider?.driver,
     })),
     ...quotas.map((quota) => ({ ...quota, driver: provider?.driver })),
   ];
@@ -179,8 +189,9 @@ export function ThreadDetailsUsage({
         {groups.map(({ key, group, limits, weeklyLimits }) => {
           const { driver, accountLabel, window: first } = group[0];
           const pool = "members" in first ? first : null;
+          const owner = driver === limitsProvider?.driver ? limitsProvider : provider;
           const label =
-            (driver === provider?.driver && !pool && provider?.displayName?.trim()) ||
+            (driver === owner?.driver && !pool && owner?.displayName?.trim()) ||
             (driver ? (providerClients.get(driver)?.label ?? driver) : gt`Usage limits`);
           const count = new Set(
             group.flatMap(({ window }) =>
