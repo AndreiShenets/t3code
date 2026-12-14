@@ -538,6 +538,10 @@ export const make = Effect.gen(function* () {
         )
       : Option.none();
 
+  // Custom builds carry a stable version but follow official nightlies without a guarded switch.
+  const followsNightlyTrack = (state: DesktopUpdateState) =>
+    Boolean(environment.customBuildStamp) && state.channel === "nightly";
+
   const offerable = (version: string, state: DesktopUpdateState) =>
     Ref.get(releaseFloorRef).pipe(
       Effect.map((floor) => {
@@ -548,7 +552,7 @@ export const make = Effect.gen(function* () {
         return (
           Option.isSome(floor) ||
           desktopUpdateChannelOf(environment.appVersion) === state.channel ||
-          (Boolean(environment.customBuildStamp) && state.channel === "nightly")
+          followsNightlyTrack(state)
         );
       }),
     );
@@ -558,7 +562,12 @@ export const make = Effect.gen(function* () {
   const noOfferState = (state: DesktopUpdateState, checkedAt: string) =>
     Effect.map(Ref.get(releaseFloorRef), (floor) => {
       const buildChannel = desktopUpdateChannelOf(environment.appVersion);
-      if (manualInstall || Option.isSome(floor) || buildChannel === state.channel) {
+      if (
+        manualInstall ||
+        Option.isSome(floor) ||
+        buildChannel === state.channel ||
+        followsNightlyTrack(state)
+      ) {
         return reduceDesktopUpdateStateOnNoUpdate(state, checkedAt);
       }
       const blocked = channelBlockedReason(buildChannel);
