@@ -27,6 +27,8 @@ export function GuideTour({
   environmentId,
   reference,
   guide,
+  headSha,
+  currentHeadSha = null,
   banner,
   active,
   commenting,
@@ -37,6 +39,8 @@ export function GuideTour({
   environmentId: EnvironmentId;
   reference: PullRequestRef;
   guide: PullRequestReviewGuide;
+  headSha: string | null;
+  currentHeadSha?: string | null;
   banner: ReactNode;
   active: boolean;
   commenting: ExcerptCommenting | null;
@@ -55,10 +59,11 @@ export function GuideTour({
   const stop = guide.stops[position] ?? null;
 
   const wantedPaths = stop === null ? [] : stopFilePaths(stop);
+  const revisionKey = JSON.stringify([guide.headSha, headSha, currentHeadSha]);
   const diff = useGuideDiffFiles({
     environmentId,
     reference,
-    headSha: guide.headSha,
+    revisionKey,
     wantedPaths,
   });
   const getDiffFileContents = useAtomCommand(pullRequestEnvironment.diffFileContents);
@@ -66,7 +71,7 @@ export function GuideTour({
     environmentId,
     reference,
     commit: null,
-    cacheKey: `pull-request-guide:${key}`,
+    cacheKey: `pull-request-guide:${key}:${revisionKey}`,
   });
 
   const scrollRef = useRef<HTMLDivElement>(null);
