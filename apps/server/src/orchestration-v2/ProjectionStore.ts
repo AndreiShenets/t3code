@@ -11428,27 +11428,28 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       readonly thread_id: string;
       readonly cost: number | null;
     }>`
-      WITH RECURSIVE children AS MATERIALIZED (
-        SELECT thread_id,
-          json_extract(payload_json, '$.lineage.parentThreadId') AS parent_id,
-          json_extract(payload_json, '$.activeProviderThreadId') AS provider_thread_id
-        FROM orchestration_v2_projection_threads
-        WHERE json_extract(payload_json, '$.lineage.relationshipToParent') = 'subagent'
-      ), descendants(thread_id, child_id) AS (
-        SELECT parent_id, thread_id FROM children
-        WHERE parent_id IN (SELECT value FROM json_each(${encodeIdList(threadIds)}))
+      -- The child condition must match the partial index in persistence/Sqlite.ts. The unary plus
+      -- drops TEXT affinity, which would keep SQLite off that expression index.
+      WITH RECURSIVE tree(root_id, thread_id) AS (
+        SELECT value, value FROM json_each(${encodeIdList(threadIds)})
         UNION
-        SELECT descendants.thread_id, children.thread_id
-        FROM descendants JOIN children ON children.parent_id = descendants.child_id
+        SELECT tree.root_id, child.thread_id
+        FROM tree
+        CROSS JOIN orchestration_v2_projection_threads child
+          ON json_extract(child.payload_json, '$.lineage.parentThreadId') = +tree.thread_id
+          AND CASE WHEN json_valid(child.payload_json)
+            THEN json_extract(child.payload_json, '$.lineage.relationshipToParent') = 'subagent'
+            ELSE 0 END
       )
-      SELECT descendants.thread_id,
+      SELECT tree.root_id AS thread_id,
         SUM(CASE WHEN json_extract(p.payload_json, '$.contextUsage.cost.currency') = 'USD'
           THEN json_extract(p.payload_json, '$.contextUsage.cost.amount') END) AS cost
-      FROM descendants
-      JOIN children ON children.thread_id = descendants.child_id
+      FROM tree
+      CROSS JOIN orchestration_v2_projection_threads child ON child.thread_id = tree.thread_id
       LEFT JOIN orchestration_v2_projection_provider_threads p
-        ON p.provider_thread_id = children.provider_thread_id
-      GROUP BY descendants.thread_id
+        ON p.provider_thread_id = json_extract(child.payload_json, '$.activeProviderThreadId')
+      WHERE tree.thread_id <> tree.root_id
+      GROUP BY tree.root_id
     `;
 
     const selectShellPendingTurnItemRows = (

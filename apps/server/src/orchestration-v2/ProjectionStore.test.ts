@@ -7769,7 +7769,20 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
       assert.equal((yield* projectionStore.getThreadShell(delegatedId))?.subagentCostUsd, 2);
       yield* applyProviderThread("second", null, 1);
       assert.isNull(yield* shellGoal);
-      assert.equal((yield* projectionStore.getThreadShell(threadId))?.subagentCostUsd, 3.5);
+      const { statements, tracer } = traceSqlStatements();
+      const shell = yield* projectionStore.getThreadShell(threadId).pipe(Effect.withTracer(tracer));
+      assert.equal(shell?.subagentCostUsd, 3.5);
+      const costQuery = statements.find((statement) => statement.includes("$.contextUsage.cost"));
+      assert.isDefined(costQuery);
+      const sql = yield* SqlClient.SqlClient;
+      const costPlan = (yield* sql.unsafe<{ readonly detail: string }>(
+        `EXPLAIN QUERY PLAN ${costQuery}`,
+      ))
+        .map((row) => row.detail)
+        .join("\n");
+      // Every shell read runs this query, so it must not scan all threads.
+      assert.include(costPlan, "SEARCH child USING INDEX as_custom_threads_subagent_parent_idx");
+      assert.notInclude(costPlan, "SCAN child");
     }),
   );
 
