@@ -61,7 +61,7 @@ export async function performCustomBuildUpdate({
   if (
     action === "install" &&
     !(await confirm(
-      m(
+      mSource(
         msg`Install custom build ${{ build: state.availableBuild ?? "" }}? T3 Code will close and open the Windows installer. Running agents will be interrupted.`,
       ),
     ))
