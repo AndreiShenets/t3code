@@ -92,7 +92,8 @@ function environmentUsageStatus(
           }),
     canReadDiagnostics: true,
     isConnected,
-    error: result._tag === "Failure" ? mSource(msg("This environment could not report usage.")) : null,
+    error:
+      result._tag === "Failure" ? mSource(msg("This environment could not report usage.")) : null,
     summary,
   };
 }

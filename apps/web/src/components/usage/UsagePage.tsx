@@ -506,7 +506,7 @@ export function UsagePage() {
       </div>
       <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
         {showingLimits ? null : (
-        <Select
+          <Select
             value={String(windowDays)}
             onValueChange={(value) => {
               if (value) selectWindow(value);
