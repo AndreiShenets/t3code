@@ -202,7 +202,7 @@ export const OpenInPicker = memo(function OpenInPicker({
       {...(enableShortcut && !backgroundThread ? { [OPEN_FAVORITE_EDITOR_ATTRIBUTE]: "" } : {})}
       onClick={() => {
         if (!preferredEditor) return;
-        const label = editorLabelForPlatform(preferredEditor, navigator.platform, messages);
+        const label = primaryOption?.label ?? preferredEditor;
         void openInEditor(preferredEditor).then((opened) => {
           if (opened) announce(gt`Opened in ${{ editor: label }}`);
         });

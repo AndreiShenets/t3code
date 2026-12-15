@@ -453,11 +453,13 @@ export function UsagePage() {
           />
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
-      {!showingLimits ? (
-        <span className="hidden min-w-0 truncate text-xs text-muted-foreground @7xl/usage-header:block">
-          {windowLabel}
-        </span>
-      ) : null}
+      {!showingLimits
+        ? (rangeChip ?? (
+            <span className="hidden min-w-0 truncate text-xs text-muted-foreground @7xl/usage-header:block">
+              {windowLabel}
+            </span>
+          ))
+        : null}
       <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
         {/* Limits are always current, so they have no period. The period sits before the metric
             tabs so dropping it never moves them. */}
