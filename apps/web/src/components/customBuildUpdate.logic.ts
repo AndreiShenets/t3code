@@ -1,7 +1,7 @@
 import type { DesktopBridge, DesktopCustomBuildState } from "@t3tools/contracts";
 
-import { msg } from "gt-react";
-import { m, type MessageResolver } from "../i18n/messages";
+import { msg, mSource } from "gt-react";
+import type { MessageResolver } from "../i18n/messages";
 
 const LABELS: Record<DesktopCustomBuildState["status"], string> = {
   idle: msg("Check for Custom Build"),
@@ -16,7 +16,7 @@ const LABELS: Record<DesktopCustomBuildState["status"], string> = {
 export function customBuildUpdatePresentation(
   state: DesktopCustomBuildState | null,
   pending: boolean,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ) {
   const status = state?.status ?? "idle";
   const busy = ["checking", "downloading", "installing"].includes(status);

@@ -2,7 +2,6 @@ import { useAtom } from "@effect/atom-react";
 import type { DesktopCustomBuildState } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { msg, useMessages } from "gt-react";
-import { m } from "../i18n/messages";
 import { useEffect, useState } from "react";
 
 import {
@@ -44,12 +43,13 @@ export function useCustomBuildUpdate() {
     };
   }, [act, subscribe]);
 
-  const presentation = customBuildUpdatePresentation(state, pending, useMessages());
+  const resolve = useMessages();
+  const presentation = customBuildUpdatePresentation(state, pending, resolve);
   const reportError = (description: string) => {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: m(msg("Custom build update failed")),
+        title: resolve(msg("Custom build update failed")),
         description,
       }),
     );
@@ -69,7 +69,7 @@ export function useCustomBuildUpdate() {
         if (next.message) reportError(next.message);
       })
       .catch((error: unknown) => {
-        reportError(error instanceof Error ? error.message : m(msg("Try again.")));
+        reportError(error instanceof Error ? error.message : resolve(msg("Try again.")));
       })
       .finally(() => setPending(false));
   };
