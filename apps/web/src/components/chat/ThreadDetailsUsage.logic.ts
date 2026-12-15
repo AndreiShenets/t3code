@@ -25,7 +25,6 @@ export type ThreadDetailsLimits =
       /** The provider whose subscription these limits belong to, when it is not the thread's own. */
       readonly source?: ServerProvider;
     }
-  | { readonly kind: "stale" }
   | { readonly kind: "pool"; readonly windows: readonly LimitPoolWindow[] };
 
 // collectLimitAccounts keys its input by environment; the card reads one, so any id serves.
@@ -133,12 +132,7 @@ function hubPool(
     ],
   ]);
   const pools = collectLimitPools(collectLimitAccounts(presentations), now);
-  const windows = pools
-    .flatMap(displayLimitWindows)
-    .flatMap((window) =>
-      window.currentMembers.length ? [{ ...window, members: window.currentMembers }] : [],
-    );
-  return windows.length > 0 ? { kind: "pool", windows } : { kind: "stale" };
+  return pools.length > 0 ? { kind: "pool", windows: pools.flatMap(displayLimitWindows) } : null;
 }
 
 export function poolSources(window: Pick<LimitPoolWindow, "members">) {
