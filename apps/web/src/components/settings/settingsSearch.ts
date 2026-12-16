@@ -270,7 +270,7 @@ const SOURCE_CONTROL_HOST_TERMS = sourceControlClients.definitions
   .flatMap((definition) => [definition.label, ...(definition.searchKeywords ?? [])])
   .join(" ");
 
-export const SETTINGS_SEARCH_ITEMS = [
+const SETTINGS_SEARCH_ITEMS = [
   {
     id: "storage-worktree-keep-when",
     targetId: "storage-worktrees",
@@ -1137,14 +1137,6 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/about",
     searchTerms: [msg("cli terminal shell path install command line")],
     desktopOnly: true,
-  },
-  {
-    id: "custom-build",
-    title: msg("Custom build"),
-    to: "/settings/general",
-    searchTerms: ["AndreiShenets custom check download install update release"],
-    desktopOnly: true,
-    windowsOnly: true,
   },
   {
     id: "mobile-app",

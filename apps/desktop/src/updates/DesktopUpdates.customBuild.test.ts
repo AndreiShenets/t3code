@@ -1,252 +1,446 @@
-import { assert, describe, it } from "@effect/vitest";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Test fixture hashes synthetic installer bytes.
+import * as NodeCrypto from "node:crypto";
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
+import * as FileSystem from "effect/FileSystem";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import { computeReleaseNotes } from "electron-updater/out/providers/GitHubProvider.js";
+import { describe, expect, it } from "@effect/vitest";
 
+import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
+import * as ElectronApp from "../electron/ElectronApp.ts";
+import * as ElectronUpdater from "../electron/ElectronUpdater.ts";
 import * as DesktopUpdates from "./DesktopUpdates.ts";
+import {
+  CUSTOM_BUILD_REPOSITORY,
+  UPSTREAM_RELEASE_REPOSITORY,
+  formatCustomBuildVersion,
+} from "./customBuildRelease.ts";
+import { wrapElectronUpdaterForCustomBuilds } from "./customBuildUpdater.ts";
 import { flushCallbacks, makeHarness } from "./updatesTestHarness.ts";
 
-const customBuild = {
-  customBuildStamp: "202610171901",
-  customBuildTimestamp: "2026-10-17T19:01:00+02:00",
-};
-const nightlyVersion = "1.2.4-nightly.20261017.3238";
+const INSTALLER_BYTES = new TextEncoder().encode("fake-nsis-installer-payload");
+const INSTALLER_SHA256 = NodeCrypto.createHash("sha256").update(INSTALLER_BYTES).digest("hex");
 
-describe("official updates from custom builds", () => {
-  it.effect.each(["0.1.1", "0.1.1-nightly.20261017.3272"])(
-    "publishes the offered nightly's changelog from custom build %s",
-    (appVersion) => {
-      const harness = makeHarness({
-        appVersion,
-        platform: "win32",
-        customBuildStamp: "202610172110",
-        customBuildTimestamp: "2026-10-17T19:55:49.067Z",
+function makeCustomRelease(input: {
+  readonly version: string;
+  readonly stamp: string;
+  readonly publishedAt: string;
+  readonly upstreamNightly?: string;
+}) {
+  const tag = `as-custom-v${input.version}-${input.stamp}`;
+  const installerName = `AS-Code-${input.version}-${input.stamp}-x64.exe`;
+  const prefix = `https://github.com/${CUSTOM_BUILD_REPOSITORY}/releases/download/${tag}/`;
+  return {
+    tag_name: tag,
+    draft: false,
+    published_at: input.publishedAt,
+    body: input.upstreamNightly
+      ? `## Source\n\n- Upstream nightly: [v${input.upstreamNightly}](https://github.com/${UPSTREAM_RELEASE_REPOSITORY}/releases/tag/v${input.upstreamNightly}); base version **${input.version}**.\n`
+      : "## Source\n",
+    assets: [
+      {
+        name: installerName,
+        size: INSTALLER_BYTES.byteLength,
+        browser_download_url: `${prefix}${installerName}`,
+      },
+      {
+        name: "SHA256SUMS",
+        size: 128,
+        browser_download_url: `${prefix}SHA256SUMS`,
+      },
+    ],
+  };
+}
+
+function makeUpstreamNightly(version: string, publishedAt: string, highlight: string) {
+  return {
+    tag_name: `v${version}`,
+    draft: false,
+    published_at: publishedAt,
+    body: [
+      `v${version} · 12 changes from 4 contributors`,
+      "",
+      `- **${highlight}.** Details for ${version}.`,
+      "",
+      "### Plus 11 more bug fixes and performance improvements.",
+      "",
+      "<details><summary>Full changelog</summary>",
+      "- raw commit",
+      "</details>",
+    ].join("\n"),
+  };
+}
+
+function makeMockHttpClient(routes: Readonly<Record<string, () => Response>>) {
+  return HttpClient.make((request) =>
+    Effect.sync(() => {
+      const handler = routes[request.url];
+      if (!handler) {
+        return HttpClientResponse.fromWeb(request, new Response("Not Found", { status: 404 }));
+      }
+      return HttpClientResponse.fromWeb(request, handler());
+    }),
+  );
+}
+
+describe("DesktopUpdates custom builds", () => {
+  it.effect(
+    "checks custom builds, collects multiple upstream release notes with cap, and auto-predownloads the custom installer",
+    () => {
+      const targetStamp = "202612160905";
+      const targetInstallerName = `AS-Code-0.1.17-${targetStamp}-x64.exe`;
+      const targetTag = `as-custom-v0.1.17-${targetStamp}`;
+      const downloadPrefix = `https://github.com/${CUSTOM_BUILD_REPOSITORY}/releases/download/${targetTag}/`;
+
+      const upstreamReleases = [
+        // Newer than the target custom build's upstream nightly -> must be excluded.
+        makeUpstreamNightly("0.1.17-nightly.20261216.6316", "2026-12-16T10:30:00Z", "Too new"),
+        // 7 nightlies included between installed build (Dec 10) and target custom build (6303).
+        makeUpstreamNightly("0.1.17-nightly.20261216.6303", "2026-12-16T07:50:00Z", "Feature 7"),
+        makeUpstreamNightly("0.1.17-nightly.20261215.6290", "2026-12-15T18:00:00Z", "Feature 6"),
+        makeUpstreamNightly("0.1.17-nightly.20261215.6280", "2026-12-15T09:00:00Z", "Feature 5"),
+        makeUpstreamNightly("0.1.17-nightly.20261214.6270", "2026-12-14T14:00:00Z", "Feature 4"),
+        makeUpstreamNightly("0.1.17-nightly.20261213.6260", "2026-12-13T14:00:00Z", "Feature 3"),
+        makeUpstreamNightly("0.1.17-nightly.20261212.6250", "2026-12-12T14:00:00Z", "Feature 2"),
+        makeUpstreamNightly("0.1.17-nightly.20261211.6240", "2026-12-11T14:00:00Z", "Feature 1"),
+        // Older than installed build -> must be excluded.
+        makeUpstreamNightly("0.1.17-nightly.20261210.6200", "2026-12-10T07:00:00Z", "Already in"),
+      ];
+
+      const httpClient = makeMockHttpClient({
+        [`https://api.github.com/repos/${CUSTOM_BUILD_REPOSITORY}/releases?per_page=100&page=1`]:
+          () =>
+            Response.json([
+              makeCustomRelease({
+                version: "0.1.17",
+                stamp: targetStamp,
+                publishedAt: "2026-12-16T09:26:31Z",
+                upstreamNightly: "0.1.17-nightly.20261216.6303",
+              }),
+            ]),
+        [`https://api.github.com/repos/${UPSTREAM_RELEASE_REPOSITORY}/releases?per_page=100&page=1`]:
+          () => Response.json(upstreamReleases),
+        [`${downloadPrefix}SHA256SUMS`]: () =>
+          new Response(`${INSTALLER_SHA256}  ${targetInstallerName}\n`, { status: 200 }),
+        [`${downloadPrefix}${targetInstallerName}`]: () =>
+          new Response(INSTALLER_BYTES, { status: 200 }),
       });
+
+      const harness = makeHarness({
+        platform: "win32",
+        appVersion: "0.1.17",
+        customBuildStamp: "202612100900",
+        customBuildTimestamp: "2026-12-10T09:00:00Z",
+        env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+        httpClient,
+        useRealFileSystem: true,
+      });
+
       return Effect.scoped(
         Effect.gen(function* () {
           const updates = yield* DesktopUpdates.DesktopUpdates;
-          const environment = yield* DesktopEnvironment.DesktopEnvironment;
+          const { changes } = yield* updates.subscribe;
           yield* updates.configure;
-          assert.equal((yield* updates.getState).channel, "nightly");
-          assert.isTrue(harness.allowDowngrade());
 
-          const version = "0.1.1-nightly.20261018.3302";
-          const latestRelease = {
-            element: () => ({
-              attribute: () => `https://github.com/pingdotgg/t3code/releases/tag/v${version}`,
-            }),
-            elementValueOrEmpty: () => "<ul><li>Fix update changelog</li></ul>",
-          } as unknown as Parameters<typeof computeReleaseNotes>[3];
-          const releaseNotes = computeReleaseNotes(
-            { raw: environment.appVersion } as Parameters<typeof computeReleaseNotes>[0],
-            harness.fullChangelog(),
-            { getElements: () => [latestRelease] } as unknown as Parameters<
-              typeof computeReleaseNotes
-            >[2],
-            latestRelease,
+          // Advance past the 15s startup poll delay: triggers check + automatic background predownload.
+          const waitDownloaded = yield* changes.pipe(
+            Stream.filter((state) => state.status === "downloaded"),
+            Stream.runHead,
+            Effect.forkChild,
           );
-          harness.emit("update-available", {
-            version,
-            releaseDate: "2026-10-18T07:36:01Z",
-            releaseNotes,
-          });
-          yield* flushCallbacks;
+          yield* TestClock.adjust("15 seconds");
+          const downloadedState = yield* Fiber.join(waitDownloaded);
+          expect(Option.isSome(downloadedState)).toBe(true);
 
           const state = yield* updates.getState;
-          assert.equal(state.status, "available");
-          assert.equal(state.availableVersion, version);
-          assert.deepEqual(state.releaseNotes, [
-            {
-              version,
-              releasedAt: "2026-10-18T07:36:01Z",
-              items: ["Fix update changelog"],
-              totalItems: 1,
-            },
+          expect(state.channel).toBe("nightly");
+          expect(state.currentVersion).toBe(formatCustomBuildVersion("0.1.17", "202612100900"));
+          expect(state.status).toBe("downloaded");
+          expect(state.availableVersion).toBe(formatCustomBuildVersion("0.1.17", targetStamp));
+          expect(state.downloadedVersion).toBe(formatCustomBuildVersion("0.1.17", targetStamp));
+          expect(state.releaseNotes.map((note) => note.version)).toEqual([
+            "0.1.17-nightly.20261216.6303",
+            "0.1.17-nightly.20261215.6290",
+            "0.1.17-nightly.20261215.6280",
+            "0.1.17-nightly.20261214.6270",
+            "0.1.17-nightly.20261213.6260",
+            "0.1.17-nightly.20261212.6250",
           ]);
-          assert.deepEqual(harness.sentStates.at(-1)?.releaseNotes, state.releaseNotes);
-
-          harness.emit("update-downloaded", { version });
-          yield* flushCallbacks;
-          assert.deepEqual((yield* updates.getState).releaseNotes, state.releaseNotes);
+          expect(state.releaseNotes[0]?.releasedAt).toBe("2026-12-16T07:50:00Z");
+          expect(state.omittedReleaseCount).toBe(1);
+          expect(harness.checkCount()).toBe(0);
+          expect(harness.downloadCount()).toBe(0);
         }),
-      ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+      ).pipe(Effect.provide(harness.layer));
     },
   );
 
-  it.effect("hides the older official nightly from the installed October 17 custom build", () => {
-    const harness = makeHarness({
-      customBuildStamp: "202610172110",
-      customBuildTimestamp: "2026-10-17T19:55:49.067Z",
+  it.effect("reports up-to-date when no newer custom build exists", () => {
+    const httpClient = makeMockHttpClient({
+      [`https://api.github.com/repos/${CUSTOM_BUILD_REPOSITORY}/releases?per_page=100&page=1`]:
+        () =>
+          Response.json([
+            makeCustomRelease({
+              version: "0.1.17",
+              stamp: "202612160905",
+              publishedAt: "2026-12-16T09:26:31Z",
+            }),
+          ]),
     });
-    return Effect.scoped(
-      Effect.gen(function* () {
-        const updates = yield* DesktopUpdates.DesktopUpdates;
-        yield* updates.configure;
-        yield* updates.setChannel("nightly");
-        yield* updates.check("startup");
-        harness.emit("update-available", {
-          version: "0.1.1-nightly.20261017.3272",
-          releaseDate: "2026-10-17T17:53:55.986Z",
-        });
-        yield* flushCallbacks;
-        const state = yield* updates.getState;
-        assert.equal(state.status, "up-to-date");
-        assert.isNull(state.availableVersion);
-        assert.isNull(state.downloadedVersion);
-      }),
-    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+
+    const harness = makeHarness({
+      platform: "win32",
+      appVersion: "0.1.17",
+      customBuildStamp: "202612160905",
+      customBuildTimestamp: "2026-12-16T09:05:00Z",
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+      httpClient,
+      useRealFileSystem: true,
+    });
+
+    return Effect.gen(function* () {
+      const updates = yield* DesktopUpdates.DesktopUpdates;
+      yield* updates.configure;
+
+      const result = yield* updates.check("manual");
+      yield* flushCallbacks;
+
+      expect(result.checked).toBe(true);
+      const state = yield* updates.getState;
+      expect(state.status).toBe("up-to-date");
+      expect(state.availableVersion).toBeNull();
+    }).pipe(Effect.provide(harness.layer));
   });
 
-  it.effect.each(["2026-10-17T16:59:00Z", "2026-10-17T17:01:00Z", "2026-10-18T01:00:00+08:00"])(
-    "hides an older/equal nightly (%s) across checks and late downloads",
-    (releaseDate) => {
-      const harness = makeHarness(customBuild);
+  it.effect("still offers the custom build when fetching upstream release notes fails", () => {
+    const targetStamp = "202612160905";
+    const httpClient = makeMockHttpClient({
+      [`https://api.github.com/repos/${CUSTOM_BUILD_REPOSITORY}/releases?per_page=100&page=1`]:
+        () =>
+          Response.json([
+            makeCustomRelease({
+              version: "0.1.17",
+              stamp: targetStamp,
+              publishedAt: "2026-12-16T09:26:31Z",
+              upstreamNightly: "0.1.17-nightly.20261216.6303",
+            }),
+          ]),
+      [`https://api.github.com/repos/${UPSTREAM_RELEASE_REPOSITORY}/releases?per_page=100&page=1`]:
+        () => new Response("Rate limited", { status: 403 }),
+    });
+
+    const harness = makeHarness({
+      platform: "win32",
+      appVersion: "0.1.17",
+      customBuildStamp: "202612150849",
+      customBuildTimestamp: "2026-12-15T08:49:00Z",
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+      httpClient,
+      useRealFileSystem: true,
+    });
+
+    return Effect.gen(function* () {
+      const updates = yield* DesktopUpdates.DesktopUpdates;
+      yield* updates.configure;
+
+      yield* updates.check("manual");
+      yield* flushCallbacks;
+
+      const state = yield* updates.getState;
+      expect(state.status).toBe("available");
+      expect(state.availableVersion).toBe(formatCustomBuildVersion("0.1.17", targetStamp));
+      expect(state.releaseNotes).toEqual([]);
+    }).pipe(Effect.provide(harness.layer));
+  });
+
+  it.effect("rejects a custom download whose SHA256 does not match SHA256SUMS", () => {
+    const targetStamp = "202612160905";
+    const targetInstallerName = `AS-Code-0.1.17-${targetStamp}-x64.exe`;
+    const downloadPrefix = `https://github.com/${CUSTOM_BUILD_REPOSITORY}/releases/download/as-custom-v0.1.17-${targetStamp}/`;
+
+    const httpClient = makeMockHttpClient({
+      [`https://api.github.com/repos/${CUSTOM_BUILD_REPOSITORY}/releases?per_page=100&page=1`]:
+        () =>
+          Response.json([
+            makeCustomRelease({
+              version: "0.1.17",
+              stamp: targetStamp,
+              publishedAt: "2026-12-16T09:26:31Z",
+            }),
+          ]),
+      [`https://api.github.com/repos/${UPSTREAM_RELEASE_REPOSITORY}/releases?per_page=100&page=1`]:
+        () => Response.json([]),
+      [`${downloadPrefix}SHA256SUMS`]: () =>
+        new Response(`${"0".repeat(64)}  ${targetInstallerName}\n`, { status: 200 }),
+      [`${downloadPrefix}${targetInstallerName}`]: () =>
+        new Response(INSTALLER_BYTES, { status: 200 }),
+    });
+
+    const harness = makeHarness({
+      platform: "win32",
+      appVersion: "0.1.17",
+      customBuildStamp: "202612150849",
+      customBuildTimestamp: "2026-12-15T08:49:00Z",
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+      httpClient,
+      useRealFileSystem: true,
+    });
+
+    return Effect.gen(function* () {
+      const updates = yield* DesktopUpdates.DesktopUpdates;
+      yield* updates.configure;
+
+      yield* updates.check("manual");
+      yield* flushCallbacks;
+      const result = yield* updates.download;
+
+      expect(result.accepted).toBe(true);
+      expect(result.completed).toBe(false);
+      expect(result.state.status).toBe("available");
+      expect(result.state.errorContext).toBe("download");
+      expect(result.state.downloadedVersion).toBeNull();
+    }).pipe(Effect.provide(harness.layer));
+  });
+
+  it.effect("delegates to upstream electron-updater when switched to the Stable track", () => {
+    const harness = makeHarness({
+      platform: "win32",
+      appVersion: "0.1.17",
+      customBuildStamp: "202612150849",
+      customBuildTimestamp: "2026-12-15T08:49:00Z",
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+      savedChannel: "nightly",
+      useRealFileSystem: true,
+    });
+
+    return Effect.gen(function* () {
+      const updates = yield* DesktopUpdates.DesktopUpdates;
+      yield* updates.configure;
+
+      yield* updates.setChannel("latest", { minimumVersion: "0.1.17" });
+      yield* flushCallbacks;
+
+      expect(harness.checkCount()).toBe(1);
+    }).pipe(Effect.provide(harness.layer));
+  });
+
+  it.effect(
+    "launches the verified NSIS installer silently with force-run and quits the app",
+    () => {
+      const targetStamp = "202612160905";
+      const targetInstallerName = `AS-Code-0.1.17-${targetStamp}-x64.exe`;
+      const downloadPrefix = `https://github.com/${CUSTOM_BUILD_REPOSITORY}/releases/download/as-custom-v0.1.17-${targetStamp}/`;
+      const launches: Array<{ readonly path: string; readonly args: ReadonlyArray<string> }> = [];
+      let quitCount = 0;
+
+      const httpClient = makeMockHttpClient({
+        [`https://api.github.com/repos/${CUSTOM_BUILD_REPOSITORY}/releases?per_page=100&page=1`]:
+          () =>
+            Response.json([
+              makeCustomRelease({
+                version: "0.1.17",
+                stamp: targetStamp,
+                publishedAt: "2026-12-16T09:26:31Z",
+              }),
+            ]),
+        [`https://api.github.com/repos/${UPSTREAM_RELEASE_REPOSITORY}/releases?per_page=100&page=1`]:
+          () => Response.json([]),
+        [`${downloadPrefix}SHA256SUMS`]: () =>
+          new Response(`${INSTALLER_SHA256}  ${targetInstallerName}\n`, { status: 200 }),
+        [`${downloadPrefix}${targetInstallerName}`]: () =>
+          new Response(INSTALLER_BYTES, { status: 200 }),
+      });
+
+      const layerEnv = DesktopEnvironment.layer({
+        dirname: "/repo/apps/desktop/src",
+        homeDirectory: `/tmp/t3-custom-updater-test-${process.pid}`,
+        platform: "win32",
+        processArch: "x64",
+        appVersion: "0.1.17",
+        appPath: "/repo",
+        isPackaged: true,
+        resourcesPath: "/missing/resources",
+        runningUnderArm64Translation: false,
+        customBuildStamp: "202612150849",
+        customBuildTimestamp: "2026-12-15T08:49:00Z",
+      }).pipe(Layer.provide(Layer.mergeAll(NodeServices.layer, DesktopConfig.layerTest({}))));
+
       return Effect.scoped(
         Effect.gen(function* () {
-          const updates = yield* DesktopUpdates.DesktopUpdates;
           const environment = yield* DesktopEnvironment.DesktopEnvironment;
-          assert.equal(environment.customBuildTimestamp, customBuild.customBuildTimestamp);
-          yield* updates.configure;
-          yield* updates.setChannel("nightly");
-          const firstEvent = harness.sentStates.length;
+          const fileSystem = yield* FileSystem.FileSystem;
+          let downloadedPath: string | undefined;
 
-          for (const reason of ["startup", "poll", "manual"]) {
-            yield* updates.check(reason);
-            harness.emit("update-available", { version: nightlyVersion, releaseDate });
-            yield* flushCallbacks;
-            const state = yield* updates.getState;
-            assert.equal(state.status, "up-to-date");
-            assert.isNull(state.availableVersion);
-            assert.isNull(state.downloadedVersion);
-            assert.deepEqual(state.releaseNotes, []);
-          }
+          const baseUpdater = {
+            setFeedURL: () => Effect.void,
+            setAutoDownload: () => Effect.void,
+            setAutoInstallOnAppQuit: () => Effect.void,
+            setChannel: () => Effect.void,
+            setAllowPrerelease: () => Effect.void,
+            allowDowngrade: Effect.succeed(false),
+            setAllowDowngrade: () => Effect.void,
+            setFullChangelog: () => Effect.void,
+            setDisableDifferentialDownload: () => Effect.void,
+            checkForUpdates: () => Effect.die("unexpected upstream check"),
+            downloadUpdate: Effect.die("unexpected upstream download"),
+            prepareInstall: Effect.void,
+            quitAndInstall: () => Effect.die("unexpected upstream quitAndInstall"),
+            on: () => Effect.void,
+          } satisfies ElectronUpdater.ElectronUpdater["Service"];
 
-          harness.emit("update-downloaded", { version: nightlyVersion, releaseDate });
-          yield* flushCallbacks;
-          const download = yield* updates.download;
-          assert.isFalse(download.accepted);
-          assert.equal(harness.downloadCount(), 0);
-          const install = yield* updates.install;
-          assert.isFalse(install.accepted);
-          assert.equal(harness.quitAndInstalls(), 0);
-          assert.equal(install.state.status, "up-to-date");
-          assert.isTrue(
-            harness.sentStates.slice(firstEvent).every((state) => state.availableVersion === null),
+          const electronApp = {
+            quit: Effect.sync(() => {
+              quitCount += 1;
+            }),
+          } as unknown as ElectronApp.ElectronApp["Service"];
+
+          const updater = wrapElectronUpdaterForCustomBuilds({
+            baseUpdater,
+            environment,
+            fileSystem,
+            httpClient,
+            electronApp,
+            enabled: true,
+            launchInstaller: (path, args) =>
+              Effect.sync(() => {
+                launches.push({ path, args });
+              }),
+          });
+
+          yield* updater.on("update-downloaded", (info: unknown) => {
+            downloadedPath = (info as { readonly downloadedFile?: string }).downloadedFile;
+          });
+
+          yield* updater.checkForUpdates(false);
+          yield* updater.downloadUpdate;
+          expect(downloadedPath).toBeDefined();
+
+          yield* updater.quitAndInstall({ isSilent: true, isForceRunAfter: true });
+          expect(launches).toEqual([
+            {
+              path: downloadedPath!,
+              args: ["--updated", "/S", "--force-run"],
+            },
+          ]);
+          expect(quitCount).toBe(1);
+
+          // Tampering with the downloaded file before a second install must fail without launching.
+          yield* fileSystem.writeFileString(downloadedPath!, "tampered");
+          const tamperedExit = yield* Effect.exit(
+            updater.quitAndInstall({ isSilent: true, isForceRunAfter: true }),
           );
+          expect(tamperedExit._tag).toBe("Failure");
+          expect(launches).toHaveLength(1);
+          expect(quitCount).toBe(1);
         }),
-      ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+      ).pipe(Effect.provide(Layer.mergeAll(layerEnv, NodeServices.layer)));
     },
   );
-
-  it.effect.each([
-    ["newer nightly", "2026-10-17T17:02:00Z"],
-    ["missing release time", undefined],
-    ["invalid release time", "invalid"],
-    ["malformed release time", 42],
-    ["release time without a timezone", "2026-10-17T16:00:00"],
-  ] as const)("continues offering updates for a %s", (_label, releaseDate) => {
-    const harness = makeHarness(customBuild);
-    return Effect.scoped(
-      Effect.gen(function* () {
-        const updates = yield* DesktopUpdates.DesktopUpdates;
-        yield* updates.configure;
-        yield* updates.setChannel("nightly");
-        harness.emit("update-available", { version: nightlyVersion, releaseDate });
-        yield* flushCallbacks;
-        const state = yield* updates.getState;
-        assert.equal(state.status, "available");
-        assert.equal(state.availableVersion, nightlyVersion);
-        assert.equal(harness.sentStates.at(-1)?.availableVersion, nightlyVersion);
-        const result = yield* updates.download;
-        assert.isTrue(result.accepted);
-        assert.equal(harness.downloadCount(), 1);
-        harness.emit("update-downloaded", { version: nightlyVersion, releaseDate });
-        yield* flushCallbacks;
-        assert.equal((yield* updates.getState).status, "downloaded");
-      }),
-    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
-  });
-
-  it.effect.each([
-    {},
-    { customBuildStamp: customBuild.customBuildStamp },
-    { ...customBuild, customBuildTimestamp: "invalid" },
-    { ...customBuild, customBuildTimestamp: "2026-10-17T19:01:00" },
-    { customBuildTimestamp: customBuild.customBuildTimestamp },
-  ])("preserves normal checks without reliable custom metadata (%j)", (options) => {
-    const harness = makeHarness(options);
-    return Effect.scoped(
-      Effect.gen(function* () {
-        const updates = yield* DesktopUpdates.DesktopUpdates;
-        yield* updates.configure;
-        yield* updates.setChannel("nightly", { minimumVersion: nightlyVersion });
-        harness.emit("update-available", {
-          version: nightlyVersion,
-          releaseDate: "2026-10-16T00:00:00Z",
-        });
-        yield* flushCallbacks;
-        assert.equal((yield* updates.getState).status, "available");
-      }),
-    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
-  });
-
-  it.effect("reports no nightly offer as up to date on a stable-versioned custom build", () => {
-    const harness = makeHarness({ ...customBuild, appVersion: "0.1.1", platform: "win32" });
-    return Effect.scoped(
-      Effect.gen(function* () {
-        const updates = yield* DesktopUpdates.DesktopUpdates;
-        yield* updates.configure;
-        assert.equal((yield* updates.getState).channel, "nightly");
-        yield* updates.check("startup");
-        harness.emit("update-not-available", {});
-        yield* flushCallbacks;
-        assert.equal((yield* updates.getState).status, "up-to-date");
-      }),
-    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
-  });
-
-  it.effect("does not filter the explicitly selected stable track", () => {
-    const harness = makeHarness(customBuild);
-    return Effect.scoped(
-      Effect.gen(function* () {
-        const updates = yield* DesktopUpdates.DesktopUpdates;
-        yield* updates.configure;
-        yield* updates.setChannel("latest");
-        harness.emit("update-available", {
-          version: "1.2.4",
-          releaseDate: "2026-10-16T00:00:00Z",
-        });
-        yield* flushCallbacks;
-        assert.equal((yield* updates.getState).availableVersion, "1.2.4");
-      }),
-    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
-  });
-
-  it.effect("keeps a newer queued nightly when an older feed result arrives", () => {
-    const harness = makeHarness(customBuild);
-    const newerNightly = "1.2.4-nightly.20261018.1";
-    return Effect.scoped(
-      Effect.gen(function* () {
-        const updates = yield* DesktopUpdates.DesktopUpdates;
-        yield* updates.configure;
-        yield* updates.setChannel("nightly");
-        const newer = { version: newerNightly, releaseDate: "2026-10-18T00:00:00Z" };
-        harness.emit("update-available", newer);
-        yield* flushCallbacks;
-        harness.emit("update-downloaded", newer);
-        yield* flushCallbacks;
-        yield* updates.check("poll");
-        harness.emit("update-available", {
-          version: nightlyVersion,
-          releaseDate: "2026-10-16T00:00:00Z",
-        });
-        yield* flushCallbacks;
-        const state = yield* updates.getState;
-        assert.equal(state.status, "downloaded");
-        assert.equal(state.downloadedVersion, newerNightly);
-      }),
-    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
-  });
 });

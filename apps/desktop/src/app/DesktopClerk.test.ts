@@ -13,8 +13,6 @@ import * as Layer from "effect/Layer";
 import { afterAll, beforeEach, vi } from "vite-plus/test";
 
 const clerkStateDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-desktop-clerk-"));
-const appDataDirectory = NodePath.join(clerkStateDir, "app-data");
-const packagedUserData = NodePath.join(appDataDirectory, "t3code-v2");
 afterAll(() => {
   NodeFS.rmSync(clerkStateDir, { recursive: true, force: true });
 });
@@ -66,7 +64,6 @@ const layerDesktopClerk = (
     exists: () => Effect.succeed(false),
   }),
   shell: ElectronShell.ElectronShell["Service"] = {
-    openPath: () => Effect.succeed(false),
     openExternal: () => Effect.succeed(true),
     openSystemSettings: () => Effect.succeed(false),
     copyText: () => Effect.void,
@@ -74,7 +71,7 @@ const layerDesktopClerk = (
   },
   listeners = new Map<string, (...args: unknown[]) => void>(),
   stateDir = clerkStateDir,
-  pathLayer = NodePathLayer.layer,
+  pathLayer = NodePathLayer.layerPosix,
 ) => {
   const branding = DesktopEnvironment.resolveDesktopAppBranding({
     isDevelopment,
@@ -86,7 +83,7 @@ const layerDesktopClerk = (
     appVersion: "0.1.15",
     branding,
     displayName: branding.displayName,
-    appDataDirectory,
+    appDataDirectory: "/tmp/app-data",
     platform,
   } as unknown as DesktopEnvironment.DesktopEnvironment["Service"]);
 
@@ -141,19 +138,19 @@ describe("DesktopClerk", () => {
       name: "packaged macOS",
       isDevelopment: false,
       platform: "darwin" as const,
-      userData: packagedUserData,
+      userData: "/tmp/app-data/t3code-v2",
     },
     {
       name: "packaged Windows",
       isDevelopment: false,
       platform: "win32" as const,
-      userData: packagedUserData,
+      userData: "/tmp/app-data/t3code-v2",
     },
     {
       name: "development",
       isDevelopment: true,
       platform: "win32" as const,
-      userData: NodePath.join(appDataDirectory, "t3code-dev"),
+      userData: "/tmp/app-data/t3code-dev",
     },
   ])(
     "creates the bridge before startup can yield to the event loop ($name)",
@@ -299,7 +296,7 @@ describe("DesktopClerk", () => {
 
         assert.isTrue(Exit.hasInterrupts(exit));
         assert.deepEqual(events, [
-          `setPath:userData:${packagedUserData}`,
+          "setPath:userData:/tmp/app-data/t3code-v2",
           "requestSingleInstanceLock",
           "quit",
         ]);
@@ -484,7 +481,6 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
       const link = codexAuthHandoffUrl(request, true);
       const delivered = Promise.withResolvers<string>();
       const shell = ElectronShell.ElectronShell.of({
-        openPath: () => Effect.succeed(false),
         openExternal: (value) =>
           Effect.promise(async () => {
             const url = new URL(String(value));

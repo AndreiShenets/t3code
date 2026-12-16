@@ -52,7 +52,6 @@ import {
   shouldShowDesktopUpdateCheckIcon,
 } from "./DesktopUpdateStatusIcon";
 import { SidebarUpdateReleaseNotes } from "./SidebarUpdateReleaseNotes";
-import { SidebarCustomBuildUpdateButton } from "./SidebarCustomBuildUpdateButton";
 import { SidebarUpdateCapsule } from "./SidebarUpdateCapsule";
 import { UpdateEverythingDialog } from "./UpdateEverythingDialog";
 import type { UpdateEverythingRun, UpdateRunLocalState } from "./updateEverything.logic";
@@ -519,14 +518,7 @@ function SidebarUpdateControl() {
     (state.status === "error" || providerCheckFailed) &&
     getDesktopUpdateDisabledReason(state, updatesDenial, messages) === null;
 
-  let control: ReactNode = isElectron ? (
-    <SidebarMenuItem
-      data-sidebar-update=""
-      className="ms-auto flex shrink-0 items-center [[data-sidebar-update]+&]:ms-0"
-    >
-      <SidebarCustomBuildUpdateButton />
-    </SidebarMenuItem>
-  ) : null;
+  let control: ReactNode = null;
   if (canRetryUpdateCheck || showUpdateDetails || showCheckIcon) {
     const statusIcon = (
       <DesktopUpdateStatusIcon
@@ -550,7 +542,6 @@ function SidebarUpdateControl() {
           data-sidebar-update=""
           className="@container/sidebar-update ms-auto flex min-w-8 flex-1"
         >
-          <SidebarCustomBuildUpdateButton />
           <SidebarUpdateCapsule
             run={run}
             current={everything.machines}
@@ -632,9 +623,8 @@ function SidebarUpdateControl() {
       control = (
         <SidebarMenuItem
           data-sidebar-update=""
-          className="ms-auto flex shrink-0 items-center [[data-sidebar-update]+&]:ms-0"
+          className="ms-auto shrink-0 [[data-sidebar-update]+&]:ms-0"
         >
-          <SidebarCustomBuildUpdateButton />
           <Popover
             handle={releaseNotesPopoverHandle}
             open={releaseNotesOpen && showReleaseNotesPopover}

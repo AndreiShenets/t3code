@@ -45,8 +45,6 @@ import * as Schema from "effect/Schema";
 import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../../branding";
 import { AboutVersionTitle } from "./AboutVersionTitle";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
-import { CustomBuildSettingsRow } from "./CustomBuildSettingsRow";
-import { useCustomBuildUpdate } from "../../hooks/useCustomBuildUpdate";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
 import {
   canCheckForUpdate,
@@ -189,7 +187,6 @@ function AboutVersionSection() {
   const gt = useGT();
   const messages = useMessages();
   const updateState = useDesktopUpdateState();
-  const { state: customBuildState } = useCustomBuildUpdate();
   const [switchChannel, setSwitchChannel] = useState<DesktopUpdateChannel | null>(null);
   const [isUpdateActionPending, setIsUpdateActionPending] = useState(false);
   const { environments } = useEnvironments();
@@ -218,8 +215,7 @@ function AboutVersionSection() {
   // With its updater off, a switch cannot move this app, so it is not counted.
   const appOffTrack =
     updateState?.enabled !== false &&
-    !(customBuildState?.currentBuild && selectedUpdateChannel === "nightly") &&
-    desktopUpdateChannelOf(APP_VERSION) !== selectedUpdateChannel;
+    desktopUpdateChannelOf(updateState?.currentVersion ?? APP_VERSION) !== selectedUpdateChannel;
   const unswitchedMachines =
     (appOffTrack ? 1 : 0) +
     environments.filter(
@@ -464,7 +460,6 @@ function AboutVersionSection() {
         />
       ) : null}
       {hasDesktopBridge ? <CliCommandSettingsRow /> : null}
-      {hasDesktopBridge ? <CustomBuildSettingsRow /> : null}
       {switchChannel === null ? null : (
         <UpdateTrackSwitchDialog channel={switchChannel} onClose={() => setSwitchChannel(null)} />
       )}
