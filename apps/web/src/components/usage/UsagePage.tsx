@@ -508,7 +508,7 @@ export function UsagePage() {
       <div className="ms-auto flex min-w-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
         {rangeChip}
         {showingLimits ? null : (
-        <Select
+          <Select
             value={String(windowDays)}
             onValueChange={(value) => {
               if (value) selectWindow(value);
