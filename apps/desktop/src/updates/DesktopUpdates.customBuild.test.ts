@@ -216,8 +216,73 @@ describe("DesktopUpdates custom builds", () => {
       const state = yield* updates.getState;
       expect(state.status).toBe("up-to-date");
       expect(state.availableVersion).toBeNull();
+      expect(state.releaseNotes).toEqual([]);
     }).pipe(Effect.provide(harness.layer));
   });
+
+  it.effect(
+    "attaches newer upstream release notes to up-to-date state when no newer custom build exists",
+    () => {
+      const httpClient = makeMockHttpClient({
+        [`https://api.github.com/repos/${CUSTOM_BUILD_REPOSITORY}/releases?per_page=100&page=1`]:
+          () =>
+            Response.json([
+              makeCustomRelease({
+                version: "0.1.17",
+                stamp: "202612160905",
+                publishedAt: "2026-12-16T09:26:31Z",
+                upstreamNightly: "0.1.17-nightly.20261216.6303",
+              }),
+            ]),
+        [`https://api.github.com/repos/${UPSTREAM_RELEASE_REPOSITORY}/releases?per_page=100&page=1`]:
+          () =>
+            Response.json([
+              makeUpstreamNightly(
+                "0.1.17-nightly.20261216.6316",
+                "2026-12-16T11:30:00Z",
+                "Newer 2",
+              ),
+              makeUpstreamNightly(
+                "0.1.17-nightly.20261216.6310",
+                "2026-12-16T10:00:00Z",
+                "Newer 1",
+              ),
+              makeUpstreamNightly(
+                "0.1.17-nightly.20261216.6303",
+                "2026-12-16T07:50:00Z",
+                "Already in",
+              ),
+            ]),
+      });
+
+      const harness = makeHarness({
+        platform: "win32",
+        appVersion: "0.1.17",
+        customBuildStamp: "202612160905",
+        customBuildTimestamp: "2026-12-16T09:05:00Z",
+        env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+        httpClient,
+        useRealFileSystem: true,
+      });
+
+      return Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+
+        yield* updates.check("manual");
+        yield* flushCallbacks;
+
+        const state = yield* updates.getState;
+        expect(state.status).toBe("up-to-date");
+        expect(state.availableVersion).toBeNull();
+        expect(state.downloadedVersion).toBeNull();
+        expect(state.releaseNotes.map((note) => note.version)).toEqual([
+          "0.1.17-nightly.20261216.6316",
+          "0.1.17-nightly.20261216.6310",
+        ]);
+      }).pipe(Effect.provide(harness.layer));
+    },
+  );
 
   it.effect("still offers the custom build when fetching upstream release notes fails", () => {
     const targetStamp = "202612160905";

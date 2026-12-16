@@ -166,7 +166,7 @@ export function wrapElectronUpdaterForCustomBuilds(input: {
   }).pipe(Effect.timeout("30 seconds"));
 
   const fetchUpstreamReleaseNotes = Effect.fn("desktop.customBuildUpdater.fetchUpstreamNotes")(
-    function* (selected: SelectedCustomBuild, installedBody: string | undefined) {
+    function* (selected: SelectedCustomBuild | undefined, installedBody: string | undefined) {
       const currentTime = input.environment.customBuildTimestamp
         ? Date.parse(input.environment.customBuildTimestamp)
         : Number.NaN;
@@ -192,8 +192,8 @@ export function wrapElectronUpdaterForCustomBuilds(input: {
       return selectUpstreamReleaseNotes(all, {
         currentTimestamp: input.environment.customBuildTimestamp,
         currentBody: installedBody,
-        targetBody: selected.body,
-        targetPublishedAt: selected.publishedAt,
+        targetBody: selected?.body,
+        targetPublishedAt: selected?.publishedAt,
       });
     },
     Effect.timeout("15 seconds"),
@@ -205,7 +205,8 @@ export function wrapElectronUpdaterForCustomBuilds(input: {
     const { selected, installed } = yield* fetchCustomReleases;
     if (!selected || selected.stamp <= currentStamp) {
       if (!downloaded) selectedRelease = null;
-      emit("update-not-available");
+      const releaseNotes = yield* fetchUpstreamReleaseNotes(undefined, installed?.body);
+      emit("update-not-available", releaseNotes.length > 0 ? { releaseNotes } : undefined);
       return;
     }
 

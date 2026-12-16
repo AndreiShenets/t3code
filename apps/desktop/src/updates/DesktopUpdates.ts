@@ -578,11 +578,21 @@ export const make = Effect.gen(function* () {
 
   // An automatic install on another track needs a release floor from a guarded switch.
   // A track the policy blocks is never named as the one to switch to.
-  const noOfferState = (state: DesktopUpdateState, checkedAt: string) =>
+  const noOfferState = (
+    state: DesktopUpdateState,
+    checkedAt: string,
+    releaseNotes?: DesktopUpdateState["releaseNotes"],
+    omittedReleaseCount?: number,
+  ) =>
     Effect.map(Ref.get(releaseFloorRef), (floor) => {
       const buildChannel = desktopUpdateChannelOf(currentVersion);
       if (manualInstall || Option.isSome(floor) || buildChannel === state.channel) {
-        return reduceDesktopUpdateStateOnNoUpdate(state, checkedAt);
+        return reduceDesktopUpdateStateOnNoUpdate(
+          state,
+          checkedAt,
+          releaseNotes,
+          omittedReleaseCount,
+        );
       }
       const blocked = channelBlockedReason(buildChannel);
       if (Option.isSome(blocked)) {
@@ -1340,13 +1350,23 @@ export const make = Effect.gen(function* () {
     );
   });
 
-  const handleUpdateNotAvailable = Effect.gen(function* () {
+  const handleUpdateNotAvailable = Effect.fn("desktop.updates.handleUpdateNotAvailable")(function* (
+    raw?: unknown,
+  ) {
     const checkedAt = yield* currentIsoTimestamp;
     const state = yield* Ref.get(updateStateRef);
-    yield* setState(yield* noOfferState(state, checkedAt));
+    const rawNotes =
+      typeof raw === "object" && raw !== null && "releaseNotes" in raw
+        ? (raw as { readonly releaseNotes?: unknown }).releaseNotes
+        : undefined;
+    const { releaseNotes, omittedReleaseCount } =
+      rawNotes !== undefined
+        ? normalizeDesktopUpdateReleaseNotes(rawNotes, currentVersion, state.channel)
+        : { releaseNotes: [], omittedReleaseCount: 0 };
+    yield* setState(yield* noOfferState(state, checkedAt, releaseNotes, omittedReleaseCount));
     yield* Ref.set(lastLoggedDownloadMilestoneRef, -1);
     yield* logUpdaterInfo("no updates available");
-  }).pipe(Effect.withSpan("desktop.updates.handleUpdateNotAvailable"));
+  });
 
   const handleUpdaterError = Effect.fn("desktop.updates.handleUpdaterError")(function* (
     cause: unknown,
@@ -1575,8 +1595,8 @@ export const make = Effect.gen(function* () {
       yield* electronUpdater.on("update-available", (info: unknown) => {
         runEffect(handleUpdateAvailable(info));
       });
-      yield* electronUpdater.on("update-not-available", () => {
-        runEffect(handleUpdateNotAvailable);
+      yield* electronUpdater.on("update-not-available", (info?: unknown) => {
+        runEffect(handleUpdateNotAvailable(info));
       });
       yield* electronUpdater.on("error", (error: unknown) => {
         // A forwarded native error must not restart a backend that is still stopping.
