@@ -8,6 +8,7 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import { useAtomCommand } from "~/state/use-atom-command";
 import type {
   EnvironmentId,
+  PullRequestCapabilities,
   PullRequestActor,
   PullRequestComment,
   PullRequestDetailView,
@@ -23,6 +24,7 @@ import {
   MessageSquareIcon,
   MessageSquarePlusIcon,
 } from "lucide-react";
+import { getPullRequestActorName } from "@t3tools/shared/sourceControl";
 import { msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
 
 import {
@@ -85,6 +87,7 @@ import { changeRequestTermKind, type ChangeRequestTermKind } from "./changeReque
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 interface ReactionSurface {
+  readonly capabilities: PullRequestCapabilities;
   revealAnchor?: string | null;
   readonly canReact: (event: PullRequestTimelineEvent) => boolean;
   /** Absent where there is no composer beside the panel to add a remark to. */
@@ -126,7 +129,7 @@ function TimelineBody({
 }
 
 function ActorName({ actor }: { actor: PullRequestActor | null }) {
-  return <span className="font-semibold text-foreground">{actor?.login ?? "ghost"}</span>;
+  return <span className="font-semibold text-foreground">{getPullRequestActorName(actor)}</span>;
 }
 
 function TimelineMarker({
@@ -354,6 +357,7 @@ function ConversationCard({
               className="ml-auto justify-end"
               reactions={event.reactions}
               canReact={canReact}
+              capabilities={reactions.capabilities}
               subjectId={event.id}
               environmentId={reactions.environmentId}
               reference={reactions.reference}
@@ -589,7 +593,7 @@ function ReviewThreadEvent({
         ) : null}
         {expanded ? null : (
           <span className="shrink-0">
-            · {event.actor?.login ?? "ghost"}
+            · {getPullRequestActorName(event.actor)}
             {replyCount > 0 ? (
               <>
                 {" "}
@@ -865,6 +869,7 @@ function ReviewVerdictEvent({
             className="ml-auto justify-end"
             reactions={event.reactions}
             canReact={canReact}
+            capabilities={reactions.capabilities}
             subjectId={event.id}
             environmentId={reactions.environmentId}
             reference={reactions.reference}
@@ -941,6 +946,7 @@ export function PullRequestTimelineTab({
   const term = changeRequestTermKind(sourceControlClients.get(detail.provider).changeRequest);
   const newestCommitAt = newestPullRequestCommitAt(detail.commits);
   const reactions: ReactionSurface = {
+    capabilities: detail.capabilities,
     revealAnchor: anchor,
     canReact: (event) =>
       event.comment !== undefined && canReactPullRequestComment(detail, event.comment),
