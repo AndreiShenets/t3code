@@ -740,7 +740,7 @@ export function PullRequestDetailPanel({
           if (relativePath === null) {
             toastManager.add({
               type: "error",
-              title: m(msg("This file is outside the project checkout.")),
+              title: resolve(msg("This file is outside the project checkout.")),
             });
             return;
           }

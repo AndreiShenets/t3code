@@ -453,7 +453,7 @@ export function UsagePage() {
           />
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
-      {!showingLimits ? (
+      {!showingLimits && !narrowed ? (
         <span className="hidden min-w-0 truncate text-xs text-muted-foreground @7xl/usage-header:block">
           {windowLabel}
         </span>
@@ -461,11 +461,12 @@ export function UsagePage() {
       <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
         {/* Limits are always current, so they have no period. The period sits before the metric
             tabs so dropping it never moves them. */}
+        {rangeChip}
         {showingLimits ? null : (
           <ToggleGroup
             aria-label={gt`Usage period`}
             variant="segmented"
-            value={[String(windowDays)]}
+            value={narrowed ? [] : [String(windowDays)]}
             onValueChange={(next) => {
               const value = next[0];
               if (value) selectWindow(value);
@@ -504,7 +505,8 @@ export function UsagePage() {
           <RefreshIcon size="sm" refreshing={isRefreshing} />
         </Button>
       </div>
-      <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+      <div className="ms-auto flex min-w-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+        {rangeChip}
         {showingLimits ? null : (
           <Select
             value={String(windowDays)}
