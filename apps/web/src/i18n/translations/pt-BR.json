@@ -39185,6 +39185,10 @@
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "215ec8bfe5df602c": "Ainda inserindo as instruções da habilidade nesta mensagem.",
   "3f03e263cdc77407": "Envie novamente quando elas aparecerem no rascunho.",
+  "705521aef399b4fe": "Comentários da revisão publicados; voto não confirmado",
+  "87cf82b7892a83d5": "Alguns comentários da revisão não foram publicados",
+  "989ff012ff56fd1f": "Verifiquei o pull request; permitir nova tentativa",
+  "c195cb3fc2835367": "O host pode ter aceitado mais partes desta revisão. Atualize e confira o pull request antes de tentar novamente para evitar duplicatas.",
   "eb90ea210a721058": [
     "fork não oficial de ",
     [

@@ -225,6 +225,7 @@ export function PullRequestComposer({
               headSha={shownHeadSha}
               completionScope={pullRequestCompletionScope(detail, environmentId, reference)}
               verdicts={verdicts}
+              verdictOnly={detail.capabilities.review.verdictOnly === true}
               approvalAdvisory={detail.viewerPermissions.approvalAdvisory === true}
               requestChangesSummaryRequired={sourceControlClients
                 .get(detail.provider)
@@ -232,6 +233,7 @@ export function PullRequestComposer({
               textareaRef={reviewRef}
               pending={reviewPending}
               onPendingChange={setReviewPending}
+              onPartial={onReviewSubmitted}
               onSubmitted={() => {
                 setOpen(false);
                 onReviewSubmitted();
