@@ -24,16 +24,42 @@ export const ViewedStateJson = Schema.fromJsonString(
   }),
 );
 
+const DELETED_VIEWED_HASH = "00000000";
+
 function parseToken(token: string) {
   const match = /^(\d+)@([a-f0-9]{8})@(\/.+)$/iu.exec(token);
   return match ? { version: match[1], hash: match[2]!.toUpperCase(), path: match[3]! } : null;
 }
 
-export function viewedToken(change: Change): string | null {
+function isDeletedChange(change: Change): boolean {
+  return (
+    change.changeType
+      ?.toLowerCase()
+      .split(",")
+      .some((part) => part.trim() === "delete") ?? false
+  );
+}
+
+function viewedTokenParts(
+  change: Change,
+): { readonly hash: string; readonly token: string } | null {
   const { objectId, path } = change.item;
-  if (!objectId || !/^[a-f0-9]{40}$/iu.test(objectId) || !path.startsWith("/") || path.length < 2)
+  if (!path.startsWith("/") || path.length < 2) return null;
+  let hash: string;
+  if (objectId !== undefined) {
+    if (!/^[a-f0-9]{40}$/iu.test(objectId)) return null;
+    hash = objectId.slice(0, 8).toUpperCase();
+  } else if (isDeletedChange(change)) {
+    // Azure DevOps Server omits item.objectId on deletions and tracks them under an all-zero hash.
+    hash = DELETED_VIEWED_HASH;
+  } else {
     return null;
-  return `1@${objectId.slice(0, 8).toUpperCase()}@${path}`;
+  }
+  return { hash, token: `1@${hash}@${path}` };
+}
+
+export function viewedToken(change: Change): string | null {
+  return viewedTokenParts(change)?.token ?? null;
 }
 
 export function viewedFiles(
@@ -63,14 +89,13 @@ export function viewedFiles(
   for (const change of changes)
     counts.set(change.item.path, (counts.get(change.item.path) ?? 0) + 1);
   for (const change of changes) {
-    const token = viewedToken(change);
-    if (!token || counts.get(change.item.path) !== 1) {
+    const entry = viewedTokenParts(change);
+    if (!entry || counts.get(change.item.path) !== 1) {
       truncated = true;
       continue;
     }
-    const hash = change.item.objectId!.slice(0, 8).toUpperCase();
     const versions = known.get(change.item.path);
-    const current = versions?.has(hash) === true;
+    const current = versions?.has(entry.hash) === true;
     if (!current && (unparsed || unsupportedPaths.has(change.item.path))) continue;
     files.push({
       path: change.item.path.slice(1),

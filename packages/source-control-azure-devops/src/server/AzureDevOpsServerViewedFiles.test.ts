@@ -162,23 +162,53 @@ function fixture(
 }
 
 describe("Azure native viewed files", () => {
-  it.effect("keeps viewed-file reads available when a deleted item has a null path", () =>
+  it.effect("tracks deleted items with a null path using the all-zero viewed hash", () =>
     Effect.gen(function* () {
-      const { read } = yield* fixture({
-        changes: [
-          one,
-          {
-            changeType: "delete",
-            originalPath: "/deleted.ts",
-            item: { path: null, originalObjectId: "c".repeat(40) },
-          },
-        ],
+      const deleted = {
+        changeType: "delete",
+        originalPath: "/deleted.ts",
+        item: { path: null, originalObjectId: "c".repeat(40) },
+      };
+      const f = yield* fixture({
+        hashes: { "1@CCCCCCCC@/deleted.ts": 2 },
+        changes: [one, deleted],
       });
 
-      const result = yield* read();
+      expect(yield* f.read()).toEqual({
+        files: [
+          { path: "one.ts", state: "unviewed" },
+          { path: "deleted.ts", state: "dismissed" },
+        ],
+        truncated: false,
+      });
 
-      expect(result.files).toEqual([{ path: "one.ts", state: "unviewed" }]);
-      expect(result.truncated).toBe(true);
+      yield* f.write([
+        { path: "one.ts", viewed: true },
+        { path: "deleted.ts", viewed: true },
+      ]);
+      expect(f.modifications).toEqual([
+        { status: 2, tokens: [firstToken, "1@00000000@/deleted.ts"] },
+      ]);
+      expect(yield* f.read()).toEqual({
+        files: [
+          { path: "one.ts", state: "viewed" },
+          { path: "deleted.ts", state: "viewed" },
+        ],
+        truncated: false,
+      });
+
+      yield* f.write([{ path: "deleted.ts", viewed: false }]);
+      expect(f.modifications.at(-1)).toEqual({
+        status: 1,
+        tokens: ["1@00000000@/deleted.ts", "1@CCCCCCCC@/deleted.ts"],
+      });
+      expect(yield* f.read()).toEqual({
+        files: [
+          { path: "one.ts", state: "viewed" },
+          { path: "deleted.ts", state: "unviewed" },
+        ],
+        truncated: false,
+      });
     }),
   );
 
@@ -323,11 +353,11 @@ describe("Azure native viewed files", () => {
   );
 
   it.effect(
-    "omits files with missing blob ids and rejects writes rather than inventing a zero hash",
+    "omits non-deleted files with missing blob ids and rejects writes rather than inventing a zero hash",
     () =>
       Effect.gen(function* () {
         const f = yield* fixture({
-          changes: [one, { changeType: "delete", item: { path: "/deleted.ts" } }],
+          changes: [one, { changeType: "edit", item: { path: "/missing-id.ts" } }],
         });
         expect(yield* f.read()).toEqual({
           files: [{ path: "one.ts", state: "unviewed" }],
@@ -336,7 +366,7 @@ describe("Azure native viewed files", () => {
         yield* f
           .write([
             { path: "one.ts", viewed: true },
-            { path: "deleted.ts", viewed: true },
+            { path: "missing-id.ts", viewed: true },
           ])
           .pipe(Effect.flip);
         expect(f.modifications).toHaveLength(0);
