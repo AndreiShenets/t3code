@@ -449,6 +449,8 @@ it.effect.each(
       const server = yield* Effect.acquireRelease(
         Effect.sync(() =>
           NodeNet.createServer((socket) => {
+            // Killing the filter child process resets its TCP connection on Windows.
+            socket.on("error", () => {});
             sockets.add(socket);
             connected.resolve();
           }),
