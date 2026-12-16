@@ -222,6 +222,8 @@ it.effect.each(["interrupt", "timeout", "success"] as const)(
       const server = yield* Effect.acquireRelease(
         Effect.sync(() =>
           NodeNet.createServer((socket) => {
+            // Killing the filter child process resets its TCP connection on Windows.
+            socket.on("error", () => {});
             sockets.add(socket);
             // Windows resets this socket when the Git filter exits or is interrupted.
             socket.on("error", (error) => assert.propertyVal(error, "code", "ECONNRESET"));
@@ -449,6 +451,8 @@ it.effect.each(
       const server = yield* Effect.acquireRelease(
         Effect.sync(() =>
           NodeNet.createServer((socket) => {
+            // Killing the filter child process resets its TCP connection on Windows.
+            socket.on("error", () => {});
             sockets.add(socket);
             connected.resolve();
           }),
