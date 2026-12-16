@@ -453,7 +453,7 @@ export function UsagePage() {
           />
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
-      {!showingLimits ? (
+      {!showingLimits && !narrowed ? (
         <span className="hidden min-w-0 truncate text-xs text-muted-foreground @7xl/usage-header:block">
           {windowLabel}
         </span>
@@ -461,11 +461,12 @@ export function UsagePage() {
       <div className="ms-auto hidden shrink-0 items-center justify-end gap-2 @4xl/usage-header:flex">
         {/* Limits are always current, so they have no period. The period sits before the metric
             tabs so dropping it never moves them. */}
+        {rangeChip}
         {showingLimits ? null : (
           <ToggleGroup
             aria-label={gt`Usage period`}
             variant="segmented"
-            value={[String(windowDays)]}
+            value={narrowed ? [] : [String(windowDays)]}
             onValueChange={(next) => {
               const value = next[0];
               if (value) selectWindow(value);
@@ -504,7 +505,8 @@ export function UsagePage() {
           <RefreshIcon size="sm" refreshing={isRefreshing} />
         </Button>
       </div>
-      <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+      <div className="ms-auto flex min-w-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
+        {rangeChip}
         {showingLimits ? null : (
         <Select
             value={String(windowDays)}
@@ -775,7 +777,7 @@ function UsageOverview({
                     },
                   )}`}
                 </span>
-                {metric === "cost" && ` · ${gt`API estimate`}`}
+                {metric === "cost" && ` Â· ${gt`API estimate`}`}
               </span>
               {metric === "cost" && merged.costQuality.unpricedShare > 0 && (
                 <Popover>
@@ -879,14 +881,14 @@ function UsageOverview({
                   )}
                 >
                   {metric === "cost"
-                    ? gt`${{ share: formatPercent(share, undefined, locale) }} of cost · ${{ tokens: formatTokens(totals?.totalTokens ?? 0, locale) }} ${plural(
+                    ? gt`${{ share: formatPercent(share, undefined, locale) }} of cost Â· ${{ tokens: formatTokens(totals?.totalTokens ?? 0, locale) }} ${plural(
                         { n: Math.round(totals?.totalTokens ?? 0) },
                         {
                           one: "token",
                           other: "tokens",
                         },
                       )}`
-                    : gt`${{ share: formatPercent(share, undefined, locale) }} of tokens · ${{ cost: formatUsd(totals?.costUsd ?? 0, locale) }}`}
+                    : gt`${{ share: formatPercent(share, undefined, locale) }} of tokens Â· ${{ cost: formatUsd(totals?.costUsd ?? 0, locale) }}`}
                 </p>
               </div>
             );
@@ -1384,11 +1386,11 @@ function UsageEnvironmentFilter({
                   )
                 ? gt`Update required`
                 : !environment.isConnected
-                  ? gt`Connecting…`
+                  ? gt`Connectingâ€¦`
                   : progress.phase === "loading"
-                    ? gt`Scanning…`
+                    ? gt`Scanningâ€¦`
                     : progress.phase === "stale"
-                      ? gt`Refreshing…`
+                      ? gt`Refreshingâ€¦`
                       : progress.phase === "partway"
                         ? updatingProvidersLabel(progress.providers, providerLabel, m)
                         : gt({ context: "environment usage status" })`Ready`;
