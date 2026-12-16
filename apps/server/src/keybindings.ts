@@ -120,19 +120,25 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
     alongside: defaultKeybinding("thread.steerQueuedMessage", "mod+shift+enter"),
     rule: defaultKeybinding("thread.steerQueuedMessage", "ctrl+enter"),
   },
-  // Saved configs keep the old Cmd+Shift+3/4 defaults, which macOS takes for screenshots; they
+  // Saved configs keep the old Cmd+Shift+3/4/5 defaults, which macOS takes for screenshots; they
   // would also outrank the new Mac rule as the shortcut the Usage page shows.
   {
-    id: "usage.period.month:mod+alt+3",
-    alongside: { key: "mod+shift+3", command: "usage.period.month", when: "usagePageOpen" },
-    rule: defaultKeybinding("usage.period.month", "mod+alt+3"),
-    replaceAlongsideWith: defaultKeybinding("usage.period.month", "mod+shift+3"),
+    id: "usage.period.week:mod+alt+3",
+    alongside: { key: "mod+shift+3", command: "usage.period.week", when: "usagePageOpen" },
+    rule: defaultKeybinding("usage.period.week", "mod+alt+3"),
+    replaceAlongsideWith: defaultKeybinding("usage.period.week", "mod+shift+3"),
   },
   {
-    id: "usage.period.quarter:mod+alt+4",
-    alongside: { key: "mod+shift+4", command: "usage.period.quarter", when: "usagePageOpen" },
-    rule: defaultKeybinding("usage.period.quarter", "mod+alt+4"),
-    replaceAlongsideWith: defaultKeybinding("usage.period.quarter", "mod+shift+4"),
+    id: "usage.period.month:mod+alt+4",
+    alongside: { key: "mod+shift+4", command: "usage.period.month", when: "usagePageOpen" },
+    rule: defaultKeybinding("usage.period.month", "mod+alt+4"),
+    replaceAlongsideWith: defaultKeybinding("usage.period.month", "mod+shift+4"),
+  },
+  {
+    id: "usage.period.quarter:mod+alt+5",
+    alongside: { key: "mod+shift+5", command: "usage.period.quarter", when: "usagePageOpen" },
+    rule: defaultKeybinding("usage.period.quarter", "mod+alt+5"),
+    replaceAlongsideWith: defaultKeybinding("usage.period.quarter", "mod+shift+5"),
   },
 ];
 

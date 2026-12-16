@@ -17,6 +17,13 @@ import {
   type MergedUsage,
 } from "@t3tools/shared/usageMerge";
 import {
+  usageModelKey,
+  usageSeriesKey,
+  usageSeriesLabel,
+  usageSeriesColor,
+  usageSeriesTotals,
+} from "@t3tools/shared/usageSeries";
+import {
   enumerateDays,
   enumerateHourStarts,
   formatCount,
@@ -24,6 +31,7 @@ import {
   formatTokens,
   formatUsd,
   makeWindow,
+  type UsagePeriod,
 } from "@t3tools/shared/usageFormat";
 import { formatUsageContractMismatch, usageSourceMessages } from "@t3tools/shared/usageFormatCopy";
 import {
@@ -77,6 +85,7 @@ const VIEW_OPTIONS = [
 ] as const satisfies readonly { value: UsageView; label: string | Msg }[];
 
 const WINDOW_OPTIONS = [
+  { value: "today", label: msg("Today"), accessibilityLabel: msg("Today since midnight") },
   {
     value: 1,
     label: msg({ context: "short label for the past 24 hours" })`24h`,
@@ -152,11 +161,11 @@ function UsageScreen(props: {
   const width = useWorkspaceSettledContentWidth() ?? measuredWidth;
   const wide = width >= WIDE_WIDTH;
   const [windowSelection, setWindowSelection] = useState(() => ({
-    days: 30,
+    days: 30 as UsagePeriod,
     window: makeWindow(30),
   }));
   const { days: windowDays, window } = windowSelection;
-  const isPast24Hours = windowDays === 1;
+  const isHourly = window.resolution === "hour";
   const [selectedEnvironmentIds, setSelectedEnvironmentIds] =
     useState<ReadonlySet<EnvironmentId> | null>(null);
   const [hiddenProviders, setHiddenProviders] = useState<ReadonlySet<UsageProviderKind>>(
@@ -190,15 +199,16 @@ function UsageScreen(props: {
 
   const days = enumerateDays(window.sinceDay, window.untilDay);
   const chartDays =
-    isPast24Hours && window.sinceTime !== undefined && window.untilTime !== undefined
+    isHourly && window.sinceTime !== undefined && window.untilTime !== undefined
       ? enumerateHourStarts(window.sinceTime, window.untilTime)
       : days;
-  const chartTotals: readonly DailyTotals[] = isPast24Hours
+  const chartTotals: readonly DailyTotals[] = isHourly
     ? merged.hourly.map((hour) => ({
         day: hour.hourStart,
         costUsd: hour.costUsd,
         totalTokens: hour.totalTokens,
         byProvider: hour.byProvider,
+        ...(hour.bySeries === undefined ? {} : { bySeries: hour.bySeries }),
       }))
     : merged.daily;
 
@@ -214,15 +224,15 @@ function UsageScreen(props: {
     },
     m,
   );
-  const selectWindow = (days: number) => {
+  const selectWindow = (days: UsagePeriod) => {
     setWindowSelection({
       days,
-      window: makeWindow(days, undefined, days === 1 ? "hour" : "day"),
+      window: makeWindow(days),
     });
   };
   const refreshWindow = () => {
     if (refreshingRef.current) return;
-    const nextWindow = makeWindow(windowDays, undefined, isPast24Hours ? "hour" : "day");
+    const nextWindow = makeWindow(windowDays);
     if (
       nextWindow.sinceDay !== window.sinceDay ||
       nextWindow.untilDay !== window.untilDay ||
@@ -246,7 +256,7 @@ function UsageScreen(props: {
     metric,
     sinceDay: window.sinceDay,
     untilDay: window.untilDay,
-    isPast24Hours,
+    isHourly,
     timeZone: window.timeZone,
   };
 
@@ -420,7 +430,7 @@ function UsageScreen(props: {
                           <View className="flex-row gap-6">
                             <View className="w-72 gap-4 rounded-[24px] border-continuous bg-grouped-card p-4">
                               <UsageSummary merged={merged} metric={metric} />
-                              <UsageRows entries={merged.providers} metric={metric} />
+                              <UsageRows entries={providerRows(merged)} metric={metric} />
                             </View>
                             <View className="min-w-0 flex-1">
                               <ChartCard
@@ -428,7 +438,7 @@ function UsageScreen(props: {
                                 height={WIDE_CHART_HEIGHT}
                                 fill
                                 title={
-                                  isPast24Hours
+                                  isHourly
                                     ? metric === "cost"
                                       ? gt`Hourly cost`
                                       : gt`Hourly processed tokens`
@@ -444,7 +454,7 @@ function UsageScreen(props: {
                         )}
                         <TotalsSection
                           merged={merged}
-                          isPast24Hours={isPast24Hours}
+                          isHourly={isHourly}
                           columns={width >= 900 ? 6 : wide ? 3 : 2}
                         />
                         <BreakdownSection merged={merged} metric={metric} wide={wide} />
@@ -519,7 +529,7 @@ function ChartCard(props: {
   readonly metric: UsageChartMetric;
   readonly sinceDay: string;
   readonly untilDay: string;
-  readonly isPast24Hours: boolean;
+  readonly isHourly: boolean;
   readonly timeZone: string;
   readonly height: number;
   /** Replaces the summary when it sits beside the chart. */
@@ -530,10 +540,22 @@ function ChartCard(props: {
   const { merged, metric } = props;
   const locale = useLocale();
   const hasActivity = props.daily.some((period) => period.totalTokens > 0);
+  const series = usageSeriesTotals(merged).sort(
+    (a, b) =>
+      PROVIDER_ORDER.indexOf(a.provider) - PROVIDER_ORDER.indexOf(b.provider) ||
+      (a.upstreamProvider ?? "").localeCompare(b.upstreamProvider ?? ""),
+  );
+
   const [fillHeight, setFillHeight] = useState(0);
   const height = props.fill ? Math.max(fillHeight, props.height) : props.height;
   const chart = hasActivity ? (
-    <UsageDailyChart days={props.days} daily={props.daily} metric={metric} height={height} />
+    <UsageDailyChart
+      days={props.days}
+      daily={props.daily}
+      metric={metric}
+      height={height}
+      series={series}
+    />
   ) : (
     <View style={{ height }} className="items-center justify-center">
       <Text className="text-base text-foreground-muted">
@@ -567,17 +589,17 @@ function ChartCard(props: {
 
       <View className="flex-row items-center justify-between">
         <Text className="text-xs text-foreground-tertiary">
-          {props.isPast24Hours
+          {props.isHourly
             ? usageAxisHourLabel(props.days[0] ?? "", locale, props.timeZone)
             : usageAxisDayLabel(props.sinceDay, locale)}
         </Text>
         <Text className="text-xs text-foreground-tertiary">
-          {props.isPast24Hours
+          {props.isHourly
             ? usageAxisHourLabel(props.days[props.days.length - 1] ?? "", locale, props.timeZone)
             : usageAxisDayLabel(props.untilDay, locale)}
         </Text>
       </View>
-      {props.title ? null : <UsageRows entries={merged.providers} metric={metric} />}
+      {props.title ? null : <UsageRows entries={providerRows(merged)} metric={metric} />}
     </View>
   );
 }
@@ -633,12 +655,26 @@ function UsageSummary({
   );
 }
 
+/** Provider totals, with OpenCode split by the provider behind it. */
+function providerRows(merged: MergedUsage) {
+  const series = usageSeriesTotals(merged);
+  return series.map((entry) => ({
+    ...entry,
+    costShare: merged.costUsd === 0 ? 0 : entry.costUsd / merged.costUsd,
+    tokenShare: merged.totalTokens === 0 ? 0 : entry.totalTokens / merged.totalTokens,
+    // Sessions are counted per provider, so a split provider's rows have no count of their own.
+    sessions: series.some((other) => other !== entry && other.provider === entry.provider)
+      ? null
+      : (merged.providers.find((total) => total.provider === entry.provider)?.sessions ?? null),
+  }));
+}
+
 function UsageRows({
   entries,
   metric,
   columns = 1,
 }: {
-  readonly entries: MergedUsage["providers"] | MergedUsage["models"];
+  readonly entries: ReturnType<typeof providerRows> | MergedUsage["models"];
   readonly metric: UsageChartMetric;
   readonly columns?: 1 | 2;
 }) {
@@ -668,8 +704,13 @@ function UsageRows({
           cost && unpriced
             ? null
             : formatPercent(cost ? entry.costShare : entry.tokenShare, undefined, locale);
-        const name = model ? entry.model : PROVIDER_LABEL[provider];
-        const detail = model ? PROVIDER_LABEL[provider] : sessionLabel(entry.sessions, locale, m);
+        const seriesLabel = usageSeriesLabel(entry, PROVIDER_LABEL[provider]);
+        const name = model ? entry.model : seriesLabel;
+        const detail = model
+          ? seriesLabel
+          : entry.sessions === null
+            ? null
+            : sessionLabel(entry.sessions, locale, m);
         const spokenTokens = tokenLabel(
           entry.totalTokens,
           formatCount(entry.totalTokens, locale),
@@ -677,7 +718,7 @@ function UsageRows({
         );
         return (
           <View
-            key={model ? `${provider}:${entry.model}` : provider}
+            key={model ? usageModelKey(entry) : usageSeriesKey(entry)}
             accessible
             accessibilityLabel={[
               name,
@@ -702,7 +743,7 @@ function UsageRows({
                 {model ? null : (
                   <View
                     className="size-2 rounded-full"
-                    style={{ backgroundColor: colors[provider] }}
+                    style={{ backgroundColor: usageSeriesColor(entry, colors[provider]) }}
                   />
                 )}
                 <Text className="shrink text-sm tabular-nums text-foreground-muted">
@@ -727,13 +768,13 @@ function UsageRows({
 
 function TotalsSection(props: {
   readonly merged: MergedUsage;
-  readonly isPast24Hours: boolean;
+  readonly isHourly: boolean;
   readonly columns: number;
 }) {
   const { merged } = props;
   const gt = useGT();
   const locale = useFormattingLocale();
-  const activePeriods = (props.isPast24Hours ? merged.hourly : merged.daily).filter(
+  const activePeriods = (props.isHourly ? merged.hourly : merged.daily).filter(
     (period) => period.totalTokens > 0,
   ).length;
   const periodAverage = activePeriods === 0 ? 0 : merged.totalTokens / activePeriods;
@@ -749,7 +790,7 @@ function TotalsSection(props: {
           label={gt`Processed tokens`}
           value={formatTokens(merged.totalTokens, locale)}
           detail={
-            props.isPast24Hours
+            props.isHourly
               ? gt`${{ tokens: formatTokens(periodAverage, locale) }} per active hour`
               : gt`${{ tokens: formatTokens(periodAverage, locale) }} per active day`
           }

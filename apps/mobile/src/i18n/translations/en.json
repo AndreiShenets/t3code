@@ -24958,6 +24958,8 @@
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill.",
+  "372dedf5f8ad5111": "Today since midnight",
+  "449d7c48b8113f6a": "Today",
   "39ef61d19684ff19": "Approved with suggestions",
   "3c7307df7aea0036": "The host may have accepted more of this review. Refresh and check the PR before retrying to avoid duplicates.",
   "4cd8dea320a6cd6e": "Rejected",
