@@ -98,9 +98,15 @@ export function crossesReleaseTrack(fromVersion: string, toVersion: string): boo
   return from !== to && from !== "preview" && to !== "preview";
 }
 
+export function isCustomBuildVersion(version: string): boolean {
+  return /^[^-+]+-as-custom\.\d{12}$/.test(version);
+}
+
 /** The desktop update track a build belongs to. Preview builds have no feed and read as Stable. */
 export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
-  return cliReleaseChannelOf(version) === "nightly" ? "nightly" : "latest";
+  return cliReleaseChannelOf(version) === "nightly" || isCustomBuildVersion(version)
+    ? "nightly"
+    : "latest";
 }
 
 export function desktopDownloadPage(channel: "latest" | "nightly"): string {
