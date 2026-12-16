@@ -4,6 +4,7 @@ import {
   ForwardCompatibleArray,
   NonBlankString,
   NonNegativeInt,
+  ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
@@ -153,6 +154,8 @@ export const UsageSummaryInput = Schema.Struct({
   /** Reuse a completed scan covering this window when it finished within this many milliseconds. */
   maxStaleMs: Schema.optional(NonNegativeInt),
   modelFilter: Schema.optional(UsageModelFilter),
+  /** Keeps records of this thread's native sessions and its subagents' sessions. */
+  threadId: Schema.optional(ThreadId),
   /** Revision from a previous summary; when matched, the server omits `buckets` and sets `notModified`. */
   ifRevision: Schema.optional(TrimmedNonEmptyString),
 });
@@ -180,6 +183,8 @@ export const UsageSummary = Schema.Struct({
   scanDurationMs: NonNegativeInt,
   /** The filter the server applied; absent means unfiltered, including servers that predate filters. */
   modelFilter: Schema.optional(UsageModelFilter),
+  /** The thread the server filtered by; absent from servers that predate thread filters. */
+  threadId: Schema.optional(ThreadId),
   /** Absent from servers that read every provider without asking. */
   accessRequests: Schema.optional(ForwardCompatibleArray(UsageAccessRequest)),
   /** Content digest of this summary's bucket payload for conditional `ifRevision` re-reads. */
