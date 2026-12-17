@@ -6,11 +6,12 @@ import {
   formatDayShort,
   makeSpanWindow,
 } from "@t3tools/shared/usageFormat";
+import { mergeAnsweredUsage } from "@t3tools/client-runtime/state/usage-selection";
 import { useGT, useLocale } from "gt-react";
 import { useState } from "react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
-import { mergeAnsweredUsage, refreshThreadUsage, useThreadUsage } from "../../state/usage";
+import { refreshThreadUsage, useThreadUsage } from "../../state/usage";
 import { resolveHour12 } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { Dialog, DialogPanel, DialogPopup } from "../ui/dialog";
