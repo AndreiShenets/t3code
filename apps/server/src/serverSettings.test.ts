@@ -1615,6 +1615,7 @@ it.layer(settingsTestServices, liveSettingsOptions)("server settings", (it) => {
               command: "npx",
               args: ["-y", "docs-mcp"],
               env: { DOCS_TOKEN: "${DOCS_TOKEN}" },
+              disabled: true,
             },
           },
           projectSettingsOverrides: {
@@ -1649,7 +1650,7 @@ it.layer(settingsTestServices, liveSettingsOptions)("server settings", (it) => {
             },
           },
           docs: {
-            enabled: true,
+            enabled: false,
             transport: {
               type: "stdio",
               command: "npx",
