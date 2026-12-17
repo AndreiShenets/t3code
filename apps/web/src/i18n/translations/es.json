@@ -23681,5 +23681,9 @@
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "215ec8bfe5df602c": "Aún se están insertando las instrucciones de la habilidad en este mensaje.",
   "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador.",
-  "eb90ea210a721058": ["fork no oficial de ", ["upstream"]]
+  "eb90ea210a721058": ["fork no oficial de ", ["upstream"]],
+  "705521aef399b4fe": "Comentarios de revisión publicados; voto sin confirmar",
+  "87cf82b7892a83d5": "No se publicaron algunos comentarios de revisión",
+  "989ff012ff56fd1f": "Ya revisé la solicitud; permitir reintento",
+  "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados."
 }
