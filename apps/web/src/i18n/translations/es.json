@@ -23688,5 +23688,10 @@
   "c195cb3fc2835367": "Es posible que el servidor haya aceptado más partes de esta revisión. Actualiza y comprueba la solicitud de incorporación antes de reintentar para evitar duplicados.",
   "244c14d1cb69f90c": "Desactivar diseño centrado",
   "1d1cc404ba170f41": "Activar diseño centrado",
-  "fa12252564f14341": "Cambiar tamaño del diseño centrado"
+  "fa12252564f14341": "Cambiar tamaño del diseño centrado",
+  "49f6c3cca80415f1": "El archivo es demasiado grande para editarlo. Se muestra una vista previa parcial.",
+  "8b1104bea547a5fe": "Copia de trabajo actual. Los cambios se guardan automáticamente.",
+  "94685b799a62ea47": "Copia de trabajo actual. Conexión de solo lectura.",
+  "bb9d6586f64d5d33": "Este archivo está fuera de la copia de trabajo del proyecto.",
+  "dab12df0cf8228c0": "Abrir archivo en la copia de trabajo actual"
 }
