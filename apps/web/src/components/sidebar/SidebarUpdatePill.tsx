@@ -368,8 +368,11 @@ function SidebarUpdateControl() {
         ? isDesktopUpdateButtonDisabled(state)
         : !canCheckForUpdate(state);
   const isInteractionDisabled = disabled || isActionPending || isRunningEverything;
+  const hasUpstreamReleaseNotes = state?.status === "up-to-date" && state.releaseNotes.length > 0;
   const showReleaseNotesPopover =
-    !isRunningEverything && shouldUseSidebarUpdateReleaseNotesPopover(showUpdateDetails, state);
+    !isRunningEverything &&
+    (shouldUseSidebarUpdateReleaseNotesPopover(showUpdateDetails, state) ||
+      hasUpstreamReleaseNotes);
 
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
   const [releaseNotesTriggerFocusVisible, setReleaseNotesTriggerFocusVisible] = useState(false);
@@ -519,7 +522,7 @@ function SidebarUpdateControl() {
     getDesktopUpdateDisabledReason(state, updatesDenial, messages) === null;
 
   let control: ReactNode = null;
-  if (canRetryUpdateCheck || showUpdateDetails || showCheckIcon) {
+  if (canRetryUpdateCheck || showUpdateDetails || showCheckIcon || hasUpstreamReleaseNotes) {
     const statusIcon = (
       <DesktopUpdateStatusIcon
         key={showCheckIcon ? checkAnimationKey : iconStatus}
