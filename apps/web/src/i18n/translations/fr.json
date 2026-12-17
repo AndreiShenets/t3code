@@ -21550,7 +21550,6 @@
   "5d79960ab601b701": "Choisir un raccourci",
   "2fbd421139ce3c29": "Revenir en arrière",
   "c4828c33d09ed09c": "Avancer",
-  "18600b36873c0a35": "Accueil T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -23789,5 +23788,6 @@
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "215ec8bfe5df602c": "Insertion des instructions de la compétence dans ce message en cours.",
-  "3f03e263cdc77407": "Renvoyez quand elles apparaissent dans le brouillon."
+  "3f03e263cdc77407": "Renvoyez quand elles apparaissent dans le brouillon.",
+  "eb90ea210a721058": ["fork non officiel de ", ["upstream"]]
 }
