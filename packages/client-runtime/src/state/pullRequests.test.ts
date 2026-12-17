@@ -24,6 +24,7 @@ import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import type { WsRpcProtocolClient } from "../rpc/protocol.ts";
 import type { RpcSession } from "../rpc/session.ts";
 import * as PullRequestDiffLoader from "./pullRequestDiffHttp.ts";
+import * as PullRequestRefreshes from "./pullRequestRefreshes.ts";
 import { EnvironmentQueryStore } from "./queryPersistence.ts";
 import {
   advanceScopedPullRequestRefreshState,
@@ -690,6 +691,9 @@ const makeSnapshotTestRuntime = Effect.fn("makeSnapshotTestRuntime")(function* (
         load: () => Effect.die("unused"),
       }),
       Layer.succeed(EnvironmentQueryStore, null),
+      PullRequestRefreshes.layer.pipe(
+        Layer.provide(Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, environmentRegistry)),
+      ),
     ),
   );
   const atoms = createPullRequestEnvironmentAtoms(runtime, {});
