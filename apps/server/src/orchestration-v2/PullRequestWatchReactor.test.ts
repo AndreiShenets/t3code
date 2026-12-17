@@ -1600,6 +1600,7 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
             watchFingerprint: () =>
               provider.getChangeRequestWatchFingerprint!(reference).pipe(Effect.orDie),
             invalidate: () => Effect.void,
+            withSharedProjectReads: (effect) => effect,
           }),
         );
         let reactor = yield* PullRequestWatchReactor.make.pipe(Effect.provide(host));
