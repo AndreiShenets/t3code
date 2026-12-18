@@ -24,6 +24,13 @@ describe("thread details items", () => {
       context: false,
       repositories: false,
     },
+    {
+      legacy: false,
+      items: { sessionCost: false, repositories: false },
+      usage: false,
+      context: false,
+      repositories: false,
+    },
   ])("resolves Usage and Context from overrides and the retired Labs flag: %o", (row) => {
     const visibility = resolveThreadDetailsVisibility({
       threadDetailsItems: row.items,
@@ -32,6 +39,7 @@ describe("thread details items", () => {
     expect(visibility.usage).toBe(row.usage);
     expect(visibility.context).toBe(row.context);
     expect(visibility.servers).toBe(true);
+    expect(visibility.sessionCost).toBe(row.items.sessionCost ?? true);
     expect(visibility.gitActions).toBe(false);
     expect(visibility.branch).toBe(true);
     expect(visibility.changes).toBe(true);
@@ -63,6 +71,7 @@ describe("thread details items", () => {
       "tasks",
       "usage",
       "context",
+      "sessionCost",
       "machineLoad",
       "environment",
       "workspace",
