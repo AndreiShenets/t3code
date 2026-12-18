@@ -23781,6 +23781,8 @@
   "46112fd002da2ab2": "Uso da thread",
   "5fd8e12b83f535c4": "Inclui os custos informados dos agentes delegados.",
   "84059354257974b9": "O servidor deste ambiente não consegue informar o uso de uma única thread.",
+  "e06d5ad0cf3e00ae": "Uso: período: hoje",
+  "f86ad03d96a9e40a": "Redefinir o intervalo selecionado",
   "1774ab1bf4f8947d": "Largura de painel compartilhada",
   "0a29678f5952bd2d": "direito lateral painel diff alterações navegador redimensionar tamanho cada todas threads",
   "b782e83d7a9d58a7": "Usa uma única largura do painel direito em todas as threads. Quando desativado, cada thread mantém sua própria largura.",

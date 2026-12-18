@@ -23772,6 +23772,8 @@
   "46112fd002da2ab2": "Uso del hilo",
   "5fd8e12b83f535c4": "Incluye los costos informados de los agentes delegados.",
   "84059354257974b9": "El servidor de este entorno no puede informar del uso de un solo hilo.",
+  "e06d5ad0cf3e00ae": "Uso: período: hoy",
+  "f86ad03d96a9e40a": "Restablecer el rango seleccionado",
   "1774ab1bf4f8947d": "Ancho de panel compartido",
   "0a29678f5952bd2d": "derecho lateral panel diff cambios navegador redimensionar tamaño cada todos hilos",
   "b782e83d7a9d58a7": "Usa un mismo ancho para el panel derecho en todos los hilos. Si está desactivado, cada hilo conserva su propio ancho.",
