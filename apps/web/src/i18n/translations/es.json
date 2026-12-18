@@ -23746,6 +23746,19 @@
   "4d9badb7b6eef288": "Mostrar caracteres de espacio en blanco",
   "6744f5461ba8328f": "espacios tabulaciones puntos flechas invisibles sangría archivo diferencias vistas",
   "efec9a15447ce789": "Restablecer la visualización de espacios en blanco",
+  "19b63b33f06a34ff": "Mostrar archivos revisados",
+  "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " archivo revisado oculto"],
+        "other": [["count"], " archivos revisados ocultos"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Ocultar archivos revisados",
   "1774ab1bf4f8947d": "Ancho de panel compartido",
   "0a29678f5952bd2d": "derecho lateral panel diff cambios navegador redimensionar tamaño cada todos hilos",
   "b782e83d7a9d58a7": "Usa un mismo ancho para el panel derecho en todos los hilos. Si está desactivado, cada hilo conserva su propio ancho.",
