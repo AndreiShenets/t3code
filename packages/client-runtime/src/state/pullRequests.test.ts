@@ -1,9 +1,35 @@
-import { ProjectId } from "@t3tools/contracts";
+import {
+  EnvironmentId,
+  ProjectId,
+  WS_METHODS,
+  type PullRequestDiffFileContentsInput,
+} from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Stream from "effect/Stream";
+import * as SubscriptionRef from "effect/SubscriptionRef";
+import { Atom, AtomRegistry } from "effect/reactivity";
 
+import {
+  AVAILABLE_CONNECTION_STATE,
+  PrimaryConnectionTarget,
+  type PreparedConnection,
+  type SupervisorConnectionState,
+} from "../connection/model.ts";
+import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
+import * as EnvironmentRegistry from "../connection/registry.ts";
+import * as EnvironmentSupervisor from "../connection/supervisor.ts";
+import type { WsRpcProtocolClient } from "../rpc/protocol.ts";
+import type { RpcSession } from "../rpc/session.ts";
+import * as PullRequestDiffLoader from "./pullRequestDiffHttp.ts";
+import * as PullRequestRefreshes from "./pullRequestRefreshes.ts";
+import { EnvironmentQueryStore } from "./queryPersistence.ts";
 import {
   advanceScopedPullRequestRefreshState,
   appendPullRequestRefreshLog,
+  createPullRequestEnvironmentAtoms,
   EMPTY_PULL_REQUEST_REFRESH_LOG,
   pullRequestRefreshMatchesList,
   pullRequestRefreshMatchesListStats,
@@ -597,3 +623,144 @@ it("matches Azure DevOps URL, legacy, shorthand, and selector panels against can
     false,
   );
 });
+
+const SNAPSHOT_TARGET = new PrimaryConnectionTarget({
+  environmentId: EnvironmentId.make("environment-1"),
+  label: "Test environment",
+  httpBaseUrl: "https://environment.example.test",
+  wsBaseUrl: "wss://environment.example.test",
+});
+
+function makeSnapshotSession(client: WsRpcProtocolClient): RpcSession {
+  return {
+    client: {
+      ...client,
+      [WS_METHODS.pullRequestsInvalidate]:
+        client[WS_METHODS.pullRequestsInvalidate] ?? (() => Effect.void),
+    },
+    initialConfig: client[WS_METHODS.serverGetConfig]?.({}).pipe(Effect.orDie) ?? Effect.never,
+    subscribeServerConfig: (input = {}) => client.subscribeServerConfig(input),
+    ready: Effect.void,
+    probe: Effect.void,
+    inboundFrames: Effect.succeed(0),
+    awaitingReply: Effect.succeed(false),
+    closed: Effect.never,
+  };
+}
+
+const makeSnapshotTestRuntime = Effect.fn("makeSnapshotTestRuntime")(function* (
+  client: WsRpcProtocolClient,
+) {
+  const connectionState: SupervisorConnectionState = {
+    ...AVAILABLE_CONNECTION_STATE,
+    desired: true,
+    network: "online",
+    phase: "connected",
+    attempt: 1,
+    generation: 1,
+  };
+  const supervisor = EnvironmentSupervisor.EnvironmentSupervisor.of({
+    target: SNAPSHOT_TARGET,
+    state: yield* SubscriptionRef.make(connectionState),
+    session: yield* SubscriptionRef.make(Option.some(makeSnapshotSession(client))),
+    prepared: yield* SubscriptionRef.make(Option.none<PreparedConnection>()),
+    connect: Effect.void,
+    disconnect: Effect.void,
+    retryNow: Effect.void,
+  } satisfies EnvironmentSupervisor.EnvironmentSupervisor["Service"]);
+  const environmentRegistry = EnvironmentRegistry.EnvironmentRegistry.of({
+    entries: yield* SubscriptionRef.make<ReadonlyMap<EnvironmentId, ConnectionCatalogEntry>>(
+      new Map([
+        [
+          SNAPSHOT_TARGET.environmentId,
+          { target: SNAPSHOT_TARGET, profile: Option.none(), enabled: true },
+        ],
+      ]),
+    ),
+    run: (_environmentId, effect) =>
+      Effect.provideService(effect, EnvironmentSupervisor.EnvironmentSupervisor, supervisor),
+    runStream: (_environmentId, stream) =>
+      Stream.provideService(stream, EnvironmentSupervisor.EnvironmentSupervisor, supervisor),
+    followStream: (_environmentId, stream) =>
+      Stream.provideService(stream, EnvironmentSupervisor.EnvironmentSupervisor, supervisor),
+  } as EnvironmentRegistry.EnvironmentRegistry["Service"]);
+  const runtime = Atom.runtime(
+    Layer.mergeAll(
+      Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, environmentRegistry),
+      Layer.succeed(PullRequestDiffLoader.PullRequestDiffLoader, {
+        load: () => Effect.die("unused"),
+      }),
+      Layer.succeed(EnvironmentQueryStore, null),
+      PullRequestRefreshes.layer.pipe(
+        Layer.provide(Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, environmentRegistry)),
+      ),
+    ),
+  );
+  const atoms = createPullRequestEnvironmentAtoms(runtime, {});
+  const registry = yield* Effect.acquireRelease(Effect.sync(AtomRegistry.make), (reg) =>
+    Effect.sync(() => reg.dispose()),
+  );
+  return { atoms, registry };
+});
+
+it.effect("caches snapshot file reads by host and revision and refreshes them explicitly", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const reads: PullRequestDiffFileContentsInput[] = [];
+      const client = {
+        [WS_METHODS.pullRequestsDiffFileContents]: (input: PullRequestDiffFileContentsInput) =>
+          Effect.sync(() => {
+            reads.push(input);
+            return { oldContents: "", newContents: `${input.host}:${input.commit}` };
+          }),
+      } as unknown as WsRpcProtocolClient;
+      const { atoms, registry } = yield* makeSnapshotTestRuntime(client);
+      const input = {
+        projectId: ProjectId.make("project-1"),
+        host: "github.com",
+        repository: "acme/web",
+        number: 1,
+        commit: "reviewed-head",
+        changeType: "new",
+        oldPath: ".editorconfig",
+        newPath: ".editorconfig",
+      } as const;
+      const query = atoms.diffFileContentsQuery({
+        environmentId: SNAPSHOT_TARGET.environmentId,
+        input,
+      });
+      yield* AtomRegistry.mount(registry, query);
+      expect((yield* AtomRegistry.getResult(registry, query)).newContents).toBe(
+        "github.com:reviewed-head",
+      );
+      const same = atoms.diffFileContentsQuery({
+        environmentId: SNAPSHOT_TARGET.environmentId,
+        input: { ...input },
+      });
+      yield* AtomRegistry.mount(registry, same);
+      expect((yield* AtomRegistry.getResult(registry, same)).newContents).toBe(
+        "github.com:reviewed-head",
+      );
+      expect(reads).toHaveLength(1);
+      for (const scoped of [
+        { ...input, commit: "historical" },
+        { ...input, host: "github.example.com" },
+      ]) {
+        const other = atoms.diffFileContentsQuery({
+          environmentId: SNAPSHOT_TARGET.environmentId,
+          input: scoped,
+        });
+        yield* AtomRegistry.mount(registry, other);
+        expect((yield* AtomRegistry.getResult(registry, other)).newContents).toBe(
+          `${scoped.host}:${scoped.commit}`,
+        );
+      }
+      expect(reads).toHaveLength(3);
+      registry.refresh(query);
+      expect(
+        (yield* AtomRegistry.getResult(registry, query, { suspendOnWaiting: true })).newContents,
+      ).toBe("github.com:reviewed-head");
+      expect(reads).toHaveLength(4);
+    }),
+  ),
+);
