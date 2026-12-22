@@ -93,7 +93,8 @@ function SwitchPlan({
   const m = useMessages();
   const updateState = useDesktopUpdateState();
   const { environments } = useEnvironments();
-  const crossesLocal = desktopUpdateChannelOf(APP_VERSION) !== release.channel;
+  const crossesLocal =
+    desktopUpdateChannelOf(updateState?.currentVersion ?? APP_VERSION) !== release.channel;
   const updatesOff = localUpdaterStaysPut(updateState, release.channel);
   // After a partial switch this app may already be on the track; then only remotes move.
   const switchesLocal = crossesLocal && !updatesOff;
