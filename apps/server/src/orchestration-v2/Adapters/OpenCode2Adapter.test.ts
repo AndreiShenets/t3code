@@ -1,3 +1,5 @@
+// oxlint-disable effecttsgo/node-builtin-import -- expected attachment paths use the host separator
+import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import { assert, it } from "@effect/vitest";
 import {
@@ -3205,9 +3207,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             text: [
               i === 0 ? "What is in this image?" : "And this one?",
               `[Attached image "${attachment.name}" is saved at: ${path}]`,
-              `[Attached image "missing.png" is saved at: ${attachmentsDir}/${missing.id}.png]`,
-              `[Attached image "diagram.svg" is saved at: ${attachmentsDir}/${unsupported.id}.svg]`,
-              `[Attached file "requirements.pdf" is saved at: ${attachmentsDir}/${doc.id}.pdf]`,
+              `[Attached image "missing.png" is saved at: ${NodePath.join(attachmentsDir, `${missing.id}.png`)}]`,
+              `[Attached image "diagram.svg" is saved at: ${NodePath.join(attachmentsDir, `${unsupported.id}.svg`)}]`,
+              `[Attached file "requirements.pdf" is saved at: ${NodePath.join(attachmentsDir, `${doc.id}.pdf`)}]`,
             ].join("\n\n"),
           });
           if (external) assert.notProperty(prompts[i], "files");

@@ -870,6 +870,10 @@ it.effect.each([
     const path = yield* Path.Path;
     const binDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-editors-" });
     yield* fileSystem.writeFileString(path.join(binDir, "explorer.EXE"), "");
+    const windowsRoot = path.join(binDir, "Windows");
+    const powershell = `${windowsRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
+    yield* fileSystem.makeDirectory(path.dirname(powershell), { recursive: true });
+    yield* fileSystem.writeFileString(powershell, "");
     const spawned: ChildProcess.StandardCommand[] = [];
     const verbatim: Array<readonly [string, ReadonlyArray<string>]> = [];
     const desktopReveals: string[] = [];
@@ -890,7 +894,7 @@ it.effect.each([
       Effect.provide(
         layerTest({
           platform: "win32",
-          env: { PATH: binDir, PATHEXT: ".COM;.EXE;.BAT;.CMD", SYSTEMROOT: "C:\\Windows" },
+          env: { PATH: binDir, PATHEXT: ".COM;.EXE;.BAT;.CMD", SYSTEMROOT: windowsRoot },
           existingPaths: ["C:/Users/t3/my project/a,b.ts"],
           onSpawn: (command) => spawned.push(command),
           revealInDesktopApp: (path) => {
@@ -902,7 +906,7 @@ it.effect.each([
             return "opener" in testCase ? testCase.opener : "failed";
           },
           spawnResult: (command) => {
-            if (command.command === "C:\\Windows\\System32\\tasklist.exe") {
+            if (command.command === `${windowsRoot}\\System32\\tasklist.exe`) {
               const session = "session" in testCase ? testCase.session : 1;
               return { stdout: `"node.exe","4724","Services","${session}","60,464 K"\r\n` };
             }
@@ -920,10 +924,11 @@ it.effect.each([
     assert.deepEqual(
       spawned.map((command) => command.command),
       [
-        "C:\\Windows\\System32\\tasklist.exe",
+        `${windowsRoot}\\System32\\tasklist.exe`,
         ...Array(
           testCase.reveal === "no-desktop" ? 0 : "lookups" in testCase ? testCase.lookups : 3,
-        ).fill("C:\\Windows\\System32\\reg.exe"),
+        ).fill(`${windowsRoot}\\System32\\reg.exe`),
+        ...(testCase.reveal === "powershell" ? [powershell] : []),
       ],
     );
     assert.deepEqual(
@@ -935,7 +940,7 @@ it.effect.each([
     assert.deepEqual(
       verbatim,
       testCase.reveal === "explorer"
-        ? [["C:\\Windows\\explorer.exe", ['/select,"C:\\Users\\t3\\my project\\a,b.ts"']]]
+        ? [[`${windowsRoot}\\explorer.exe`, ['/select,"C:\\Users\\t3\\my project\\a,b.ts"']]]
         : [],
     );
     assert.deepEqual(folderOpens, "opener" in testCase ? ["C:\\Users\\t3\\my project"] : []);
@@ -947,19 +952,15 @@ it.effect.each([
           ExternalLauncher.ExternalLauncherNoDesktopSessionError,
         );
       }
-    } else if (testCase.reveal !== "powershell") {
-      assert.isTrue(Exit.isSuccess(exit));
     } else {
-      // The PowerShell launch is reached; this host has no powershell.exe to run it.
-      assert.isTrue(Exit.isFailure(exit));
-      if (Exit.isFailure(exit)) {
-        const error = Cause.squash(exit.cause);
-        assert.instanceOf(error, ExternalLauncher.ExternalLauncherCommandNotFoundError);
-        assert.equal(
-          (error as ExternalLauncher.ExternalLauncherCommandNotFoundError).command,
-          "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-        );
-      }
+      assert.isTrue(Exit.isSuccess(exit));
+    }
+    if (testCase.reveal === "powershell") {
+      const command = spawned.at(-1)!;
+      assert.include(
+        Buffer.from(String(command.args.at(-1)), "base64").toString("utf16le"),
+        "C:\\Users\\t3\\my project\\a,b.ts",
+      );
     }
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
@@ -1271,6 +1272,12 @@ it.effect.skipIf(windowsHost)("does not offer the OpenZFS zed daemon as Zed on L
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
+// POSIX command lookup treats backslashes as filename characters, even on a Windows test host.
+const posixFixturePath = (path: Path.Path): Path.Path =>
+  windowsHost
+    ? { ...path, sep: "/", join: (...parts) => path.join(...parts).replaceAll("\\", "/") }
+    : path;
+
 it.effect.skipIf(windowsHost)(
   "recognizes Zed when its version output arrives in several writes",
   () =>
@@ -1432,7 +1439,7 @@ it.effect.each([
   ({ editor, installPath }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
+      const path = posixFixturePath(yield* Path.Path);
       const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-versioned-" });
       const executable = path.join(home, installPath);
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
@@ -1452,6 +1459,7 @@ it.effect.each([
         Effect.provide(
           layerTest({
             platform: "darwin",
+            path,
             env: { HOME: home, PATH: path.join(home, "empty") },
             onSpawn: (command) => {
               spawned = command;
