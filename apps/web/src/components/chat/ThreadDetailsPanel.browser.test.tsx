@@ -35,6 +35,7 @@ const state = vi.hoisted(() => ({
   issues: [] as unknown[],
   configLoaded: true,
   configAtom: null as unknown,
+  providersAtom: null as unknown,
   hasServerThread: true,
   statusAtom: null as unknown,
   refsAtom: null as unknown,
@@ -136,6 +137,8 @@ vi.mock(import("~/state/server"), async (importOriginal) => {
     serverEnvironment: {
       ...actual.serverEnvironment,
       configValueAtom: (() => state.configAtom) as never,
+      providersValueAtom: ((environmentId: EnvironmentId) =>
+        state.providersAtom ?? actual.serverEnvironment.providersValueAtom(environmentId)) as never,
     },
   };
 });
@@ -228,6 +231,7 @@ function setup(input: {
   draftId?: DraftId;
 }) {
   state.configLoaded = input.configLoaded ?? true;
+  state.providersAtom = null;
   if (state.configAtom === null) {
     state.configAtom = Atom.make<unknown>(undefined);
   }
@@ -425,6 +429,7 @@ it.each(["acpRegistry", "opencode"] as const)(
             ],
           }),
     };
+    state.providersAtom = Atom.make([provider]);
     const previous = getClientSettings();
     __setClientSettingsForTests({
       ...DEFAULT_CLIENT_SETTINGS,
@@ -436,9 +441,7 @@ it.each(["acpRegistry", "opencode"] as const)(
           fixture={fixture}
           usage={{
             model: driver === "opencode" ? "github-copilot/gpt-5" : "gpt-5",
-            cwd: SCRATCH_ROOT,
             providerInstanceId: instanceId,
-            providers: [provider],
             contextWindow: null,
             sources: [],
           }}

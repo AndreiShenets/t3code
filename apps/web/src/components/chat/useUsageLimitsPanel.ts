@@ -67,13 +67,10 @@ export function useUsageLimitsPanel(input: {
     ) ?? providers;
   const report =
     activePanel !== null && providerInstanceId !== null
-      ? collectProviderUsageLimits(
-          providerInstanceId,
-          liveProviders,
-          sources,
-          activePanel.now,
-          { model, cwd },
-        )
+      ? collectProviderUsageLimits(providerInstanceId, liveProviders, sources, activePanel.now, {
+          model,
+          cwd,
+        })
       : null;
   const banner =
     report !== null && activePanel !== null
