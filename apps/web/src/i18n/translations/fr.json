@@ -23935,6 +23935,19 @@
   "4d9badb7b6eef288": "Afficher les caractères d’espacement",
   "6744f5461ba8328f": "espaces tabulations points flèches invisibles retrait fichier différences affichage",
   "efec9a15447ce789": "Rétablir l’affichage par défaut des caractères d’espacement",
+  "19b63b33f06a34ff": "Afficher les fichiers examinés",
+  "bdc035394c3b5ecb": "Les filtres actuels masquent tous les fichiers.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fichier examiné masqué"],
+        "other": [["count"], " fichiers examinés masqués"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Masquer les fichiers examinés",
   "1774ab1bf4f8947d": "Largeur de panneau partagée",
   "0a29678f5952bd2d": "droite latéral panneau diff modifications navigateur redimensionner taille chaque tous fils",
   "b782e83d7a9d58a7": "Utilise la même largeur de panneau de droite dans chaque fil. Si désactivé, chaque fil conserve sa propre largeur.",

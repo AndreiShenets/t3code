@@ -23660,6 +23660,19 @@
   "4d9badb7b6eef288": "Visa blanktecken",
   "6744f5461ba8328f": "mellanslag tabbar prickar pilar osynliga indrag fil diff vyer",
   "efec9a15447ce789": "Återställ visning av blanktecken till standard",
+  "19b63b33f06a34ff": "Visa granskade filer",
+  "bdc035394c3b5ecb": "De aktuella filtren döljer alla filer.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " granskad fil dold"],
+        "other": [["count"], " granskade filer dolda"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Dölj granskade filer",
   "1774ab1bf4f8947d": "Delad panelbredd",
   "0a29678f5952bd2d": "höger sida panel diff ändringar webbläsare ändra storlek storlek varje alla trådar",
   "b782e83d7a9d58a7": "Använd samma bredd för högerpanelen i varje tråd. När avstängt behåller varje tråd sin egen bredd.",

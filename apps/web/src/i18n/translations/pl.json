@@ -25548,6 +25548,19 @@
   "4d9badb7b6eef288": "Show whitespace characters",
   "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
   "efec9a15447ce789": "Reset show whitespace characters to default",
+  "19b63b33f06a34ff": "Show reviewed files",
+  "bdc035394c3b5ecb": "All files are hidden by the current filters.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reviewed file hidden"],
+        "other": [["count"], " reviewed files hidden"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Hide reviewed files",
   "1774ab1bf4f8947d": "Wspólna szerokość panelu",
   "0a29678f5952bd2d": "prawy boczny panel diff zmiany przeglądarka zmiana rozmiaru rozmiar każdy wszystkie wątki",
   "b782e83d7a9d58a7": "Używaj jednej szerokości prawego panelu w każdym wątku. Po wyłączeniu każdy wątek zachowuje własną szerokość.",

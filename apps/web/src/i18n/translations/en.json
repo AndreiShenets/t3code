@@ -23519,6 +23519,19 @@
   "4d9badb7b6eef288": "Show whitespace characters",
   "6744f5461ba8328f": "spaces tabs dots arrows invisible indentation file diff views",
   "efec9a15447ce789": "Reset show whitespace characters to default",
+  "19b63b33f06a34ff": "Show reviewed files",
+  "bdc035394c3b5ecb": "All files are hidden by the current filters.",
+  "e47903014878f2e5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reviewed file hidden"],
+        "other": [["count"], " reviewed files hidden"]
+      }
+    ]
+  ],
+  "f61c4a12d3c5db17": "Hide reviewed files",
   "b782e83d7a9d58a7": "Use one right panel width in every thread. When off, each thread keeps its own width.",
   "73002d07c97d5cdf": "Reset shared panel width to default",
   "7617d40445b3d64c": "Use the same right panel width in every thread",
