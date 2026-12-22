@@ -162,6 +162,7 @@ it("keeps a reply typed while the previous one was sending", async () => {
       canReply
       canResolve={false}
       canReact={false}
+      capabilities={capabilities}
       environmentId={EnvironmentId.make("environment")}
       reference={{ projectId: ProjectId.make("project"), repository: "owner/repo", number: 1 }}
       completionScope={null}

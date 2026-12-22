@@ -45,7 +45,7 @@ const ReviewDraftDocument = Schema.Struct({
   drafts: Schema.Record(
     Schema.String,
     Schema.Struct({
-      outcomeUnknown: Schema.optional(Schema.Boolean),
+      outcomeUnknown: Schema.optionalKey(Schema.Boolean),
       summary: Schema.String,
       comment: Schema.String,
       comments: Schema.Array(

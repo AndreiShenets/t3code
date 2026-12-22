@@ -114,7 +114,7 @@ function FileActions({
     <TooltipProvider>
       <OpenInPicker
         environmentId={selected}
-        keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
+        openFavoriteEditorShortcutLabel={null}
         availableEditors={["rider", "vscode"]}
         openInCwd={workspaceRoot ?? null}
         enableShortcut={false}

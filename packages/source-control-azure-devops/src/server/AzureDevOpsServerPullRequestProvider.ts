@@ -278,26 +278,32 @@ export const make = Effect.gen(function* () {
       skip = next;
     }
   });
+  const readItem = (
+    input: Request,
+    context: Client.AzureDevOpsServerContext,
+    path: string,
+    commit: string,
+  ) =>
+    fileReads.withPermits(1)(
+      read(
+        input.cwd,
+        Client.serverApiUrl(context, `git/repositories/${encode(context.repository)}/items`, {
+          path: `/${path}`,
+          includeContent: true,
+          includeContentMetadata: true,
+          "versionDescriptor.version": commit,
+          "versionDescriptor.versionType": "commit",
+        }),
+        Item,
+      ),
+    );
   const texts = (
     input: Request,
     context: Client.AzureDevOpsServerContext,
     iteration: Json.Iteration,
     change: Pick<AzureDevOpsChangeEntry, "path" | "oldPath" | "changeKind">,
   ) => {
-    const item = (path: string, commit: string) =>
-      fileReads.withPermits(1)(
-        read(
-          input.cwd,
-          Client.serverApiUrl(context, `git/repositories/${encode(context.repository)}/items`, {
-            path: `/${path}`,
-            includeContent: true,
-            includeContentMetadata: true,
-            "versionDescriptor.version": commit,
-            "versionDescriptor.versionType": "commit",
-          }),
-          Item,
-        ),
-      );
+    const item = (path: string, commit: string) => readItem(input, context, path, commit);
     const empty = { content: "", contentMetadata: { isBinary: false } };
     return Effect.all(
       [
@@ -621,6 +627,15 @@ export const make = Effect.gen(function* () {
     getDiffFileContents: Effect.fn("AzureDevOpsServerPullRequestProvider.getDiffFileContents")(
       function* (input) {
         const context = yield* resolve(input);
+        // A pinned new-side read must stay at that snapshot even after another push.
+        if (input.changeType === "new" && input.commit !== undefined) {
+          const item = yield* readItem(input, context, input.newPath, input.commit);
+          return {
+            oldContents: "",
+            newContents: item.content ?? "",
+            binary: item.contentMetadata?.isBinary === true,
+          };
+        }
         const iteration = (yield* iterations(input, context)).at(-1);
         if (!iteration) return { oldContents: "", newContents: "" };
         return yield* texts(input, context, iteration, {

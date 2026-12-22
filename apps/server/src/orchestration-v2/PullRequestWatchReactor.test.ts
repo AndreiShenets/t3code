@@ -1766,6 +1766,7 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
             activity: () => provider.getChangeRequestActivity(reference).pipe(Effect.orDie),
             watchFingerprint: () =>
               provider.getChangeRequestWatchFingerprint!(reference).pipe(Effect.orDie),
+            pollsChecks: () => false,
             invalidate: () => Effect.void,
             withSharedProjectReads: (effect) => effect,
           }),
