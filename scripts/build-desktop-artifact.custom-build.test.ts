@@ -31,6 +31,7 @@ it.layer(NodeServices.layer)("custom desktop builds", (it) => {
         undefined,
         true,
         "x64",
+        [],
         true,
       );
       const nightly = yield* createBuildConfig(
