@@ -448,6 +448,23 @@ describe("Azure DevOps Server reviews", () => {
     }),
   );
 
+  it.effect("reads a pinned new-side file at its commit instead of the latest iteration", () =>
+    Effect.gen(function* () {
+      const { provider, reads } = yield* fixture();
+      const contents = yield* provider.getDiffFileContents!({
+        ...INPUT,
+        commit: "reviewed",
+        changeType: "new",
+        oldPath: ".editorconfig",
+        newPath: ".editorconfig",
+      });
+      expect(contents).toMatchObject({ oldContents: "", newContents: "new\n" });
+      expect(
+        reads.map((read) => new URL(read.url).searchParams.get("versionDescriptor.version")),
+      ).toEqual(["reviewed"]);
+    }),
+  );
+
   it.effect("keeps deleted files whose item path is null in the diff and PR details", () =>
     Effect.gen(function* () {
       const { provider, reads } = yield* fixture({
