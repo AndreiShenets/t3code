@@ -13,6 +13,7 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { Spinner } from "~/components/ui/spinner";
 import { Button } from "~/components/ui/button";
 import { Toggle } from "~/components/ui/toggle";
+import { CENTERED_LAYOUT_UNSAFE_CSS } from "~/components/diffs/centeredLayout";
 import diffThemeCss from "~/lib/diffTheme.css?inline";
 import fileLinkRevealCss from "./fileLinkReveal.css?inline";
 import { isElementOfAnyWindow } from "~/lib/ownerWindow";
@@ -24,7 +25,8 @@ export const FILE_SURFACE_SUBHEADER_CLASS =
 
 export const FILE_LINK_REVEAL_ATTRIBUTE = "data-file-link-reveal";
 
-export const FILE_LINK_REVEAL_UNSAFE_CSS = diffThemeCss + "\n" + fileLinkRevealCss;
+export const FILE_LINK_REVEAL_UNSAFE_CSS =
+  diffThemeCss + "\n" + CENTERED_LAYOUT_UNSAFE_CSS + "\n" + fileLinkRevealCss;
 
 export function FileSurfaceAction(props: {
   readonly label: string;
