@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import * as Schema from "effect/Schema";
 import {
   clearSubmittedReview,
-  ReviewDraftDocument,
+  decodeReviewDrafts,
   reviewCommentsForSubmission,
   reviewDraftReplacement,
   type ReviewDraft,
 } from "./pullRequestReviewDrafts.ts";
-const decodeDocument = Schema.decodeUnknownSync(ReviewDraftDocument);
 const comment = {
   id: "one",
   path: "renamed.ts",
@@ -47,9 +45,9 @@ describe("mobile review draft recovery", () => {
     expect(remaining.comments).toEqual([second]);
     expect(remaining.summary).toBe(draft.summary);
     expect(remaining.outcomeUnknown).toBe(true);
-    expect(decodeDocument({ version: 1, drafts: { key: remaining } }).drafts.key).toEqual(
-      remaining,
-    );
+    expect(
+      decodeReviewDrafts(JSON.stringify({ version: 1, drafts: { key: remaining } })).key,
+    ).toEqual(remaining);
   });
   it("clears a submitted snapshot while retaining edits made during the request", () => {
     const current = {
@@ -74,5 +72,21 @@ describe("mobile review draft recovery", () => {
     expect(reviewDraftReplacement(draft, "abc", "one")).toStrictEqual({
       resetOnReload: { replacingDraftId: undefined },
     });
+  });
+});
+
+describe("decodeReviewDrafts", () => {
+  it("starts empty only when the file is missing", () => {
+    expect(decodeReviewDrafts(undefined)).toEqual({});
+    const drafts = { key: draft };
+    expect(decodeReviewDrafts(JSON.stringify({ version: 1, drafts }))).toEqual(drafts);
+  });
+
+  it.each([
+    ["truncated JSON", '{"version":1,"drafts":'],
+    ["a newer version", '{"version":2,"drafts":{}}'],
+    ["a malformed draft", '{"version":1,"drafts":{"key":{"summary":1}}}'],
+  ])("throws on %s so saved drafts are not overwritten", (_, raw) => {
+    expect(() => decodeReviewDrafts(raw)).toThrow();
   });
 });
