@@ -39,13 +39,10 @@ import { excerptRows, fileDiffRows, rowsToPatch } from "@t3tools/client-runtime/
 import type { PullRequestCompletionScope } from "../PullRequestMarkdownTextarea";
 import { excerptLoader } from "./GuideExcerpt.logic";
 import { GuideNoteMarker } from "./GuideNotes";
+import guideExcerptCss from "./guideExcerpt.css?inline";
 import { GuideProse, GuideProseContext } from "./GuideProse";
 
-const EXCERPT_UNSAFE_CSS = `${DIFF_VIEW_UNSAFE_CSS}
-[data-code]::-webkit-scrollbar-thumb {
-  background-color: var(--diffs-bg-context);
-}
-`;
+const EXCERPT_UNSAFE_CSS = DIFF_VIEW_UNSAFE_CSS + "\n" + guideExcerptCss;
 
 export interface ExcerptNoteMarker {
   readonly line: number;

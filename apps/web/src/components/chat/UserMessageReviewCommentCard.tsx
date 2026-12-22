@@ -9,12 +9,8 @@ import {
 } from "@t3tools/shared/reviewCommentFormat";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
-import {
-  DIFF_SURFACE_THEME_UNSAFE_CSS,
-  getRenderablePatch,
-  useDiffThemeName,
-  resolveFileDiffPath,
-} from "../../lib/diffRendering";
+import diffThemeCss from "../../lib/diffTheme.css?inline";
+import { getRenderablePatch, useDiffThemeName, resolveFileDiffPath } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import ChatMarkdown from "../ChatMarkdown";
 import type { MarkdownExtensions } from "../../markdown/wordsHast";
@@ -51,8 +47,7 @@ export default function UserMessageReviewCommentCard({
     theme: diffThemeName,
     themeType: renderedAppearance,
     preferredHighlighter: PREFERRED_HIGHLIGHTER,
-    unsafeCSS: `${DIFF_SURFACE_THEME_UNSAFE_CSS}
-${CODE_WHITESPACE_UNSAFE_CSS}`,
+    unsafeCSS: diffThemeCss + "\n" + CODE_WHITESPACE_UNSAFE_CSS,
     onPostRender: (container, _instance, phase) =>
       onCodePostRender(container, comment.filePath, phase),
   };

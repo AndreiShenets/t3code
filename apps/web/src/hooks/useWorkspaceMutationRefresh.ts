@@ -22,7 +22,9 @@ export function useWorkspaceMutationRefresh(input: {
     refreshOnResourceChange = true,
     resourceKey,
   } = input;
-  const handledTokenRef = useRef<string | null>(null);
+  const token = workspaceMutationRefreshToken(resourceKey, mutationId);
+  // The resource is read fresh on mount, so the mutation it mounts under needs no refresh.
+  const handledTokenRef = useRef(enabled ? token : null);
   const resourceKeyRef = useRef<string | null>(null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- refetches the resource once per new workspace mutation token
@@ -30,10 +32,9 @@ export function useWorkspaceMutationRefresh(input: {
     if (!enabled) return;
     const resourceChanged = resourceKeyRef.current !== resourceKey;
     resourceKeyRef.current = resourceKey;
-    const token = workspaceMutationRefreshToken(resourceKey, mutationId);
     if (token === null || token === handledTokenRef.current) return;
     handledTokenRef.current = token;
     if (resourceChanged && !refreshOnResourceChange) return;
     refresh();
-  }, [enabled, mutationId, refresh, refreshOnResourceChange, resourceKey]);
+  }, [enabled, refresh, refreshOnResourceChange, resourceKey, token]);
 }
