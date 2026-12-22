@@ -23961,6 +23961,8 @@
   "46112fd002da2ab2": "Utilisation du fil",
   "5fd8e12b83f535c4": "Inclut les coûts déclarés des agents délégués.",
   "84059354257974b9": "Le serveur de cet environnement ne peut pas indiquer l’utilisation d’un seul fil.",
+  "e06d5ad0cf3e00ae": "Utilisation : période : aujourd’hui",
+  "f86ad03d96a9e40a": "Réinitialiser la plage sélectionnée",
   "1774ab1bf4f8947d": "Largeur de panneau partagée",
   "0a29678f5952bd2d": "droite latéral panneau diff modifications navigateur redimensionner taille chaque tous fils",
   "b782e83d7a9d58a7": "Utilise la même largeur de panneau de droite dans chaque fil. Si désactivé, chaque fil conserve sa propre largeur.",

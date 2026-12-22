@@ -23545,6 +23545,8 @@
   "46112fd002da2ab2": "Thread usage",
   "5fd8e12b83f535c4": "Includes reported delegated-agent costs.",
   "84059354257974b9": "This environment's server can't report usage for a single thread.",
+  "e06d5ad0cf3e00ae": "Usage: Period: Today",
+  "f86ad03d96a9e40a": "Reset selected range",
   "b782e83d7a9d58a7": "Use one right panel width in every thread. When off, each thread keeps its own width.",
   "73002d07c97d5cdf": "Reset shared panel width to default",
   "7617d40445b3d64c": "Use the same right panel width in every thread",
