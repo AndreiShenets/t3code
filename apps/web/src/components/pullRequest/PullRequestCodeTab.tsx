@@ -1505,8 +1505,7 @@ function PullRequestCodeTab({
   const displayedFileCount = hideReviewedFiles ? files.length : fileCount;
   const fileCountSuffix =
     nextCursor !== null && (scopeFileCount === 0 || scopeFileCount < fileCount) ? "+" : "";
-  const displayedFileCountSuffix =
-    hideReviewedFiles && nextCursor !== null ? "+" : fileCountSuffix;
+  const displayedFileCountSuffix = hideReviewedFiles && nextCursor !== null ? "+" : fileCountSuffix;
   const usePullRequestViewedCount =
     viewedFilesStore === "host" &&
     commit === null &&
