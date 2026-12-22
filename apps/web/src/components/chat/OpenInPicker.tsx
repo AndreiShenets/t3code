@@ -1,12 +1,12 @@
+import { useAtomValue } from "@effect/atom-react";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
-import { EditorId, type EnvironmentId, type ResolvedKeybindingsConfig } from "@t3tools/contracts";
+import { EditorId, type EnvironmentId } from "@t3tools/contracts";
 import { T, useGT, Var } from "gt-react";
 import { memo, use, useRef } from "react";
 import { BackgroundThreadContext } from "./backgroundThread";
-import { shortcutLabelForCommand } from "../../keybindings";
 import type { FileManagerAction } from "./OpenInPicker.logic";
 import { OPEN_FAVORITE_EDITOR_ATTRIBUTE } from "./OpenInPickerShortcut";
-import { useEnvironment } from "../../state/environments";
+import { environmentCatalog } from "../../connection/catalog";
 import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
 
 import { Group, GroupSeparator } from "../ui/group";
@@ -36,7 +36,7 @@ import { getOpenInIconClass, useEditorLauncher } from "./useEditorLauncher";
 
 export const OpenInPicker = memo(function OpenInPicker({
   environmentId,
-  keybindings,
+  openFavoriteEditorShortcutLabel,
   availableEditors,
   openInCwd,
   openInCwdIsFile = false,
@@ -47,7 +47,7 @@ export const OpenInPicker = memo(function OpenInPicker({
   fileManagerAction = "open",
 }: {
   environmentId: EnvironmentId;
-  keybindings: ResolvedKeybindingsConfig;
+  openFavoriteEditorShortcutLabel: string | null;
   availableEditors: ReadonlyArray<EditorId>;
   openInCwd: string | null;
   openInCwdIsFile?: boolean;
@@ -74,18 +74,16 @@ export const OpenInPicker = memo(function OpenInPicker({
     open,
   } = useEditorLauncher(environmentId, availableEditors, fileManagerAction === "reveal");
   const [menuOpen, setMenuOpen] = useComposerMenuState(isHostEditorDenied);
-  const environmentLabel = useEnvironment(environmentId)?.label ?? null;
+  const environmentLabel = useAtomValue(
+    environmentCatalog.catalogValueAtom,
+    (catalog) => catalog.entries.get(environmentId)?.target.label ?? null,
+  );
   const isEditorUnavailable = (editor: EditorId | null) =>
     editor === "file-manager" && fileManagerAction === "unavailable";
   const openInEditor = async (editorId: EditorId | null): Promise<boolean> => {
     const editor = editorId ?? preferredEditor;
     return !isEditorUnavailable(editor) && open(editor, openInCwd, openInCwdIsFile);
   };
-
-  const openFavoriteEditorShortcutLabel = shortcutLabelForCommand(
-    keybindings,
-    "editor.openFavorite",
-  );
 
   const backgroundThread = use(BackgroundThreadContext);
   const primaryLabel = isPanel
