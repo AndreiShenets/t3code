@@ -872,7 +872,7 @@ export const makeWithSource = Effect.fn("PullRequestWatchReactor.makeWithSource"
           ? (threadTails.get(group.key)?.fetchedAt ?? now)
           : last.at,
       fingerprint: group.fingerprint,
-      inFlight: detail.mergeability === "unknown" || running,
+      inFlight: detail.checksIncomplete === true || detail.mergeability === "unknown" || running,
       ...(running &&
         pullRequests.pollsChecks(detail.provider) && {
           pendingChecks: checksFingerprint(detail.checks),

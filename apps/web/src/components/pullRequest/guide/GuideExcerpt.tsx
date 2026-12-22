@@ -40,6 +40,7 @@ import { excerptLoader } from "./GuideExcerpt.logic";
 import { GuideNoteMarker } from "./GuideNotes";
 import guideExcerptCss from "./guideExcerpt.css?inline";
 import { GuideProse } from "./GuideProse";
+import { guideDiffSnapshot } from "./useGuideDiffFiles";
 
 const EXCERPT_UNSAFE_CSS = DIFF_VIEW_UNSAFE_CSS + "\n" + guideExcerptCss;
 
@@ -55,6 +56,8 @@ export interface ExcerptCommenting {
   readonly completionScope: PullRequestCompletionScope | null;
   readonly pending: ReadonlyArray<PendingReviewComment>;
   readonly onComment: (comment: {
+    readonly headSha?: string | undefined;
+    readonly baseSha?: string | undefined;
     readonly path: string;
     readonly oldPath: string | null;
     readonly position: PullRequestReviewPosition;
@@ -72,6 +75,8 @@ interface ExcerptAnnotation {
 }
 
 export interface CommentDraft {
+  readonly headSha?: string | undefined;
+  readonly baseSha?: string | undefined;
   readonly range: SelectedLineRange;
   readonly position: PullRequestReviewPosition;
   readonly startPosition?: PullRequestReviewPosition;
@@ -345,7 +350,7 @@ export function commentDraftFor(
 ): CommentDraft | null {
   if (range === null || commenting === null) return null;
   const anchor = resolveDiffReviewAnchor(file, range, commenting.rangeComments);
-  return anchor === null ? null : { range, ...anchor };
+  return anchor === null ? null : { range, ...anchor, ...guideDiffSnapshot(file) };
 }
 
 export function GuideCommentDraft({
@@ -403,6 +408,8 @@ export function GuideCommentDraft({
           return;
         }
         commenting.onComment({
+          ...(draft.headSha === undefined ? {} : { headSha: draft.headSha }),
+          ...(draft.baseSha === undefined ? {} : { baseSha: draft.baseSha }),
           path,
           oldPath: previousPathOf(file, path),
           position: draft.position,
