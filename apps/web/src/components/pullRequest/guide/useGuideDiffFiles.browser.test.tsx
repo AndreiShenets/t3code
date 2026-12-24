@@ -147,6 +147,15 @@ function tour(
         currentHeadSha={currentHeadSha}
         banner={null}
         active={false}
+        getShortcutContext={() => ({
+          terminalFocus: false,
+          terminalOpen: false,
+          rightPanelOpen: false,
+          previewFocus: false,
+          previewOpen: false,
+          isWeb: true,
+          isDesktop: false,
+        })}
         commenting={null}
         onAsk={null}
         onFinish={null}

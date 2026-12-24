@@ -1,7 +1,7 @@
 // oxlint-disable t3code/no-mock-soup-in-tests -- Renders the custom UI against stubbed app state and RPC modules; browser tests have no in-memory app runtime.
 import { useEffect } from "react";
 import { act, render } from "../../../test/render";
-import { DEFAULT_UNIFIED_SETTINGS, type UnifiedSettings } from "@t3tools/contracts";
+import { DEFAULT_UNIFIED_SETTINGS, type UnifiedSettings } from "@t3tools/contracts/settings";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const state = vi.hoisted(() => ({

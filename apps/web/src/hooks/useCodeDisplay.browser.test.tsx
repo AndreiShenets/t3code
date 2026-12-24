@@ -1,15 +1,15 @@
 // oxlint-disable t3code/no-mock-soup-in-tests -- Renders the custom UI against stubbed app state and RPC modules; browser tests have no in-memory app runtime.
 import { RegistryContext } from "@effect/atom-react";
-import {
-  EnvironmentId,
-  ProjectId,
-  type ProjectReadFileResult,
-  type PullRequestDiffFileContentsInput,
-  type PullRequestDiffFileContentsResult,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
+import type {
+  PullRequestDiffFileContentsInput,
+  PullRequestDiffFileContentsResult,
+} from "@t3tools/contracts/pullRequest";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
-import { AsyncResult, AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { useLayoutEffect } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
