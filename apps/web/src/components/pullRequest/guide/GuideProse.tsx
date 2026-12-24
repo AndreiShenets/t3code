@@ -1,3 +1,4 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createContext, useContext } from "react";
 
 import type { CodeDisplayWorkspace } from "~/hooks/useCodeDisplay";

@@ -1,9 +1,6 @@
-import {
-  EnvironmentId,
-  ProjectId,
-  WS_METHODS,
-  type PullRequestDiffFileContentsInput,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestDiffFileContentsInput } from "@t3tools/contracts/pullRequest";
+import { WS_METHODS } from "@t3tools/contracts/ws";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
