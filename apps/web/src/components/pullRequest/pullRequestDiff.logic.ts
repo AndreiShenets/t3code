@@ -3,7 +3,7 @@ import type {
   PullRequestDiffResult,
   PullRequestDiffSide,
   PullRequestOmittedFileStat,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 
 /** Only rendered hunks can anchor comments; list others off-diff. */
 export function isLineInFileDiff(
