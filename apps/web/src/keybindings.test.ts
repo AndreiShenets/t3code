@@ -271,7 +271,7 @@ describe("split/new/close terminal shortcuts", () => {
     assert.strictEqual(label("diff.toggle", "Linux"), "Ctrl+D");
     assert.strictEqual(label("terminal.previous", "Linux"), "Ctrl+Alt+[");
     assert.strictEqual(label("terminal.previous", "MacIntel"), "\u21e7\u2318[");
-    assert.strictEqual(label("usage.period.month", "MacIntel"), "\u2325\u23183");
+    assert.strictEqual(label("usage.period.month", "MacIntel"), "\u2325\u23184");
     assert.strictEqual(label("composer.sendAlternate", "Linux", true), "Ctrl+Shift+Enter");
     // Platform identifiers keep their real values: web never gets the desktop-only jumps.
     assert.isNull(label("thread.jump.1", "Linux"));
@@ -755,6 +755,48 @@ describe("composer and pull request shortcuts", () => {
       "composer.sendAndNextThread",
     );
     assert.isAbove(reads, 0);
+  });
+});
+
+describe("Usage shortcuts", () => {
+  it.each(["Linux", "MacIntel"])(
+    "preserves desktop numbered thread shortcuts on Usage on %s",
+    (platform) => {
+      const shortcut = event({
+        key: "2",
+        ctrlKey: platform === "Linux",
+        metaKey: platform === "MacIntel",
+      });
+      assert.strictEqual(
+        resolveShortcutCommand(shortcut, DEFAULT_RESOLVED_KEYBINDINGS, {
+          platform,
+          context: { usagePageOpen: true, isDesktop: true },
+        }),
+        "thread.jump.2",
+      );
+      assert.isNotNull(
+        shortcutLabelForCommand(DEFAULT_RESOLVED_KEYBINDINGS, "thread.jump.2", {
+          platform,
+          context: { usagePageOpen: true, isDesktop: true },
+        }),
+      );
+    },
+  );
+
+  it("matches shifted number keys for periods and only on Usage", () => {
+    const shortcut = event({ key: "!", code: "Digit1", ctrlKey: true, shiftKey: true });
+    assert.strictEqual(
+      resolveShortcutCommand(shortcut, DEFAULT_RESOLVED_KEYBINDINGS, {
+        platform: "Linux",
+        context: { usagePageOpen: true },
+      }),
+      "usage.period.today",
+    );
+    assert.isNull(
+      resolveShortcutCommand(shortcut, DEFAULT_RESOLVED_KEYBINDINGS, {
+        platform: "Linux",
+      }),
+    );
   });
 });
 
