@@ -4,6 +4,7 @@ import { CustomModelSetting } from "@t3tools/contracts/model";
 import {
   makeBinaryPathSetting,
   makeProviderSettingsSchema,
+  ProviderInstanceId,
   secretSetting,
 } from "@t3tools/contracts/settings";
 import { SettingsSecretValue } from "@t3tools/contracts/settingsSecretValue";
@@ -49,6 +50,9 @@ export const OpenCodeSettings = makeProviderSettingsSchema(
           clearWhenEmpty: "omit",
         },
       }),
+    ),
+    codexUsageSource: Schema.optionalKey(Schema.NullOr(ProviderInstanceId)).pipe(
+      Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
     customModels: Schema.Array(CustomModelSetting).pipe(
       Schema.withDecodingDefault(Effect.succeed([])),

@@ -27,6 +27,7 @@ export function useUsageLimitsPanel(input: {
   readonly providerDriver: ServerProvider["driver"] | null;
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
+  readonly cwd?: string | null | undefined;
 }) {
   const {
     environmentId,
@@ -38,6 +39,7 @@ export function useUsageLimitsPanel(input: {
     providerDriver,
     providers,
     sources,
+    cwd,
   } = input;
   const messages = useMessages();
   const [panel, setPanel] = useState<{
@@ -63,13 +65,10 @@ export function useUsageLimitsPanel(input: {
     ) ?? providers;
   const report =
     activePanel !== null && providerInstanceId !== null
-      ? collectProviderUsageLimits(
-          providerInstanceId,
-          liveProviders,
-          sources,
-          activePanel.now,
+      ? collectProviderUsageLimits(providerInstanceId, liveProviders, sources, activePanel.now, {
           model,
-        )
+          cwd,
+        })
       : null;
   const banner =
     report !== null && activePanel !== null
@@ -92,7 +91,7 @@ export function useUsageLimitsPanel(input: {
       (liveProvidersAtom === null ? null : appAtomRegistry.get(liveProvidersAtom)) ?? providers;
     const nextReport =
       providerInstanceId !== null && panelKey !== null
-        ? collectProviderUsageLimits(providerInstanceId, live, sources, now, model)
+        ? collectProviderUsageLimits(providerInstanceId, live, sources, now, { model, cwd })
         : null;
     if (nextReport && panelKey !== null) {
       setPanel({ key: panelKey, threadKey, now });
