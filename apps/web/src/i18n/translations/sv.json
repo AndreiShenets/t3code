@@ -40854,5 +40854,10 @@
   "c195cb3fc2835367": "Värden kan ha tagit emot fler delar av granskningen. Uppdatera och kontrollera pull requesten innan du försöker igen för att undvika dubbletter.",
   "244c14d1cb69f90c": "Inaktivera centrerad layout",
   "1d1cc404ba170f41": "Aktivera centrerad layout",
-  "fa12252564f14341": "Ändra storlek på centrerad layout"
+  "fa12252564f14341": "Ändra storlek på centrerad layout",
+  "49f6c3cca80415f1": "Filen är för stor för att redigera. En delvis förhandsvisning visas.",
+  "8b1104bea547a5fe": "Aktuell arbetskopia. Ändringar sparas automatiskt.",
+  "94685b799a62ea47": "Aktuell arbetskopia. Anslutningen är skrivskyddad.",
+  "bb9d6586f64d5d33": "Filen ligger utanför projektets arbetskopia.",
+  "dab12df0cf8228c0": "Öppna filen i den aktuella arbetskopian"
 }

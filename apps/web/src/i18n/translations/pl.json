@@ -48643,5 +48643,10 @@
   "c195cb3fc2835367": "The host may have accepted more of this review. Refresh and check the pull request before retrying to avoid duplicates.",
   "244c14d1cb69f90c": "Wyłącz układ wyśrodkowany",
   "1d1cc404ba170f41": "Włącz układ wyśrodkowany",
-  "fa12252564f14341": "Zmień rozmiar układu wyśrodkowanego"
+  "fa12252564f14341": "Zmień rozmiar układu wyśrodkowanego",
+  "49f6c3cca80415f1": "This file is too large to edit. Showing a partial preview.",
+  "8b1104bea547a5fe": "Current checkout. Changes are saved automatically.",
+  "94685b799a62ea47": "Current checkout. Read-only connection.",
+  "bb9d6586f64d5d33": "This file is outside the project checkout.",
+  "dab12df0cf8228c0": "Open file in current checkout"
 }

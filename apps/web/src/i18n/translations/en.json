@@ -40935,5 +40935,10 @@
   ],
   "244c14d1cb69f90c": "Disable centered layout",
   "1d1cc404ba170f41": "Enable centered layout",
-  "fa12252564f14341": "Resize centered layout"
+  "fa12252564f14341": "Resize centered layout",
+  "49f6c3cca80415f1": "This file is too large to edit. Showing a partial preview.",
+  "8b1104bea547a5fe": "Current checkout. Changes are saved automatically.",
+  "94685b799a62ea47": "Current checkout. Read-only connection.",
+  "bb9d6586f64d5d33": "This file is outside the project checkout.",
+  "dab12df0cf8228c0": "Open file in current checkout"
 }
