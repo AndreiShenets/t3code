@@ -32,6 +32,7 @@ import {
 import { IssueGlyph } from "../issue/issuePresentation";
 import { getConfiguredPreviewUrls } from "../preview/previewEmptyStateLogic";
 import { pullRequestPanelContext } from "../pullRequest/pullRequestDetail.logic";
+import { getPullRequestViewState } from "../pullRequest/pullRequestViewState";
 import { PullRequestDetailGhost } from "../pullRequest/PullRequestGhosts";
 import { PullRequestsUnavailableState } from "../pullRequest/PullRequestsUnavailableState";
 import { isOfficeDocumentSurface, keptDocumentSurfaceIds } from "./rightPanelKeptDocuments.logic";
@@ -299,12 +300,14 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
           />
         );
       }
+      const viewState = getPullRequestViewState(threadRef, surface);
       return (
         <Suspense fallback={null}>
           <PullRequestDetailPanel
             getShortcutContext={props.getShortcutContext}
             shortcutsEnabled={visible && props.activeSurfaceId === surface.id}
-            key={`${scopedThreadKey(threadRef)}:${surface.id}`}
+            key={`${scopedThreadKey(threadRef)}:${surface.id}:${viewState.instanceId}`}
+            viewState={viewState}
             environmentId={
               (surface.environmentId as EnvironmentId | undefined) ?? props.environmentId
             }
