@@ -2,7 +2,7 @@ import type {
   PullRequestActor,
   PullRequestMergeability,
   PullRequestState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import type { ReactNode } from "react";
 import { getPullRequestActorName } from "@t3tools/shared/sourceControl";
 

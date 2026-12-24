@@ -2,7 +2,7 @@ import type {
   PullRequestDiffSide,
   PullRequestReviewPosition,
   PullRequestReviewThread,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { getPullRequestActorName } from "@t3tools/shared/sourceControl";
 import { mSource, msg, plural, part } from "gt-react-native";
 

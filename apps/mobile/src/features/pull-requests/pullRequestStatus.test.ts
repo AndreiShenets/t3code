@@ -1,4 +1,8 @@
-import type { PullRequestActivity, PullRequestCheck, PullRequestComment } from "@t3tools/contracts";
+import type {
+  PullRequestActivity,
+  PullRequestCheck,
+  PullRequestComment,
+} from "@t3tools/contracts/pullRequest";
 import { describe, expect, it } from "vite-plus/test";
 import { pullRequestChecksSummary, pullRequestReviewSummary } from "./pullRequestStatus";
 
@@ -64,6 +68,11 @@ describe("mobile overview review status", () => {
         activity([approved, review("DISMISSED", "2026-10-10T10:00:00Z")]),
       ).reviews,
     ).toEqual([]);
+    const partial = pullRequestReviewSummary(
+      { reviewers: [author] },
+      { ...activity([{ ...approved, approvalConfirmed: false }]), currentApprovers: [author] },
+    );
+    expect(partial.title).toBe("Approved by julius");
     const result = pullRequestReviewSummary(
       { reviewers: [author] },
       {

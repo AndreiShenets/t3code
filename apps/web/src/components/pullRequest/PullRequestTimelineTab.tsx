@@ -6,15 +6,15 @@ import {
 import { holdLinkedNodeInView, holdScrollTop } from "./holdLinkedNodeInView";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { useAtomCommand } from "~/state/use-atom-command";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
-  EnvironmentId,
   PullRequestCapabilities,
   PullRequestActor,
   PullRequestComment,
   PullRequestDetailView,
   PullRequestRef,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import {
   ChevronDownIcon,
   CircleCheckIcon,
@@ -52,8 +52,6 @@ import {
   groupPullRequestTimelineConversations,
   pullRequestTimelineEventMatches,
   type PullRequestTimelineRow,
-  isPullRequestVerdictStale,
-  newestPullRequestCommitAt,
   pullRequestReviewOutcome,
   type PullRequestChatSubject,
   type PullRequestReviewOutcome,
@@ -65,6 +63,10 @@ import { PullRequestMarkdown } from "./PullRequestMarkdown";
 import { PullRequestMoreReplies } from "./PullRequestMoreReplies";
 import { PullRequestMarkdownEditor } from "./PullRequestMarkdownEditor";
 import { PullRequestReactionBar } from "./PullRequestReactions";
+import {
+  newestPullRequestCommitTime,
+  pullRequestReviewFreshness,
+} from "@t3tools/client-runtime/pull-request-reviewers";
 import { canReactPullRequestComment } from "@t3tools/client-runtime/pull-request-reactions";
 import { PullRequestResolveThreadButton } from "./PullRequestResolveThreadButton";
 import {
@@ -786,19 +788,20 @@ function staleReviewOutcomeLabel(
 function ReviewVerdictEvent({
   event,
   outcome,
-  stale,
+  freshness,
   cwd,
   onOpen,
   reactions,
 }: {
   event: PullRequestTimelineEvent;
   outcome: PullRequestReviewOutcome;
-  stale: boolean;
+  freshness: ReturnType<typeof pullRequestReviewFreshness>;
   cwd: string;
   onOpen: OpenOnHost;
   reactions: ReactionSurface;
 }) {
   const gt = useGT();
+  const stale = freshness === "outdated";
   const resolve = useMessages();
   const canReact = reactions.canReact(event);
   const isTarget =
@@ -819,7 +822,13 @@ function ReviewVerdictEvent({
       <ActorTimelineMarker
         actors={event.actor ? [event.actor] : []}
         className={cn("top-6", isTarget && "-left-12")}
-        fallback={<PullRequestReviewOutcomeIcon outcome={outcome} />}
+        fallback={
+          freshness === "historical" ? (
+            <CircleCheckIcon aria-hidden className="size-3.5" />
+          ) : (
+            <PullRequestReviewOutcomeIcon outcome={outcome} />
+          )
+        }
       />
       <div className="flex min-w-0 flex-wrap items-center gap-2 py-1.5">
         <div className="min-w-0 flex-1">
@@ -831,7 +840,7 @@ function ReviewVerdictEvent({
                 <span
                   className={cn(
                     "font-medium lowercase",
-                    stale
+                    freshness !== "current"
                       ? "text-muted-foreground opacity-70"
                       : pullRequestReviewOutcomeToneClassName(outcome),
                   )}
@@ -839,7 +848,9 @@ function ReviewVerdictEvent({
               }
               label={pullRequestReviewOutcomeStaleLabel(outcome, resolve)}
             >
-              {stale ? (
+              {freshness === "historical" ? (
+                gt`Previously approved`
+              ) : stale ? (
                 <>
                   <span aria-hidden>{pullRequestReviewOutcomeLabel(outcome, resolve)}</span>
                   <span className="sr-only">{staleReviewOutcomeLabel(outcome, gt)}</span>
@@ -948,7 +959,7 @@ export function PullRequestTimelineTab({
     anchor !== null && pullRequestTimelineEventMatches(event, anchor);
 
   const term = changeRequestTermKind(sourceControlClients.get(detail.provider).changeRequest);
-  const newestCommitAt = newestPullRequestCommitAt(detail.commits);
+  const newestCommitTime = newestPullRequestCommitTime(detail.commits);
   const reactions: ReactionSurface = {
     capabilities: detail.capabilities,
     revealAnchor: anchor,
@@ -1067,12 +1078,12 @@ export function PullRequestTimelineTab({
     }
     if (event.kind === "commit") return <CommitEvent event={event} onOpen={onOpenCommit} />;
     const outcome = pullRequestReviewOutcome(event.reviewState);
-    if (outcome !== null) {
+    if (outcome !== null && event.comment) {
       return (
         <ReviewVerdictEvent
           event={event}
           outcome={outcome}
-          stale={isPullRequestVerdictStale(event.at, newestCommitAt)}
+          freshness={pullRequestReviewFreshness(event.comment, newestCommitTime)}
           cwd={detail.workspaceRoot}
           onOpen={openOnHost}
           reactions={reactions}
@@ -1109,7 +1120,7 @@ export function PullRequestTimelineTab({
         scrollerRef(list?.getScrollableNode() ?? null);
       }}
       data={rows}
-      extraData={{ editable, reactions, newestCommitAt }}
+      extraData={{ editable, reactions, newestCommitTime }}
       keyExtractor={rowKey}
       renderItem={renderRow}
       estimatedItemSize={140}

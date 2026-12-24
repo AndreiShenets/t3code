@@ -1,11 +1,11 @@
 import { useAtomCommand } from "~/state/use-atom-command";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestReaction,
   PullRequestReactionContent,
   PullRequestRef,
   PullRequestCapabilities,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { msg, useGT, useLocale, useMessages } from "gt-react";
 import { SmilePlusIcon } from "lucide-react";
 import { useState } from "react";
@@ -58,7 +58,7 @@ export function ReactionBar({
 
   const toggle = async (content: PullRequestReactionContent, reacted: boolean) => {
     if (!canReact || !allowed.includes(content)) return;
-    const saved = await togglePullRequestReaction(content, reacted, reactions, onReact, setPending);
+    const saved = await togglePullRequestReaction(content, reacted, onReact, setPending);
     if (saved) return;
     toastManager.add({ type: "error", title: messages(msg("The reaction could not be saved")) });
   };

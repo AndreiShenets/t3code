@@ -1,9 +1,9 @@
-import type {
-  PullRequestReviewCommentDraft,
-  PullRequestSubmitReviewResult,
-} from "@t3tools/contracts";
+import {
+  type PullRequestReviewCommentDraft,
+  PullRequestReviewCommentDraft as CommentSchema,
+  type PullRequestSubmitReviewResult,
+} from "@t3tools/contracts/pullRequest";
 import * as Schema from "effect/Schema";
-import { PullRequestReviewCommentDraft as CommentSchema } from "@t3tools/contracts";
 
 export type PendingReviewComment = PullRequestReviewCommentDraft & {
   readonly id: string;
