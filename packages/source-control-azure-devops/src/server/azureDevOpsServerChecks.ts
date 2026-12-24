@@ -1,4 +1,4 @@
-import type { PullRequestCheck } from "@t3tools/contracts";
+import type { PullRequestCheck } from "@t3tools/contracts/pullRequest";
 import * as Schema from "effect/Schema";
 
 import type { AzureDevOpsServerContext } from "./AzureDevOpsServerClient.ts";

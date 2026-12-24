@@ -1,7 +1,8 @@
 // oxlint-disable t3code/no-mock-soup-in-tests -- Renders the custom UI against stubbed app state and RPC modules; browser tests have no in-memory app runtime.
-import { DEFAULT_SERVER_SETTINGS, EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
 import { type ReactNode } from "react";
 import { expect, it, vi } from "vite-plus/test";

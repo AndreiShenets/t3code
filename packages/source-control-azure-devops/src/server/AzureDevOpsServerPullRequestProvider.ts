@@ -1,9 +1,9 @@
-import {
-  SourceControlProviderKind,
-  type PullRequestCapabilities,
-  type PullRequestSubmitReviewPartialResult,
-  type PullRequestViewerPermissions,
-} from "@t3tools/contracts";
+import type {
+  PullRequestCapabilities,
+  PullRequestSubmitReviewPartialResult,
+  PullRequestViewerPermissions,
+} from "@t3tools/contracts/pullRequest";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import {
   PullRequestProviderError,
   type ProviderDiffSlice,
