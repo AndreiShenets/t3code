@@ -1,8 +1,5 @@
-import {
-  ProviderDriverKind,
-  type ProviderInstanceId,
-  type ServerProviderWorkspaceSnapshot,
-} from "@t3tools/contracts";
+import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProviderWorkspaceSnapshot } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
