@@ -1,9 +1,5 @@
-import type {
-  EnvironmentId,
-  ProjectId,
-  RepositoryIdentity,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { RepositoryIdentity, ScopedThreadRef } from "@t3tools/contracts/environment";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { legacyThreadPullRequestKey } from "@t3tools/client-runtime/thread-pull-requests";
 

@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { resolveFileContextMenuAbsolutePath } from "~/fileContextMenu";
 import { serverEnvironment } from "~/state/server";
