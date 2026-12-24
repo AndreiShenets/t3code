@@ -139,8 +139,6 @@ const withBuildFixtureCommand = Effect.fn("test.withBuildFixtureCommand")(functi
   );
 });
 
-const WINDOWS_PAYLOAD_FIXTURE_VERSION = "1.2.3";
-
 const makeWindowsPayloadFixture = Effect.fn("test.makeWindowsPayloadFixture")(function* (input: {
   readonly copyUnpackedNatives: boolean;
   readonly serverEntrySource?: string;
