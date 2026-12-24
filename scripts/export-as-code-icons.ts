@@ -6,7 +6,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { Command } from "effect/cli";
+import * as Command from "effect/cli/Command";
 import sharp from "sharp";
 
 import { encodePngIco, WINDOWS_ICON_SIZES } from "./lib/icon-export.ts";
