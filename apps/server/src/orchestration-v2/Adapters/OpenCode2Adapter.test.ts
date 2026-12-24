@@ -786,6 +786,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         ...opening,
         ...reqData("session.get", { sessionID: SESSION }, sessionInfo({ cost: 3.03 })),
         ...openRequests(),
+        ...activeSeq(),
       ]);
       const thread = yield* h.ensureThread({
         existingProviderThread: baseProviderThread(yield* DateTime.now, {
@@ -893,6 +894,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         ...opening,
         ...reqData("session.get", { sessionID: SESSION }, sessionInfo()),
         ...openRequests(),
+        ...activeSeq(),
         usageUpdated(0.25, SESSION, 999_999),
       ]);
       yield* h.ensureThread({
@@ -2157,6 +2159,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             sessionInfo({ permissions: supervisedRules }),
           ),
           ...openRequests(),
+          ...activeSeq(),
           ...withInstructions([
             ...req("agent.list", "<any>", agentList),
             ...req("session.update", {
