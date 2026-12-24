@@ -1,17 +1,13 @@
 // oxlint-disable t3code/no-mock-soup-in-tests -- Renders the custom UI against stubbed app state and RPC modules; browser tests have no in-memory app runtime.
-import {
-  EnvironmentId,
-  ProjectId,
-  SourceControlProviderKind,
-  ThreadId,
-  type PullRequestDetailView,
-  type PullRequestDiffResult,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { PullRequestDetailView, PullRequestDiffResult } from "@t3tools/contracts/pullRequest";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { memo, type ComponentProps } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { AppAtomRegistryProvider, appAtomRegistry } from "~/rpc/atomRegistry";
 import { selectActiveRightPanelSurface, useRightPanelStore } from "~/rightPanelStore";
 import { RightPanelSurfaceContent } from "../chat/RightPanelSurfaceContent";

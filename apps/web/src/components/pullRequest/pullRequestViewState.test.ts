@@ -1,4 +1,5 @@
-import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { pullRequestSurfaceId, useRightPanelStore } from "~/rightPanelStore";
