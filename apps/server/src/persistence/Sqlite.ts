@@ -147,7 +147,21 @@ const makeLayerSetup = <E, R>(
     }).pipe(Effect.withSpan("Sqlite.setup")),
   );
 
-const layerSetup = makeLayerSetup(runMigrations());
+// Not a numbered migration: this index is fork-only, and its id would collide with upstream's next one.
+const ensureSubagentParentIndex = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`
+    CREATE INDEX IF NOT EXISTS as_custom_threads_subagent_parent_idx
+    ON orchestration_v2_projection_threads(json_extract(payload_json, '$.lineage.parentThreadId'))
+    WHERE CASE WHEN json_valid(payload_json)
+      THEN json_extract(payload_json, '$.lineage.relationshipToParent') = 'subagent'
+      ELSE 0 END
+  `;
+});
+
+const layerSetup = Layer.effectDiscard(ensureSubagentParentIndex).pipe(
+  Layer.provide(makeLayerSetup(runMigrations())),
+);
 
 const makeLayerFromPath = <E, R>(
   makeSetup: (dbPath: string) => Layer.Layer<never, E, R>,

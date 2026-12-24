@@ -495,6 +495,7 @@ type ResumedOpts = ReplayOpts & {
   readonly lastRunOrdinal?: number;
   readonly pendingBackgroundTasks?: OrchestrationV2ProviderThread["pendingBackgroundTasks"];
   readonly goal?: OrchestrationV2ProviderThread["goal"];
+  readonly forkedFrom?: OrchestrationV2ProviderThread["forkedFrom"];
   readonly supervised?: boolean;
 };
 
@@ -549,6 +550,7 @@ const openResumed = Effect.fn("openResumed")(function* (
   const existingProviderThread = baseProviderThread(yield* DateTime.now, {
     ...(opts?.lastRunOrdinal === undefined ? {} : { lastRunOrdinal: opts.lastRunOrdinal }),
     ...(opts?.goal === undefined ? {} : { goal: opts.goal }),
+    ...(opts?.forkedFrom === undefined ? {} : { forkedFrom: opts.forkedFrom }),
     ...(opts?.pendingBackgroundTasks === undefined
       ? {}
       : { pendingBackgroundTasks: opts.pendingBackgroundTasks }),
@@ -766,7 +768,175 @@ const setMcpSession = (
     ...(tools ? { tools } : {}),
   });
 
+const usageUpdated = (cost: number, sid = SESSION, input = 0) =>
+  ev("session.usage.updated", {
+    sessionID: sid,
+    cost,
+    tokens: { input, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+  });
+const stepTokens = { input: 1200, output: 40, reasoning: 0, cache: { read: 300, write: 0 } };
+
 it.layer(testLayer)("OpenCode2 adapter", (it) => {
+  it.effect("restores the cumulative session cost when resuming", () =>
+    Effect.gen(function* () {
+      const h = yield* openHarness([
+        ...opening,
+        ...reqData("session.get", { sessionID: SESSION }, sessionInfo({ cost: 3.03 })),
+        ...openRequests(),
+      ]);
+      const thread = yield* h.ensureThread({
+        existingProviderThread: baseProviderThread(yield* DateTime.now, {
+          contextUsage: { usedTokens: 42_000, maxTokens: 160_000 },
+        }),
+      });
+      assert.deepEqual(thread.currentProviderThread().contextUsage?.cost, {
+        amount: 3.03,
+        currency: "USD",
+      });
+    }),
+  );
+
+  it.effect("replaces session cost from usage updates without adding it twice", () =>
+    Effect.gen(function* () {
+      const { harness, thread } = yield* openResumed([
+        ...promptSeq(),
+        ev("session.step.ended", {
+          sessionID: SESSION,
+          assistantMessageID: ASSISTANT,
+          finish: "stop",
+          cost: 0.12,
+          tokens: stepTokens,
+        }),
+        usageUpdated(3.03),
+        usageUpdated(3.03),
+        usageUpdated(3.15),
+        execOk(),
+      ]);
+      yield* thread.turn("hi");
+      const updates = harness
+        .eventsOf("provider_thread.updated")
+        .map((e) => e.providerThread.contextUsage);
+      assert.equal(updates.filter((usage) => usage?.cost?.amount === 3.03).length, 1);
+      assert.deepInclude(updates.at(-1), {
+        usedTokens: 1540,
+        cost: { amount: 3.15, currency: "USD" },
+      });
+    }),
+  );
+
+  it.effect.each(["session.step.ended", "session.step.failed"] as const)(
+    "waits for measured fork context and publishes it during a turn on %s",
+    (stepType) =>
+      Effect.gen(function* () {
+        const { harness, thread } = yield* openResumed(
+          [
+            ...promptSeq(),
+            usageUpdated(0.25),
+            ev(stepType, {
+              sessionID: SESSION,
+              assistantMessageID: "msg_first_fork_step",
+              finish: stepType === "session.step.failed" ? "content-filter" : "stop",
+              error: { type: "unknown", message: "failed" },
+              cost: 0.25,
+              tokens: stepTokens,
+            }),
+            execOk(),
+          ],
+          { forkedFrom: { providerThreadId: ProviderThreadId.make("source-session") } },
+        );
+        assert.isNotOk(thread.currentProviderThread().contextUsage);
+        yield* thread.turn("hi");
+        const measurements = harness
+          .eventsOf("provider_thread.updated")
+          .flatMap((e) => (e.providerThread.contextUsage ? [e.providerThread.contextUsage] : []));
+        assert.isNotEmpty(measurements);
+        for (const usage of measurements) {
+          assert.deepInclude(usage, {
+            usedTokens: 1540,
+            cost: { amount: 0.25, currency: "USD" },
+          });
+        }
+        assert.isTrue(
+          harness
+            .eventsOf("provider_turn.updated")
+            .some(
+              (e) =>
+                e.providerTurn.completedAt === null &&
+                e.providerTurn.tokenUsage?.usedTokens === 1540,
+            ),
+        );
+      }),
+  );
+
+  it.effect("clears the old session's context and cost when replacing its native session", () =>
+    Effect.gen(function* () {
+      const h = yield* openHarness([
+        ...opening,
+        ...reqData("session.create", "<any>", sessionInfo()),
+      ]);
+      const thread = yield* h.ensureThread({
+        existingProviderThread: baseProviderThread(yield* DateTime.now, {
+          nativeThreadRef: null,
+          contextUsage: { usedTokens: 42_000, cost: { amount: 3.03, currency: "USD" } },
+        }),
+      });
+      assert.isNotOk(thread.currentProviderThread().contextUsage);
+    }),
+  );
+
+  it.effect("reports idle session cost without replacing its context occupancy", () =>
+    Effect.gen(function* () {
+      const h = yield* openHarness([
+        ...opening,
+        ...reqData("session.get", { sessionID: SESSION }, sessionInfo()),
+        ...openRequests(),
+        usageUpdated(0.25, SESSION, 999_999),
+      ]);
+      yield* h.ensureThread({
+        existingProviderThread: baseProviderThread(yield* DateTime.now, {
+          contextUsage: { usedTokens: 42_000, maxTokens: 160_000 },
+        }),
+      });
+      const update = yield* h.awaitEventOf("provider_thread.updated");
+      assert.deepEqual(update.providerThread.contextUsage, {
+        usedTokens: 42_000,
+        maxTokens: 160_000,
+        cost: { amount: 0.25, currency: "USD" },
+      });
+    }),
+  );
+
+  it.effect("reports subagent session costs on the child without replacing the root cost", () =>
+    Effect.gen(function* () {
+      const { harness, thread } = yield* openResumed([
+        ...bgLaunch(CHILD),
+        execStart(CHILD),
+        ev("session.step.ended", {
+          sessionID: CHILD,
+          assistantMessageID: "msg_child_cost",
+          finish: "stop",
+          cost: 99,
+          tokens: stepTokens,
+        }),
+        usageUpdated(99, CHILD),
+        execOk(),
+      ]);
+      yield* thread.turn("hi");
+      const costs = harness.eventsOf("provider_thread.updated").flatMap((e) =>
+        e.providerThread.contextUsage?.cost
+          ? [
+              {
+                sessionId: e.providerThread.nativeThreadRef?.nativeId,
+                amount: e.providerThread.contextUsage.cost.amount,
+              },
+            ]
+          : [],
+      );
+      assert.deepInclude(costs, { sessionId: CHILD, amount: 99 });
+      assert.isFalse(costs.some((cost) => cost.sessionId === SESSION && cost.amount === 99));
+    }),
+  );
+
   it.effect("switches model and variant when changed", () =>
     Effect.gen(function* () {
       const { thread } = yield* openResumed([

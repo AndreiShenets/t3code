@@ -40954,5 +40954,16 @@
       "total"
     ],
     " arquivos carregados"
-  ]
+  ],
+  "178b8ab368ccdcb2": "Custo da sessão",
+  "42f4f2c212b1c97c": [
+    "Desde ",
+    [
+      "start"
+    ],
+    " · Inclui subagentes"
+  ],
+  "46112fd002da2ab2": "Uso da thread",
+  "5fd8e12b83f535c4": "Inclui os custos informados dos agentes delegados.",
+  "84059354257974b9": "O servidor deste ambiente não consegue informar o uso de uma única thread."
 }

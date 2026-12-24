@@ -40979,5 +40979,16 @@
       "total"
     ],
     " geladenen Dateien"
-  ]
+  ],
+  "178b8ab368ccdcb2": "Sitzungskosten",
+  "42f4f2c212b1c97c": [
+    "Seit ",
+    [
+      "start"
+    ],
+    " · Inklusive Subagents"
+  ],
+  "46112fd002da2ab2": "Thread-Nutzung",
+  "5fd8e12b83f535c4": "Enthält gemeldete Kosten delegierter Agents.",
+  "84059354257974b9": "Der Server dieser Umgebung kann keine Nutzung für einen einzelnen Thread melden."
 }

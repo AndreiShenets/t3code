@@ -150,6 +150,15 @@ import { OpenCode2ProviderCapabilities } from "../capabilities.ts";
 type EventOf<T extends OpenCodeEvent["type"]> = Extract<OpenCodeEvent, { readonly type: T }>;
 type Tokens = EventOf<"session.step.ended">["data"]["tokens"];
 
+const contextUsageOfStep = (tokens: Tokens, window: number | undefined) => ({
+  usedTokens: tokens.input + tokens.cache.read + tokens.cache.write + tokens.output,
+  ...(window === undefined ? {} : { maxTokens: window }),
+  inputTokens: tokens.input + tokens.cache.read + tokens.cache.write,
+  cachedInputTokens: tokens.cache.read,
+  outputTokens: tokens.output,
+  reasoningOutputTokens: tokens.reasoning,
+});
+
 interface TurnOwner {
   readonly appThread: OrchestrationV2AppThread;
   readonly threadId: OrchestrationV2AppThread["id"];
@@ -274,6 +283,8 @@ interface OpenBlock {
 interface ThreadState {
   readonly sessionId: string;
   providerThread: OrchestrationV2ProviderThread;
+  // Session totals do not measure context; hold cost until a step supplies occupancy.
+  pendingCost: number | undefined;
   publishedBackgroundWork?: boolean;
   sessionScopedBackground?: boolean;
   readonly scriptJobs: Set<string>;
@@ -1061,6 +1072,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
     ): ThreadState => ({
       sessionId,
       providerThread,
+      pendingCost: undefined,
       scriptJobs: new Set(),
       imageJobs: new Map(),
       goalRevision: 0,
@@ -1792,6 +1804,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       // The pre-compaction step would otherwise settle the turn as its newest usage.
       if (status === "completed") turn.lastStep = undefined;
       if (status === "completed" && state.providerThread.contextUsage !== null) {
+        state.pendingCost ??= state.providerThread.contextUsage?.cost?.amount;
         state.providerThread = {
           ...state.providerThread,
           contextUsage: null,
@@ -2502,7 +2515,10 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       child.subagent = subagent;
       child.sessionScopedBackground = false;
       child.model = info?.model ?? child.model;
-      child.providerThread = withReportedModel(providerThread, child.model);
+      child.providerThread = withReportedModel(
+        { ...providerThread, contextUsage: child.providerThread.contextUsage },
+        child.model,
+      );
       child.directory = call.state.directory;
       child.agent = info?.agent ?? call.agent ?? child.agent;
       child.rules = info?.permissions ?? child.rules;
@@ -3466,10 +3482,32 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             yield* startModelRefresh(directoryOf(turn.input.runtimePolicy.cwd));
           }
           // A long turn, like a subagent's only one, would otherwise show no context usage until it ends.
-          return yield* emitProviderTurn(turn, {
+          const usage = contextUsageOfStep(tokens, stepWindow);
+          const updatedAt = yield* DateTime.now;
+          const cost =
+            state.pendingCost === undefined
+              ? state.providerThread.contextUsage?.cost
+              : { amount: state.pendingCost, currency: "USD" };
+          state.pendingCost = undefined;
+          state.providerThread = {
+            ...state.providerThread,
+            contextUsage: {
+              ...usage,
+              compactsAutomatically: true,
+              ...(cost === undefined ? {} : { cost }),
+            },
+            updatedAt,
+          };
+          yield* emitProviderTurn(turn, {
             ...turn.providerTurn,
-            tokenUsage: stepTokenUsage(tokens, stepWindow, yield* DateTime.now),
+            tokenUsage: stepTokenUsage(tokens, stepWindow, updatedAt),
           });
+          yield* emit({
+            type: "provider_thread.updated",
+            driver,
+            providerThread: state.providerThread,
+          });
+          return;
         }
         case "session.retry.scheduled":
           return yield* updateRetry(state, turn, event.data, event.data.at - event.created);
@@ -3987,6 +4025,27 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       if (sessionId === undefined) return;
       const state = threads.get(sessionId);
       if (state === undefined) return;
+      if (event.type === "session.usage.updated") {
+        const contextUsage = state.providerThread.contextUsage;
+        if (contextUsage == null) {
+          state.pendingCost = event.data.cost;
+          return;
+        }
+        if (contextUsage.cost?.amount === event.data.cost) return;
+        state.providerThread = {
+          ...state.providerThread,
+          contextUsage: {
+            ...contextUsage,
+            cost: { amount: event.data.cost, currency: "USD" },
+          },
+          updatedAt: yield* DateTime.now,
+        };
+        return yield* emit({
+          type: "provider_thread.updated",
+          driver,
+          providerThread: state.providerThread,
+        });
+      }
       if (event.type === "rpc.opencode.goal.changed") {
         if (!supportsNativeGoals()) return;
         const goal = yield* decodeGoal(event.data["goal"]).pipe(Effect.result);
@@ -5708,6 +5767,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             providerSessionId: input.providerSessionId,
             nativeThreadRef: ref(created.id),
             nativeConversationHeadRef: null,
+            contextUsage: null,
             status: "idle",
             updatedAt: createdAt,
           };
@@ -5748,12 +5808,21 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           const providerThread: OrchestrationV2ProviderThread = {
             ...threadInput.providerThread,
             providerSessionId: input.providerSessionId,
+            ...(threadInput.providerThread.contextUsage == null
+              ? {}
+              : {
+                  contextUsage: {
+                    ...threadInput.providerThread.contextUsage,
+                    cost: { amount: native.cost, currency: "USD" },
+                  },
+                }),
             status: "idle",
             updatedAt: yield* DateTime.now,
           };
           const cwd = threadInput.runtimePolicy?.cwd;
           const loaded = threads.has(sessionId);
           const state = register(providerThread, native, cwd ?? native.location.directory);
+          state.pendingCost = providerThread.contextUsage == null ? native.cost : undefined;
           if (!loaded) {
             state.loadedAt = providerThread.updatedAt;
             latestLoads.set(sessionId, state.loadedAt);

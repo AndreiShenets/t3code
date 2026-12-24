@@ -926,6 +926,10 @@ export interface ProjectionStoreV2Shape {
     limit: number,
   ) => Effect.Effect<number, ProjectionStoreV2Error>;
   readonly getSubagentCount: (threadId: ThreadId) => Effect.Effect<number, ProjectionStoreV2Error>;
+  /** Native session ids of the thread and its subagent descendants, including archived ones. */
+  readonly listNativeSessionIds: (
+    threadId: ThreadId,
+  ) => Effect.Effect<ReadonlyArray<string>, ProjectionStoreV2Error>;
   readonly getRunCount: (threadId: ThreadId) => Effect.Effect<number, ProjectionStoreV2Error>;
   /** Child threads of the thread's app-owned tasks, in task order, without decoding the tasks. */
   readonly listAppOwnedChildThreadIds: (
@@ -2749,6 +2753,7 @@ export function threadShellFromProjection(
       projection.providerThreads,
       projection.thread.activeProviderThreadId,
     ),
+    subagentCostUsd: undefined,
     itemCount: activeLocalTurnItems(projection).length,
     visibleItemCount: projection.visibleTurnItems.length,
     createdAt: projection.thread.createdAt,
@@ -2932,6 +2937,7 @@ type ShellThreadState = {
   readonly runningSubagentCount: number;
   readonly providerInstanceHistory: OrchestrationV2ThreadShell["providerInstanceHistory"];
   readonly goal: OrchestrationV2ThreadShell["goal"];
+  readonly subagentCostUsd: OrchestrationV2ThreadShell["subagentCostUsd"];
   readonly itemCount: number;
   readonly updatedAt: OrchestrationV2ThreadProjection["updatedAt"];
 };
@@ -3032,6 +3038,7 @@ function shellFromState(input: {
       : {}),
     providerInstanceHistory: input.state.providerInstanceHistory,
     goal: input.state.goal,
+    subagentCostUsd: input.state.subagentCostUsd,
     itemCount: input.state.itemCount,
     visibleItemCount: input.visibleItemCount,
     createdAt: input.state.thread.createdAt,
@@ -10163,6 +10170,28 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         Effect.map((rows) => rows[0]?.count ?? 0),
         Effect.mapError(controlReadError(threadId)),
       );
+    const listNativeSessionIds: ProjectionStoreV2Shape["listNativeSessionIds"] = (threadId) =>
+      sql<{ readonly native_id: string | null }>`
+        WITH RECURSIVE children AS MATERIALIZED (
+          SELECT thread_id, json_extract(payload_json, '$.lineage.parentThreadId') AS parent_id
+          FROM orchestration_v2_projection_threads
+          WHERE json_extract(payload_json, '$.lineage.relationshipToParent') = 'subagent'
+        ), tree(thread_id) AS (
+          SELECT ${threadId}
+          UNION
+          SELECT children.thread_id FROM children JOIN tree ON children.parent_id = tree.thread_id
+        )
+        SELECT json_extract(payload_json, '$.nativeThreadRef.nativeId') AS native_id
+        FROM orchestration_v2_projection_provider_threads
+        WHERE thread_id IN (SELECT thread_id FROM tree)
+        UNION
+        SELECT json_extract(payload_json, '$.nativeThreadRef.nativeId') AS native_id
+        FROM orchestration_v2_projection_provider_turns
+        WHERE thread_id IN (SELECT thread_id FROM tree)
+      `.pipe(
+        Effect.map((rows) => rows.flatMap((row) => (row.native_id ? [row.native_id] : []))),
+        Effect.mapError(controlReadError(threadId)),
+      );
     const listAppOwnedChildThreadIds: ProjectionStoreV2Shape["listAppOwnedChildThreadIds"] = (
       threadId,
     ) =>
@@ -13460,6 +13489,34 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             WHERE thread_id IN (SELECT value FROM json_each(${encodeIdList(threadIds)}))
           `;
 
+    const selectSubagentCostRows = (threadIds: ReadonlyArray<ThreadId>) => sql<{
+      readonly thread_id: string;
+      readonly cost: number | null;
+    }>`
+      -- The child condition must match the partial index in persistence/Sqlite.ts. The unary plus
+      -- drops TEXT affinity, which would keep SQLite off that expression index.
+      WITH RECURSIVE tree(root_id, thread_id) AS (
+        SELECT value, value FROM json_each(${encodeIdList(threadIds)})
+        UNION
+        SELECT tree.root_id, child.thread_id
+        FROM tree
+        CROSS JOIN orchestration_v2_projection_threads child
+          ON json_extract(child.payload_json, '$.lineage.parentThreadId') = +tree.thread_id
+          AND CASE WHEN json_valid(child.payload_json)
+            THEN json_extract(child.payload_json, '$.lineage.relationshipToParent') = 'subagent'
+            ELSE 0 END
+      )
+      SELECT tree.root_id AS thread_id,
+        SUM(CASE WHEN json_extract(p.payload_json, '$.contextUsage.cost.currency') = 'USD'
+          THEN json_extract(p.payload_json, '$.contextUsage.cost.amount') END) AS cost
+      FROM tree
+      CROSS JOIN orchestration_v2_projection_threads child ON child.thread_id = tree.thread_id
+      LEFT JOIN orchestration_v2_projection_provider_threads p
+        ON p.provider_thread_id = json_extract(child.payload_json, '$.activeProviderThreadId')
+      WHERE tree.thread_id <> tree.root_id
+      GROUP BY tree.root_id
+    `;
+
     const selectShellPendingTurnItemRows = (
       threadIds?: ReadonlyArray<ThreadId>,
       activeRunIds: ReadonlyArray<string> = [],
@@ -13918,6 +13975,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       /* Runs once per shell row; the enclosing snapshot or thread read owns the span. */
       Effect.fnUntraced(function* (input: {
         readonly row: ShellThreadRow;
+        readonly subagentCosts: ReadonlyMap<string, number | null>;
         readonly itemCount: number;
         readonly providerThreadsByThreadId: ReadonlyMap<
           ThreadId,
@@ -14090,6 +14148,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             providerThreadsByThreadId.get(thread.id) ?? [],
             thread.activeProviderThreadId,
           ),
+          subagentCostUsd: input.subagentCosts.get(thread.id) ?? undefined,
           itemCount,
           updatedAt: thread.updatedAt,
         } satisfies ShellThreadState;
@@ -14156,6 +14215,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         shellItemCountRows: yield* selectShellItemCounts(threadIds),
         providerThreadRows: yield* selectShellProviderThreadRows(threadIds),
         pendingTurnItemRows: yield* selectShellPendingTurnItemRows(threadIds, activeRunIds),
+        subagentCostRows: yield* selectSubagentCostRows(threadIds),
       };
     });
 
@@ -14168,10 +14228,12 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         rows.shellItemCountRows.map((row) => [row.thread_id, row.item_count]),
       );
       const background = yield* pendingBackgroundDataByThreadId(rows);
+      const subagentCosts = new Map(rows.subagentCostRows.map((row) => [row.thread_id, row.cost]));
       const shells: Array<OrchestrationV2ThreadShell> = [];
       for (const row of rows.threadRows) {
         const state = yield* shellThreadStateFromRow({
           row,
+          subagentCosts,
           itemCount: itemCounts.get(row.thread_id) ?? 0,
           ...background,
         });
@@ -14460,6 +14522,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           shellThreadStateFromRow({
             row,
             // Awareness never consumes timeline counts or inherited fork history.
+            subagentCosts: new Map(),
             itemCount: 0,
             providerThreadsByThreadId,
             pendingTurnItemsByThreadId,
@@ -15027,6 +15090,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       getMessageCount: readOnReader(getMessageCount),
       getTranscriptByteFloor: readOnReader(getTranscriptByteFloor),
       getSubagentCount: readOnReader(getSubagentCount),
+      listNativeSessionIds: readOnReader(listNativeSessionIds),
       getRunCount: readOnReader(getRunCount),
       listAppOwnedChildThreadIds: readOnReader(listAppOwnedChildThreadIds),
       findAppOwnedTaskThreadId: readOnReader(findAppOwnedTaskThreadId),
