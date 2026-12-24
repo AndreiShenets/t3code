@@ -4,6 +4,7 @@ import type {
   PullRequestReaction,
   PullRequestReactionContent,
   PullRequestRef,
+  PullRequestCapabilities,
 } from "@t3tools/contracts/pullRequest";
 import { msg, useGT, useLocale, useMessages } from "gt-react";
 import { SmilePlusIcon } from "lucide-react";
@@ -33,11 +34,13 @@ const PILL_CLASS =
 export function ReactionBar({
   reactions,
   canReact,
+  reactionContents,
   onReact,
   className,
 }: {
   readonly reactions: ReadonlyArray<PullRequestReaction>;
   readonly canReact: boolean;
+  readonly reactionContents?: PullRequestCapabilities["reactionContents"] | undefined;
   readonly onReact: (content: PullRequestReactionContent, reacted: boolean) => Promise<boolean>;
   readonly className?: string | undefined;
 }) {
@@ -49,14 +52,18 @@ export function ReactionBar({
   const values = retainPendingPullRequestReactions(reactions, pending);
   if (values.size !== pending.size) setPending(values);
   const shown = applyPendingPullRequestReactions(reactions, values);
+  const allowed = PULL_REQUEST_REACTION_ORDER.filter(
+    (content) => reactionContents?.includes(content) ?? true,
+  );
 
   const toggle = async (content: PullRequestReactionContent, reacted: boolean) => {
+    if (!canReact || !allowed.includes(content)) return;
     const saved = await togglePullRequestReaction(content, reacted, onReact, setPending);
     if (saved) return;
     toastManager.add({ type: "error", title: messages(msg("The reaction could not be saved")) });
   };
 
-  if (shown.length === 0 && !canReact) return null;
+  if (shown.length === 0 && (!canReact || allowed.length === 0)) return null;
 
   return (
     <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-1", className)}>
@@ -70,7 +77,7 @@ export function ReactionBar({
               aria-label={gt({
                 context: "reaction button: reaction name and how many people used it",
               })`${{ reaction: pullRequestReactionName(reaction.content, messages) }}, ${{ count: reaction.count }}`}
-              disabled={!canReact}
+              disabled={!canReact || !allowed.includes(reaction.content)}
               className={cn(
                 PILL_CLASS,
                 reaction.viewerHasReacted
@@ -88,7 +95,7 @@ export function ReactionBar({
         </SharedTooltipTrigger>
       ))}
 
-      {canReact ? (
+      {canReact && allowed.length > 0 ? (
         <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
           <PopoverTrigger
             render={
@@ -106,7 +113,7 @@ export function ReactionBar({
           </PopoverTrigger>
           <PopoverPopup align="start" side="top" padding="compact">
             <div className="flex items-center gap-0.5">
-              {PULL_REQUEST_REACTION_ORDER.map((content) => {
+              {allowed.map((content) => {
                 const reacted =
                   shown.find((reaction) => reaction.content === content)?.viewerHasReacted ?? false;
                 return (
@@ -140,6 +147,7 @@ export function ReactionBar({
 export function PullRequestReactionBar({
   reactions,
   canReact,
+  capabilities,
   subjectId,
   environmentId,
   reference,
@@ -148,6 +156,7 @@ export function PullRequestReactionBar({
 }: {
   readonly reactions: ReadonlyArray<PullRequestReaction>;
   readonly canReact: boolean;
+  readonly capabilities?: PullRequestCapabilities | undefined;
   /** Omit to react to the pull request description. */
   readonly subjectId?: string | undefined;
   readonly environmentId: EnvironmentId;
@@ -161,7 +170,10 @@ export function PullRequestReactionBar({
   return (
     <ReactionBar
       reactions={reactions}
-      canReact={canReact}
+      canReact={
+        canReact && (subjectId !== undefined || capabilities?.descriptionReactions !== false)
+      }
+      reactionContents={capabilities?.reactionContents}
       className={className}
       onReact={async (content, reacted) => {
         const result = await setReaction({

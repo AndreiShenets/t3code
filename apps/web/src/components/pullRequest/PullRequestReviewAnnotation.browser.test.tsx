@@ -1,5 +1,8 @@
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import type { PullRequestReviewThread } from "@t3tools/contracts/pullRequest";
+import type {
+  PullRequestCapabilities,
+  PullRequestReviewThread,
+} from "@t3tools/contracts/pullRequest";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -25,6 +28,17 @@ const thread: PullRequestReviewThread = {
   ],
 };
 
+const capabilities: PullRequestCapabilities = {
+  diff: true,
+  comment: true,
+  search: false,
+  actions: [],
+  mergeMethods: [],
+  review: { inlineComment: false, reply: true, resolve: false, verdicts: [] },
+  reviewers: { request: false, listCandidates: false },
+  edit: { changeRequest: false, comment: false },
+};
+
 it("leaves IME keys in a review reply to the composition", async () => {
   const onReply = vi.fn(async () => true);
   await using screen = await render(
@@ -34,6 +48,7 @@ it("leaves IME keys in a review reply to the composition", async () => {
       canReply
       canResolve={false}
       canReact={false}
+      capabilities={capabilities}
       environmentId={EnvironmentId.make("environment")}
       reference={{ projectId: ProjectId.make("project"), repository: "owner/repo", number: 1 }}
       completionScope={null}
@@ -110,6 +125,7 @@ it("keeps the indentation of a reply that opens with indented code", async () =>
   await using screen = await render(
     <ReviewThreadCard
       thread={thread}
+      capabilities={capabilities}
       workspaceRoot="/workspace"
       canReply
       canResolve={false}
@@ -145,6 +161,7 @@ it("keeps a reply typed while the previous one was sending", async () => {
       canReply
       canResolve={false}
       canReact={false}
+      capabilities={capabilities}
       environmentId={EnvironmentId.make("environment")}
       reference={{ projectId: ProjectId.make("project"), repository: "owner/repo", number: 1 }}
       completionScope={null}
