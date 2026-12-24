@@ -1,7 +1,8 @@
 // oxlint-disable t3code/no-mock-soup-in-tests -- Renders the custom UI against stubbed usage state; browser tests have no in-memory app runtime.
 import { render } from "../../../test/render";
 import { RegistryContext } from "@effect/atom-react";
-import { EnvironmentId, USAGE_CONTRACT_VERSION, type UsageSummaryInput } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { USAGE_CONTRACT_VERSION, type UsageSummaryInput } from "@t3tools/contracts/usage";
 import { mergeUsage } from "@t3tools/shared/usageMerge";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

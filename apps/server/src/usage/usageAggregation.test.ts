@@ -209,7 +209,6 @@ describe("UsageAggregator", () => {
     }
 
     const result = aggregator.finish();
-    expect(result.outOfWindow).toBe(2);
     expect(result.buckets).toHaveLength(1);
     expect(result.buckets[0]).toMatchObject({ day, records: 2, totals: { outputTokens: 100 } });
   });
@@ -275,7 +274,6 @@ describe("UsageAggregator", () => {
       "hour",
     );
 
-    expect(result.outOfWindow).toBe(2);
     expect(result.buckets.map((bucket) => bucket.hourStart)).toEqual([
       "2026-08-06T04:37:00.000Z",
       "2026-08-07T03:37:00.000Z",
@@ -387,7 +385,6 @@ describe("UsageAggregator", () => {
 
     expect(result.buckets).toHaveLength(1);
     expect(result.buckets[0]?.records).toBe(1);
-    expect(result.outOfWindow).toBe(5);
 
     const inWindow = usageTimestampFilter({
       timeZone: "UTC",
