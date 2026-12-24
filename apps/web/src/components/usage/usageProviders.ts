@@ -1,6 +1,6 @@
-import type { UsageProviderKind } from "@t3tools/contracts";
-
-import { PROVIDER_DISPLAY_NAMES, ProviderDriverKind } from "@t3tools/contracts";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import { usageSeriesColor, usageSeriesLabel, type UsageSeries } from "@t3tools/shared/usageSeries";
 
 import type { UsageMetric } from "./usageShortcuts";

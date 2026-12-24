@@ -1,3 +1,4 @@
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import type { DailyTotals } from "@t3tools/shared/usageMerge";
 import { usageSeriesValue, type UsageSeries } from "@t3tools/shared/usageSeries";
 
