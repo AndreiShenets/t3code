@@ -5,6 +5,7 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -494,11 +495,11 @@ describe("openCodeUsageReader", () => {
       const instanceRoot = path.join(home, "instance");
       const dataHome = path.join(home, "xdg");
       const xdgRoot = path.join(dataHome, "opencode");
-      const alias = path.join(home, "default-alias");
+      const alias = symlinksSupported ? path.join(home, "default-alias") : defaultRoot;
       for (const root of [defaultRoot, instanceRoot, xdgRoot]) {
         yield* fileSystem.makeDirectory(root, { recursive: true });
       }
-      yield* fileSystem.symlink(defaultRoot, alias);
+      if (symlinksSupported) yield* fileSystem.symlink(defaultRoot, alias);
       const instances = [
         { id: "opencode", environment: {}, configured: false },
         {
