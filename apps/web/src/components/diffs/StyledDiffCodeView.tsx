@@ -15,10 +15,12 @@ import diffLineLabelsCss from "./diffLineLabels.css?inline";
 import { DiffTextSelection } from "./diffTextSelection";
 import styledDiffCodeViewCss from "./styledDiffCodeView.css?inline";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
+import { CENTERED_LAYOUT_UNSAFE_CSS } from "./centeredLayout";
 import { isScopedSelectAllEvent } from "../files/fileSurfaceChrome";
 import { isEditableOrSearchTarget } from "../files/sourceSelection";
 
-export const DIFF_VIEW_UNSAFE_CSS = diffThemeCss + "\n" + styledDiffCodeViewCss;
+export const DIFF_VIEW_UNSAFE_CSS =
+  diffThemeCss + "\n" + CENTERED_LAYOUT_UNSAFE_CSS + "\n" + styledDiffCodeViewCss;
 
 const codeViewCss = DIFF_VIEW_UNSAFE_CSS + "\n" + diffLineLabelsCss;
 

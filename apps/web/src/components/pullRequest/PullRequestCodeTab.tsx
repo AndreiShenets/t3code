@@ -125,6 +125,11 @@ import { useCodeViewScrollRestore } from "../diffs/useCodeViewScrollRestore";
 import { useHideTestFiles } from "../diffs/useHideTestFiles";
 import { diffFileTreeEntries } from "../diffs/diffFileTree.logic";
 import { StyledDiffCodeView } from "../diffs/StyledDiffCodeView";
+import {
+  CenteredLayoutFrame,
+  CenteredLayoutToggle,
+  hasCenteredDiff,
+} from "../diffs/centeredLayout";
 import { Button, InlineButton } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
@@ -1898,6 +1903,7 @@ function PullRequestCodeTab({
           >
             <TextWrapIcon className="size-3.5" />
           </SharedTooltipTrigger>
+          <CenteredLayoutToggle />
         </div>
         {fileKeys.length > 0 ? (
           <SharedTooltipTrigger
@@ -2200,25 +2206,31 @@ function PullRequestCodeTab({
           }}
         >
           {/* The viewer must own its scroll element to position virtual rows within it. */}
-          <StyledDiffCodeView<ReviewAnnotationGroup>
-            className="@container h-full overflow-auto [scrollbar-gutter:stable]"
-            containerRef={(node) => {
-              // Pierre sets tabIndex -1 on this root and forwards no data attributes.
-              node?.setAttribute("data-workspace-focus-default", "");
-              scrollerRef(node);
-            }}
-            viewerRef={attachCodeView}
-            onScroll={codeViewScroll.onScroll}
-            items={items}
-            selectedLines={selectedLines}
-            onSelectedLinesChange={setSelectedLines}
-            options={diffViewOptions}
-            renderCodeViewFooter={renderCodeViewFooter}
-            renderHeaderPrefix={renderHeaderPrefix}
-            renderHeaderMetadata={renderHeaderMetadata}
-            renderAnnotation={renderAnnotation}
-            unsafeCSSExtra={pullRequestCodeTabCss}
-          />
+          <CenteredLayoutFrame
+            className="h-full"
+            centerChangedFiles={diffLayout !== "split"}
+            resizable={hasCenteredDiff(items, diffLayout)}
+          >
+            <StyledDiffCodeView<ReviewAnnotationGroup>
+              className="@container h-full overflow-auto [scrollbar-gutter:stable]"
+              containerRef={(node) => {
+                // Pierre sets tabIndex -1 on this root and forwards no data attributes.
+                node?.setAttribute("data-workspace-focus-default", "");
+                scrollerRef(node);
+              }}
+              viewerRef={attachCodeView}
+              onScroll={codeViewScroll.onScroll}
+              items={items}
+              selectedLines={selectedLines}
+              onSelectedLinesChange={setSelectedLines}
+              options={diffViewOptions}
+              renderCodeViewFooter={renderCodeViewFooter}
+              renderHeaderPrefix={renderHeaderPrefix}
+              renderHeaderMetadata={renderHeaderMetadata}
+              renderAnnotation={renderAnnotation}
+              unsafeCSSExtra={pullRequestCodeTabCss}
+            />
+          </CenteredLayoutFrame>
         </div>
         {fileTreeOpen ? (
           <FileExplorerPane

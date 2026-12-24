@@ -40932,5 +40932,8 @@
       "upstream"
     ],
     " fork"
-  ]
+  ],
+  "244c14d1cb69f90c": "Disable centered layout",
+  "1d1cc404ba170f41": "Enable centered layout",
+  "fa12252564f14341": "Resize centered layout"
 }
