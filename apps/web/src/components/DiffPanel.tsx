@@ -2152,7 +2152,9 @@ export default function DiffPanel({
                           ? {
                               environmentId: activeThread.environmentId,
                               cwd:
-                                (selectedTurn ? activeRepositoryRoot : branchDiffPreview.data?.cwd) ??
+                                (selectedTurn
+                                  ? activeRepositoryRoot
+                                  : branchDiffPreview.data?.cwd) ??
                                 activeRepositoryRoot ??
                                 activeCwd,
                               mutationId: workspaceMutationId,

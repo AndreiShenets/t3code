@@ -1325,7 +1325,7 @@ export function ProviderInstanceCard({
           {runtimeFields}
           {instance.driver === "opencode" &&
           environmentId !== undefined &&
-          !readConfigString(instance.config, "serverUrl") ? (
+          !readProviderConfigText(instance.config, "serverUrl") ? (
             <OpenCodeCodexUsageSource
               config={instance.config}
               environmentId={environmentId}

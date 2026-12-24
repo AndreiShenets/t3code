@@ -1,6 +1,7 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { SelectedLineRange } from "@pierre/diffs";
-import type { PullRequestReviewPosition, ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { PullRequestReviewPosition } from "@t3tools/contracts/pullRequest";
 import { createStore } from "zustand/vanilla";
 
 import { useRightPanelStore, type PullRequestDetailTab } from "~/rightPanelStore";

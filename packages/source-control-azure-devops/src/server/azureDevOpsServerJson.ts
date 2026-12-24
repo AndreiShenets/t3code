@@ -3,7 +3,7 @@ import type {
   PullRequestComment,
   PullRequestReaction,
   PullRequestReviewThread,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import type {
   ProviderChangeRequest,
   ProviderChangeRequestActivity,

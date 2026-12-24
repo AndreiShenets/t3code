@@ -1,4 +1,4 @@
-import { UsageDay, type UsageSummaryInput } from "@t3tools/contracts";
+import { UsageDay, type UsageSummaryInput } from "@t3tools/contracts/usage";
 import { describe, expect, it } from "vite-plus/test";
 
 import { narrowUsageWindow } from "./usageRange";

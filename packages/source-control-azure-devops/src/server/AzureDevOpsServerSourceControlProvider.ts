@@ -1,10 +1,9 @@
+import { PositiveInt, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import {
   SourceControlProviderError,
   SourceControlProviderKind,
-  PositiveInt,
-  TrimmedNonEmptyString,
   type ChangeRequest,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sourceControl";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";

@@ -1,9 +1,6 @@
-import {
-  AuthOrchestrationOperateScope,
-  buildRemoteOpenUrl,
-  type EditorId,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { buildRemoteOpenUrl, type EditorId } from "@t3tools/contracts/editor";
 import { useMessages } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";

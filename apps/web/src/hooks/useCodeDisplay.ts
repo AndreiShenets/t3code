@@ -1,14 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
 import type {
-  EnvironmentId,
-  ProjectReadFileResult,
   PullRequestDiffFileContentsResult,
   PullRequestRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { workspaceRelativeFilePath } from "@t3tools/shared/path";
 import type { PostRenderPhase } from "@pierre/diffs";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import { releaseCodeWhitespace, renderCodeWhitespace } from "~/lib/codeWhitespace";
 import {

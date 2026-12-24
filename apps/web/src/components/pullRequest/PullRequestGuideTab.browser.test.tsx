@@ -169,6 +169,7 @@ it("leaves a non-Latin key to a shortcut configured on it", async () => {
       environmentId={EnvironmentId.make("environment")}
       reference={{ ...reference, number: 2 }}
       title="Test pull request"
+      headSha="head-1"
       workspaceRoot="/workspace"
       active
       getShortcutContext={() => ({ ...getShortcutContext(), rightPanelOpen: true })}

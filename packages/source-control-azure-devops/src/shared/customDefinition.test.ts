@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { secretSettingsFields } from "@t3tools/contracts";
+import { secretSettingsFields } from "@t3tools/contracts/settings";
 import { readSourceControlHostSettings } from "@t3tools/source-control-core/shared/definition";
 import { definition, settings } from "./customDefinition.ts";
 

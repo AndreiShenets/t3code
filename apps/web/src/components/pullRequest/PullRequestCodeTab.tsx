@@ -186,7 +186,7 @@ import { TooltipPath } from "../ui/tooltip";
 interface ReviewAnnotationGroup {
   readonly threads: ReadonlyArray<PullRequestReviewThread>;
   readonly pending: ReadonlyArray<PendingReviewComment>;
-  readonly draft: DraftAnchor | null;
+  readonly draft: PullRequestDraftAnchor | null;
   readonly image?: { readonly url: string; readonly path: string };
   readonly withheld?: { readonly path: string; readonly status: WithheldFileStatus };
 }
@@ -429,7 +429,7 @@ interface MutableAnnotationGroup {
   readonly line: number;
   readonly threads: PullRequestReviewThread[];
   readonly pending: PendingReviewComment[];
-  draft: DraftAnchor | null;
+  draft: PullRequestDraftAnchor | null;
 }
 
 // The viewer remounts a file's annotations when a refresh re-keys it, so draft text lives outside.
@@ -1140,8 +1140,6 @@ function PullRequestCodeTab({
       </div>
     );
 
-  const foldsAsViewed = (path: string) =>
-    filesViewedEnabled && isFileViewed(path) && !isFileViewedStale(path);
   const items: ReviewDiffItem[] = annotatedFiles.map(
     ({ fileKey, foldKey, path, fileDiff, annotations, annotationsVersion }) => {
       const group = foldGroup(path);

@@ -14,7 +14,6 @@ import type {
 import {
   type ServerProviderSlashCommand,
   isProviderWorkspaceSnapshotCurrent,
-  PROVIDER_DISPLAY_NAMES,
   type ServerProvider,
   isProviderAvailable,
 } from "@t3tools/contracts/server";

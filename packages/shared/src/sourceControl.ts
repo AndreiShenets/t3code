@@ -1,4 +1,4 @@
-import type { PullRequestActor } from "@t3tools/contracts";
+import type { PullRequestActor } from "@t3tools/contracts/pullRequest";
 
 export function getPullRequestActorName(
   actor: Pick<PullRequestActor, "login" | "name"> | null | undefined,
