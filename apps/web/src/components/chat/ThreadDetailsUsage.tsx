@@ -132,6 +132,7 @@ export function ThreadDetailsUsage({
     }));
     // Only native Claude windows use seven_day to distinguish the general allowance.
     const { driver, accountLabel } = group[0];
+    const sessionLimits = limits.filter(({ reading }) => reading.window.kind === "session");
     const weeklyLimits = limits.filter(
       ({ reading }) =>
         reading.window.kind === "weekly" &&
@@ -139,7 +140,7 @@ export function ThreadDetailsUsage({
           driver !== "claudeAgent" ||
           reading.window.id === "seven_day"),
     );
-    return { key, group, limits, weeklyLimits };
+    return { key, group, limits, sessionLimits, weeklyLimits };
   });
   const [saved, setCollapsed] = useLocalStorage(
     `t3code:thread-details:collapsed-limits:${JSON.stringify([environmentId, providerInstanceId])}`,
@@ -187,26 +188,52 @@ export function ThreadDetailsUsage({
             opensUsage
           />
         ) : null}
-        {groups.map(({ key, group, limits, weeklyLimits }) => {
+        {groups.map(({ key, group, limits, sessionLimits, weeklyLimits }) => {
           const { driver, accountLabel, window: first } = group[0];
           const pool = "members" in first ? first : null;
           const label =
             (driver === provider?.driver && !pool && provider?.displayName?.trim()) ||
             (driver ? (providerClients.get(driver)?.label ?? driver) : gt`Usage limits`);
           const count = pool?.columns.length ?? 1;
+          const [session] = sessionLimits;
           const [weekly] = weeklyLimits;
-          const summary = weekly ? [weekly] : limits.length > 3 ? limits.slice(0, 2) : limits;
-          const overflow = (weekly ? weeklyLimits : limits).length - summary.length;
+          const primary = session ?? weekly;
+          const primaryLimits = session ? sessionLimits : weeklyLimits;
+          const summary = primary ? [primary] : limits.length > 3 ? limits.slice(0, 2) : limits;
+          const overflow = (primary ? primaryLimits : limits).length - summary.length;
+          const weeklyBorder = session && weekly ? weekly.reading : null;
           return (
             <Collapsible
               key={key}
-              open={!(collapsed[key] ?? Boolean(weekly))}
+              open={!(collapsed[key] ?? Boolean(primary))}
               onOpenChange={(open) =>
                 setCollapsed((current) => ({ ...collapsedGroups(current), [key]: !open }))
               }
               className="col-span-3 min-w-0"
             >
               <CollapsibleTrigger render={<ThreadDetailsControl />} className="group/limits">
+                {weeklyBorder ? (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] group-aria-expanded/limits:hidden"
+                  >
+                    <span className="absolute inset-x-0 bottom-0 h-[2px] bg-muted-foreground/20">
+                      {weeklyBorder.displayed > 0 ? (
+                        <span
+                          className={cn(
+                            "block h-full",
+                            weeklyBorder.tone === "error"
+                              ? "bg-error"
+                              : weeklyBorder.tone === "warning"
+                                ? "bg-warning"
+                                : "bg-foreground/80",
+                          )}
+                          style={{ width: `${weeklyBorder.displayed}%` }}
+                        />
+                      ) : null}
+                    </span>
+                  </span>
+                ) : null}
                 {driver ? (
                   <ProviderInstanceIcon
                     driverKind={driver}
@@ -216,9 +243,9 @@ export function ThreadDetailsUsage({
                 ) : null}
                 <span className="flex min-w-0 items-baseline gap-1.5">
                   <span className="truncate">{label}</span>
-                  {weekly ? (
+                  {primary ? (
                     <span className="truncate text-xs font-normal text-muted-foreground group-aria-expanded/limits:hidden">
-                      {weekly.reading.window.label}
+                      {primary.reading.window.label}
                     </span>
                   ) : null}
                   {accountLabel ? (
@@ -243,12 +270,12 @@ export function ThreadDetailsUsage({
                   <span
                     className={cn(
                       "flex items-center text-xs tabular-nums group-aria-expanded/limits:hidden",
-                      weekly ? "gap-1.5" : "gap-3",
+                      primary ? "gap-1.5" : "gap-3",
                     )}
                   >
                     {summary.map(({ key, reading: { window, displayed, tone } }) => (
                       <span key={key} className={limitValueColor(tone)}>
-                        {!weekly && <span className="sr-only">{window.label} </span>}
+                        {!primary && <span className="sr-only">{window.label} </span>}
                         {displayed}%
                       </span>
                     ))}
@@ -260,6 +287,9 @@ export function ThreadDetailsUsage({
                     {showUsed
                       ? gt({ context: "consumed usage" })`Used`
                       : gt({ context: "remaining usage" })`Left`}
+                    {weeklyBorder
+                      ? `, ${weeklyBorder.window.label} ${weeklyBorder.displayed}%`
+                      : null}
                   </span>
                   <ChevronDownIcon
                     aria-hidden
