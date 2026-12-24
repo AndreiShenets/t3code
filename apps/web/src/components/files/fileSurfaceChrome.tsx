@@ -14,6 +14,7 @@ import { Spinner } from "~/components/ui/spinner";
 import { Button } from "~/components/ui/button";
 import { Toggle } from "~/components/ui/toggle";
 import { CENTERED_LAYOUT_UNSAFE_CSS } from "~/components/diffs/centeredLayout";
+import { CODE_WHITESPACE_UNSAFE_CSS } from "~/lib/codeWhitespace";
 import diffThemeCss from "~/lib/diffTheme.css?inline";
 import fileLinkRevealCss from "./fileLinkReveal.css?inline";
 import { isElementOfAnyWindow } from "~/lib/ownerWindow";
@@ -26,7 +27,13 @@ export const FILE_SURFACE_SUBHEADER_CLASS =
 export const FILE_LINK_REVEAL_ATTRIBUTE = "data-file-link-reveal";
 
 export const FILE_LINK_REVEAL_UNSAFE_CSS =
-  diffThemeCss + "\n" + CENTERED_LAYOUT_UNSAFE_CSS + "\n" + fileLinkRevealCss;
+  diffThemeCss +
+  "\n" +
+  CENTERED_LAYOUT_UNSAFE_CSS +
+  "\n" +
+  CODE_WHITESPACE_UNSAFE_CSS +
+  "\n" +
+  fileLinkRevealCss;
 
 export function FileSurfaceAction(props: {
   readonly label: string;

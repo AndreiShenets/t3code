@@ -4,13 +4,14 @@ import type {
   FileDiffMetadata,
   SelectedLineRange,
 } from "@pierre/diffs";
-import { FileDiff } from "@pierre/diffs/react";
+import { FileDiff, type FileDiffOptions } from "@pierre/diffs/react";
 import type { PullRequestReviewPosition } from "@t3tools/contracts/pullRequest";
 import type { PullRequestReviewGuideExcerpt } from "@t3tools/contracts/pullRequestReviewGuide";
 import { ArrowUpRightIcon } from "lucide-react";
 import { type M, useMessages, T, useGT, Var, plural, part } from "gt-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 
+import { useCodeDisplay } from "~/hooks/useCodeDisplay";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 import {
   getRenderablePatch,
@@ -40,7 +41,7 @@ import type { PullRequestCompletionScope } from "../PullRequestMarkdownTextarea"
 import { excerptLoader } from "./GuideExcerpt.logic";
 import { GuideNoteMarker } from "./GuideNotes";
 import guideExcerptCss from "./guideExcerpt.css?inline";
-import { GuideProse } from "./GuideProse";
+import { GuideProse, GuideProseContext } from "./GuideProse";
 import { guideDiffSnapshot } from "./useGuideDiffFiles";
 
 const EXCERPT_UNSAFE_CSS = DIFF_VIEW_UNSAFE_CSS + "\n" + guideExcerptCss;
@@ -195,6 +196,8 @@ function ExcerptDiff({
   const m = useMessages();
   const resolvedTheme = useRenderedAppearance();
   const diffThemeName = useDiffThemeName(resolvedTheme);
+  const workspace = useContext(GuideProseContext);
+  const { onPostRender: onCodePostRender } = useCodeDisplay(workspace, [excerpt.path]);
   const loadExcerptFiles = excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
 
   const annotations = (() => {
@@ -251,7 +254,7 @@ function ExcerptDiff({
   const gt = useGT();
   const interactive = commenting !== null && draft === null;
 
-  const options = {
+  const options: FileDiffOptions<ExcerptAnnotation, undefined> = {
     diffStyle: "unified" as const,
     lineDiffType: "none" as const,
     overflow: "scroll" as const,
@@ -259,6 +262,7 @@ function ExcerptDiff({
     themeType: resolvedTheme,
     preferredHighlighter: PREFERRED_HIGHLIGHTER,
     unsafeCSS: EXCERPT_UNSAFE_CSS,
+    onPostRender: (container, _instance, phase) => onCodePostRender(container, excerpt.path, phase),
     enableGutterUtility: interactive,
     enableLineSelection: interactive,
     onGutterUtilityClick: (range: SelectedLineRange | null) => beginComment(range),

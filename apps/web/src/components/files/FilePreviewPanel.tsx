@@ -43,6 +43,7 @@ import {
 } from "@pierre/diffs";
 import {
   Editor,
+  EditStateManager,
   type EditorChangeEvent,
   type EditorFactory,
   type EditorOptions,
@@ -64,9 +65,11 @@ import {
   useContext,
   useEffect,
   useEffectEvent,
+  useId,
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -85,6 +88,9 @@ import { useClientSettings } from "~/hooks/useSettings";
 import { useTheme } from "~/hooks/useTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { getLocalStorageItem, setLocalStorageItem, useLocalStorage } from "~/hooks/useLocalStorage";
+import { renderCodeDisplay, useCodeDisplay } from "~/hooks/useCodeDisplay";
+import { DEFAULT_CODE_TAB_SIZE } from "~/lib/editorConfig";
+import { useEditorTabSize } from "./useEditorTabSize";
 import { useDiffThemeName } from "~/lib/diffRendering";
 import { observeResize } from "~/lib/observeResize";
 import { useOwnerWindow } from "~/lib/ownerWindow";
@@ -1047,6 +1053,7 @@ interface EditableFileSurfaceProps {
   resolvedTheme: "light" | "dark";
   revealRequestId: number;
   wordWrap: boolean;
+  workspaceMutationId?: string | null;
   onPostRender: FilePostRender;
   onPendingChange: (relativePath: string, pending: boolean) => void;
   onEditorChange: (editor: FileEditor | null) => void;
@@ -1067,6 +1074,7 @@ export function EditableFileSurface({
   resolvedTheme,
   revealRequestId,
   wordWrap,
+  workspaceMutationId = null,
   onPostRender,
   onPendingChange,
   onEditorChange,
@@ -1074,6 +1082,11 @@ export function EditableFileSurface({
   const diffThemeName = useDiffThemeName(resolvedTheme);
   const view = useOwnerWindow();
   const gt = useGT();
+  const { tabSizes, showWhitespace } = useCodeDisplay(
+    { environmentId, cwd, mutationId: workspaceMutationId },
+    [relativePath],
+  );
+  const editorHasFocus = useRef(false);
   const messages = useMessages();
   const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
   const removeReviewComment = useComposerDraftStore((store) => store.removeReviewComment);
@@ -1108,9 +1121,12 @@ export function EditableFileSurface({
   const [externalFile, setExternalFile] = useState(() =>
     editableFileContents(environmentId, cwd, relativePath, contents),
   );
+  const surfaceId = useId();
+  const [sourceVersion, setSourceVersion] = useState(0);
   const [editedContents, setEditedContents] = useState<string | null>(null);
   if (contents !== (editedContents ?? externalFile.contents)) {
     setExternalFile(editableFileContents(environmentId, cwd, relativePath, contents));
+    setSourceVersion(sourceVersion + 1);
     setEditedContents(null);
     // A reload from disk can remove the line a comment draft sits on; the draft would stay
     // hidden yet keep line selection and the comment button off for the whole file.
@@ -1136,13 +1152,35 @@ export function EditableFileSurface({
       );
     }
   }
+  const { tabSize, ...compositionHandlers } = useEditorTabSize(
+    tabSizes.get(relativePath) ?? DEFAULT_CODE_TAB_SIZE,
+    sourceVersion,
+  );
+  // Pierre caches tab metrics for an editor's lifetime. Retain the draft across
+  // width-only remounts, but never restore it over an external file replacement.
+  const editStateKey = `${surfaceId}:${sourceVersion}`;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Release Pierre's external edit-state cache when its file surface or source version leaves.
+  useEffect(
+    () => () => {
+      EditStateManager.clear("file", editStateKey);
+    },
+    [editStateKey],
+  );
   const { ready: editable, onPostRender: onEditablePostRender } =
     useEditableAfterHighlight(externalFile);
   const editorRef = useRef<FileEditor | null>(null);
   const editorOptions: EditorOptions<"file", FileCommentAnnotationGroup, undefined> = {
+    ownsVerticalViewport: true,
     onAttach: (editor) => {
       editorRef.current = editor;
       onEditorChange(editor);
+      if (editorHasFocus.current) editor.focus({ preventScroll: true });
+    },
+    onFocus: () => {
+      editorHasFocus.current = true;
+    },
+    onBlur: () => {
+      editorHasFocus.current = false;
     },
     onComplete: () => {
       editorRef.current = null;
@@ -1389,6 +1427,7 @@ export function EditableFileSurface({
 
   const noteLongLines = useLongLineNotes();
   const handlePostRender: FilePostRender = (fileContainer, instance, phase) => {
+    renderCodeDisplay(fileContainer, phase, tabSize, showWhitespace);
     noteLongLines(fileContainer);
     onPostRender(fileContainer, instance, phase);
     onEditablePostRender(instance.file, phase);
@@ -1408,7 +1447,7 @@ export function EditableFileSurface({
 
   return (
     <EditProvider createEditor={createFileEditor}>
-      <div ref={setSurfaceElement} className="flex min-h-0 flex-1">
+      <div ref={setSurfaceElement} className="flex min-h-0 flex-1" {...compositionHandlers}>
         <CenteredLayoutFrame className="flex min-h-0 min-w-0 flex-1">
           <Virtualizer
             className="file-preview-virtualizer min-h-0 flex-1 overflow-auto"
@@ -1418,6 +1457,9 @@ export function EditableFileSurface({
             }}
           >
             <File<FileCommentAnnotationGroup>
+              key={`${editStateKey}:${tabSize}`}
+              editStateKey={editStateKey}
+              style={{ "--diffs-tab-size": tabSize } as CSSProperties}
               file={externalFile}
               edit={editable}
               editorOptions={editorOptions}
@@ -1520,6 +1562,7 @@ function RenderedMarkdownSurface({
   | "revealLine"
   | "revealRequestId"
   | "wordWrap"
+  | "workspaceMutationId"
   | "onPostRender"
   | "onEditorChange"
 > & {
@@ -2433,6 +2476,7 @@ function FilePreviewPanelContent({
               <WorkspaceSourcePreview
                 key={`${threadRef.threadId}:${relativePath}`}
                 cwd={cwd}
+                workspace={{ environmentId, cwd, mutationId: workspaceMutationId }}
                 name={relativePath}
                 text={file.data.contents}
                 onPostRender={fileLineReveal("codeView")}
@@ -2452,6 +2496,7 @@ function FilePreviewPanelContent({
                   resolvedTheme={resolvedTheme}
                   revealRequestId={revealRequestId}
                   wordWrap={wordWrap}
+                  workspaceMutationId={workspaceMutationId}
                   onPostRender={fileLineReveal("virtualizer")}
                   onPendingChange={handlePendingChange}
                   onEditorChange={handleEditorChangeStable}

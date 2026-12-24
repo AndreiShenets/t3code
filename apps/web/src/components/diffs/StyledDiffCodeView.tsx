@@ -10,6 +10,9 @@ import {
 import { useGT } from "gt-react";
 import { type Ref, useEffect, useState } from "react";
 
+import { useCodeDisplay, type CodeDisplayWorkspace } from "~/hooks/useCodeDisplay";
+import { CODE_WHITESPACE_UNSAFE_CSS } from "~/lib/codeWhitespace";
+import { resolveFileDiffPath } from "~/lib/diffRendering";
 import diffThemeCss from "~/lib/diffTheme.css?inline";
 import diffLineLabelsCss from "./diffLineLabels.css?inline";
 import { DiffTextSelection } from "./diffTextSelection";
@@ -20,7 +23,13 @@ import { isScopedSelectAllEvent } from "../files/fileSurfaceChrome";
 import { isEditableOrSearchTarget } from "../files/sourceSelection";
 
 export const DIFF_VIEW_UNSAFE_CSS =
-  diffThemeCss + "\n" + CENTERED_LAYOUT_UNSAFE_CSS + "\n" + styledDiffCodeViewCss;
+  diffThemeCss +
+  "\n" +
+  CENTERED_LAYOUT_UNSAFE_CSS +
+  "\n" +
+  CODE_WHITESPACE_UNSAFE_CSS +
+  "\n" +
+  styledDiffCodeViewCss;
 
 const codeViewCss = DIFF_VIEW_UNSAFE_CSS + "\n" + diffLineLabelsCss;
 
@@ -65,6 +74,7 @@ type StyledDiffCodeViewProps<LAnnotation> = (
 ) & {
   readonly options?: StyledDiffCodeViewOptions<LAnnotation>;
   readonly viewerRef?: Ref<CodeViewHandle<LAnnotation, undefined>>;
+  readonly workspace?: CodeDisplayWorkspace | null;
   readonly unsafeCSSExtra?: string;
 };
 
@@ -73,17 +83,39 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   viewerRef,
   className,
   unsafeCSSExtra,
+  workspace,
   ...props
 }: StyledDiffCodeViewProps<LAnnotation>) {
+  const { onPostRender: onCodePostRender } = useCodeDisplay(
+    workspace,
+    (props.items ?? props.initialItems ?? [])
+      .filter((item) => !item.collapsed)
+      .map((item) => (item.type === "diff" ? resolveFileDiffPath(item.fileDiff) : item.file.name)),
+  );
   const gt = useGT();
   const removed = gt({ context: "diff line, read by screen readers" })`Removed`;
   const added = gt({ context: "diff line, read by screen readers" })`Added`;
   const noteLongLines = useLongLineNotes({ "change-deletion": removed, "change-addition": added });
-  // Typed once for files and once for diffs, and a wrapper is called with either.
-  const onPostRender = options?.onPostRender as ((...args: unknown[]) => unknown) | undefined;
   const [selection] = useState(() => new DiffTextSelection<LAnnotation>());
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the document listeners a press added
   useEffect(() => () => selection.stop(), [selection]);
+  const onPostRender: NonNullable<
+    NonNullable<CodeViewProps<LAnnotation, undefined>["options"]>["onPostRender"]
+  > = (container, instance, phase, context) => {
+    noteLongLines(container);
+    if ("fileDiff" in instance) selection.onPostRender(container, instance, phase);
+    const { item } = context;
+    onCodePostRender(
+      container,
+      item.type === "diff" ? resolveFileDiffPath(item.fileDiff) : item.file.name,
+      phase,
+    );
+    if (context.type === "diff") {
+      options?.onPostRender?.(container, context.instance, phase, context);
+    } else {
+      options?.onPostRender?.(container, context.instance, phase, context);
+    }
+  };
   return (
     <div
       className="contents"
@@ -109,11 +141,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
           }
           options={{
             ...options,
-            onPostRender: (container, instance, phase) => {
-              noteLongLines(container);
-              if ("fileDiff" in instance) selection.onPostRender(container, instance, phase);
-              return onPostRender?.(container, instance, phase);
-            },
+            onPostRender,
             unsafeCSS: unsafeCSSExtra ? codeViewCss + "\n" + unsafeCSSExtra : codeViewCss,
             itemMetrics: {
               diffHeaderHeight: 32,
