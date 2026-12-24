@@ -1940,6 +1940,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             sessionInfo({ permissions: supervisedRules }),
           ),
           ...openRequests(),
+          ...activeSeq(),
           ...withInstructions([
             ...req("agent.list", "<any>", agentList),
             ...req("session.update", {
