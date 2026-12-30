@@ -1097,8 +1097,6 @@ function PullRequestCodeTab({
       </div>
     );
 
-  const foldsAsViewed = (path: string) =>
-    filesViewedEnabled && isFileViewed(path) && !isFileViewedStale(path);
   const items: ReviewDiffItem[] = annotatedFiles.map(
     ({ fileKey, foldKey, path, fileDiff, annotations, annotationsVersion }) => {
       const group = foldGroup(path);

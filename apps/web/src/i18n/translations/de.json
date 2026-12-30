@@ -13486,7 +13486,7 @@
   "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
   "19b63b33f06a34ff": "Geprüfte Dateien anzeigen",
   "bdc035394c3b5ecb": "Die aktuellen Filter blenden alle Dateien aus.",
-  "e47903014878f2e5": [["count", "plural", {"one": [["count"], " geprüfte Datei ausgeblendet"], "other": [["count"], " geprüfte Dateien ausgeblendet"]}]],
+  "e47903014878f2e5": [["count", "plural", { "one": [["count"], " geprüfte Datei ausgeblendet"], "other": [["count"], " geprüfte Dateien ausgeblendet"] }]],
   "f61c4a12d3c5db17": "Geprüfte Dateien ausblenden",
   "679d363a6d7ea46a": "Basisordner",
   "eff7084a512aa140": ["„Projekt hinzufügen“ startet in diesem Ordner. Leer lassen für ", ["path"], "."],

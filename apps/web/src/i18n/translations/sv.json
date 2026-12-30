@@ -12978,7 +12978,7 @@
   "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
   "19b63b33f06a34ff": "Visa granskade filer",
   "bdc035394c3b5ecb": "De aktuella filtren döljer alla filer.",
-  "e47903014878f2e5": [["count", "plural", {"one": [["count"], " granskad fil dold"], "other": [["count"], " granskade filer dolda"]}]],
+  "e47903014878f2e5": [["count", "plural", { "one": [["count"], " granskad fil dold"], "other": [["count"], " granskade filer dolda"] }]],
   "f61c4a12d3c5db17": "Dölj granskade filer",
   "679d363a6d7ea46a": "Basmapp",
   "eff7084a512aa140": ["Lägg till projekt börjar i den här mappen. Lämna tomt för att använda ", ["path"], "."],

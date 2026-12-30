@@ -13291,7 +13291,7 @@
   "5effc6199cade99e": ["Les liens d’autres machines cessent de fonctionner : ", ["machines"], "."],
   "19b63b33f06a34ff": "Afficher les fichiers examinés",
   "bdc035394c3b5ecb": "Les filtres actuels masquent tous les fichiers.",
-  "e47903014878f2e5": [["count", "plural", {"one": [["count"], " fichier examiné masqué"], "other": [["count"], " fichiers examinés masqués"]}]],
+  "e47903014878f2e5": [["count", "plural", { "one": [["count"], " fichier examiné masqué"], "other": [["count"], " fichiers examinés masqués"] }]],
   "f61c4a12d3c5db17": "Masquer les fichiers examinés",
   "679d363a6d7ea46a": "Dossier de base",
   "eff7084a512aa140": ["Ajouter un projet s’ouvre dans ce dossier. Laissez vide pour utiliser ", ["path"], "."],

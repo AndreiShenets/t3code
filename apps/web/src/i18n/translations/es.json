@@ -13238,7 +13238,7 @@
   "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
   "19b63b33f06a34ff": "Mostrar archivos revisados",
   "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
-  "e47903014878f2e5": [["count", "plural", {"one": [["count"], " archivo revisado oculto"], "other": [["count"], " archivos revisados ocultos"]}]],
+  "e47903014878f2e5": [["count", "plural", { "one": [["count"], " archivo revisado oculto"], "other": [["count"], " archivos revisados ocultos"] }]],
   "f61c4a12d3c5db17": "Ocultar archivos revisados",
   "679d363a6d7ea46a": "Carpeta base",
   "eff7084a512aa140": ["Añadir proyecto empieza en esta carpeta. Déjalo vacío para usar ", ["path"], "."],

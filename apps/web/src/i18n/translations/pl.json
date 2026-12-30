@@ -14105,7 +14105,7 @@
   "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
   "19b63b33f06a34ff": "Show reviewed files",
   "bdc035394c3b5ecb": "All files are hidden by the current filters.",
-  "e47903014878f2e5": [["count", "plural", {"one": [["count"], " reviewed file hidden"], "other": [["count"], " reviewed files hidden"]}]],
+  "e47903014878f2e5": [["count", "plural", { "one": [["count"], " reviewed file hidden"], "other": [["count"], " reviewed files hidden"] }]],
   "f61c4a12d3c5db17": "Hide reviewed files",
   "679d363a6d7ea46a": "Folder bazowy",
   "eff7084a512aa140": ["Dodawanie projektu zaczyna się w tym folderze. Zostaw puste, aby użyć ", ["path"], "."],
