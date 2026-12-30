@@ -3,6 +3,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./shared/customDefinition": "./src/shared/customDefinition.ts",
+    "./server/customDriver": "./src/server/customDriver.ts",
+    "./server/AzureDevOpsServerClient": "./src/server/AzureDevOpsServerClient.ts",
+    "./server/AzureDevOpsServerPullRequestProvider": "./src/server/AzureDevOpsServerPullRequestProvider.ts",
+    "./server/AzureDevOpsServerSourceControlProvider": "./src/server/AzureDevOpsServerSourceControlProvider.ts",
     "./shared/definition": "./src/shared/definition.ts",
     "./server/driver": "./src/server/driver.ts"
   },
