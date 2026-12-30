@@ -1759,6 +1759,7 @@ export default function ChatView(props: ChatViewProps) {
     providerEnvironmentId,
     threadKey: routeThreadKey,
     panelKey: usageLimitsKey,
+    cwd: activeThread?.worktreePath ?? draftThread?.worktreePath ?? activeProject?.workspaceRoot,
     providerInstanceId: activeProviderInstanceId,
     model: activeUsageModel,
     providerDriver: activeProviderStatus?.driver ?? null,

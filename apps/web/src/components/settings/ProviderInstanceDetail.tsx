@@ -13,6 +13,7 @@ import {
   canManageProviderAccount,
   managedInstanceLocks,
   managedProviderEnableDenial,
+  readProviderConfigText,
   withGenericProviderEnvironment,
   withProviderAccentColor,
   withProviderConfig,
@@ -71,6 +72,7 @@ import {
   settleCustomModelSave,
 } from "./customModelSaves.logic";
 import { InlineCodeText } from "./InlineCodeText";
+import { OpenCodeCodexUsageSource } from "./OpenCodeCodexUsageSource";
 import { ProviderAccentColorPicker } from "./ProviderAccentColorPicker";
 import {
   ProviderSignInKeyRow,
@@ -671,6 +673,16 @@ export function ProviderInstanceDetail({
               }
             />
           ))}
+        {instance.driver === "opencode" && !readProviderConfigText(instance.config, "serverUrl") ? (
+          <OpenCodeCodexUsageSource
+            config={instance.config}
+            environmentId={environmentId}
+            managedReason={
+              instanceLocks?.configKeys.has("codexUsageSource") ? instanceLocks.reason : undefined
+            }
+            onChange={(config) => void onUpdate(withProviderConfig(instance, config))}
+          />
+        ) : null}
         <div inert={instanceLocks?.wholeEnvironment}>
           {instanceLocks?.wholeEnvironment ? (
             <div className="px-3 pt-3 sm:px-4">

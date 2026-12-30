@@ -7,6 +7,9 @@ import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchem
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { VcsRef } from "@t3tools/contracts/git";
 import { ThreadIssueLink } from "@t3tools/contracts/issue";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -18,6 +21,10 @@ import { page } from "vite-plus/test/browser";
 const decodeIssueLink = Schema.decodeUnknownSync(ThreadIssueLink);
 const SCRATCH_ROOT = "/home/user/.t3/scratch";
 
+vi.mock(import("~/hooks/useNowMinute"), () => ({
+  useNowMinute: () => "2026-11-26T10:13",
+}));
+
 const state = vi.hoisted(() => ({
   workspaceRoot: "",
   folder: "",
@@ -25,6 +32,7 @@ const state = vi.hoisted(() => ({
   issues: [] as unknown[],
   configLoaded: true,
   configAtom: null as unknown,
+  providersAtom: null as unknown,
   hasServerThread: true,
   statusAtom: null as unknown,
   refsAtom: null as unknown,
@@ -127,6 +135,8 @@ vi.mock(import("~/state/server"), async (importOriginal) => {
     serverEnvironment: {
       ...actual.serverEnvironment,
       configValueAtom: (() => state.configAtom) as never,
+      providersValueAtom: ((environmentId: EnvironmentId) =>
+        state.providersAtom ?? actual.serverEnvironment.providersValueAtom(environmentId)) as never,
     },
   };
 });
@@ -216,6 +226,7 @@ vi.mock(import("~/state/vcs"), async (importOriginal) => {
 });
 
 import { render } from "../../../test/render";
+import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { useRightPanelStore } from "../../rightPanelStore";
@@ -223,6 +234,7 @@ import { GitActionsControl } from "../GitActionsControl";
 import { PopoverCreateHandle } from "../ui/popover";
 import { toastManager } from "../ui/toast";
 import { ChatCanvasContext } from "./ChatCanvasContext";
+import type { ThreadDetailsUsageInput } from "./ThreadDetailsUsage";
 import { resolveChatCanvasLayout } from "./chatCanvasLayout";
 import { ThreadDetailsPanel } from "./ThreadDetailsPanel";
 import { ThreadDetailsContext } from "./ThreadDetailsUsage";
@@ -246,6 +258,7 @@ function setup(input: {
   draftId?: DraftId;
 }) {
   state.configLoaded = input.configLoaded ?? true;
+  state.providersAtom = null;
   if (state.configAtom === null) {
     state.configAtom = Atom.make<unknown>(undefined);
   }
@@ -333,6 +346,7 @@ function Panel({
   forceNewWorktree = false,
   onMachines = false,
   withScripts = false,
+  usage,
 }: {
   fixture: ReturnType<typeof setup>;
   draftId?: DraftId;
@@ -344,6 +358,7 @@ function Panel({
   forceNewWorktree?: boolean;
   onMachines?: boolean;
   withScripts?: boolean;
+  usage?: ThreadDetailsUsageInput;
 }) {
   const noop = () => {};
   const scriptResult = async () => ({ ok: true }) as never;
@@ -401,13 +416,75 @@ function Panel({
           onAddProjectScript={scriptResult}
           onUpdateProjectScript={scriptResult}
           onDeleteProjectScript={scriptResult}
-          usage={{} as never}
+          usage={usage ?? ({} as never)}
           taskList={null}
         />
       </ChatCanvasContext>
     </RegistryContext.Provider>
   );
 }
+
+it.each(["acpRegistry", "opencode"] as const)(
+  "shows the Copilot credit meter on %s threads",
+  async (driver) => {
+    using fixture = setup({ workspaceRoot: SCRATCH_ROOT, folder: SCRATCH_ROOT });
+    const checkedAt = "2026-11-26T10:13:00.000Z";
+    const label = "Copilot: 54,450 / 110,000 AI credits";
+    const limits = {
+      checkedAt,
+      windows: [{ id: "github-copilot-monthly", kind: "monthly", label, usedPercent: 49.5 }],
+    } as const;
+    const instanceId = ProviderInstanceId.make(driver);
+    const provider: ServerProvider = {
+      instanceId,
+      driver: ProviderDriverKind.make(driver),
+      enabled: true,
+      installed: true,
+      version: null,
+      status: "ready",
+      auth: { status: "authenticated" },
+      checkedAt,
+      models: [],
+      skills: [],
+      slashCommands: [],
+      ...(driver === "acpRegistry"
+        ? { usageLimits: limits }
+        : {
+            workspaceSnapshots: [
+              {
+                cwd: SCRATCH_ROOT,
+                checkedAt,
+                skills: [],
+                slashCommands: [],
+                copilotUsageLimits: { "github-copilot": limits },
+              },
+            ],
+          }),
+    };
+    state.providersAtom = Atom.make([provider]);
+    const previous = getClientSettings();
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      threadDetailsItems: { usage: true },
+    });
+    try {
+      await using _screen = await render(
+        <Panel
+          fixture={fixture}
+          usage={{
+            model: driver === "opencode" ? "github-copilot/gpt-5" : "gpt-5",
+            providerInstanceId: instanceId,
+            contextWindow: null,
+            sources: [],
+          }}
+        />,
+      );
+      await expect.element(page.getByRole("link", { name: `${label}: 51% left` })).toBeVisible();
+    } finally {
+      __setClientSettingsForTests(previous);
+    }
+  },
+);
 
 it("updates the draft base branch instead of checking out a previous worktree when forceNewWorktree is set", async () => {
   const worktreePath = "/work/repo/.t3/worktrees/prev";

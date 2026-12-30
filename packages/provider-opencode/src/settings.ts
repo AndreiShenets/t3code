@@ -1,6 +1,7 @@
 // Shared with the client settings form; keep schema code browser-safe.
 import { TrimmedString } from "@t3tools/contracts/baseSchemas";
 import { CustomModelSetting } from "@t3tools/contracts/model";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   makeBinaryPathSetting,
   makeProviderSettingsSchema,
@@ -49,6 +50,9 @@ export const OpenCodeSettings = makeProviderSettingsSchema(
           clearWhenEmpty: "omit",
         },
       }),
+    ),
+    codexUsageSource: Schema.optionalKey(Schema.NullOr(ProviderInstanceId)).pipe(
+      Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
     customModels: Schema.Array(CustomModelSetting).pipe(
       Schema.withDecodingDefault(Effect.succeed([])),

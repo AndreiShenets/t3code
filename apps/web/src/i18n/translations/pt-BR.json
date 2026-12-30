@@ -13190,6 +13190,7 @@
   "7411bdeb7cecff5d": ["Desconectar todos os outros clientes em ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
   "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
+  "4dcf5b7296eaadf5": "Fonte dos limites do Codex",
   "19b63b33f06a34ff": "Mostrar arquivos revisados",
   "bdc035394c3b5ecb": "Os filtros atuais ocultam todos os arquivos.",
   "e47903014878f2e5": [["count", "plural", {"one": [["count"], " arquivo revisado oculto"], "other": [["count"], " arquivos revisados ocultos"]}]],

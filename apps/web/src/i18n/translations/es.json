@@ -13236,6 +13236,7 @@
   "7411bdeb7cecff5d": ["¿Cerrar la sesión de los demás clientes en ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["¿Cerrar la sesión de los demás clientes en ", ["count"], " entornos?"],
   "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
+  "4dcf5b7296eaadf5": "Fuente de los límites de Codex",
   "19b63b33f06a34ff": "Mostrar archivos revisados",
   "bdc035394c3b5ecb": "Los filtros actuales ocultan todos los archivos.",
   "e47903014878f2e5": [["count", "plural", {"one": [["count"], " archivo revisado oculto"], "other": [["count"], " archivos revisados ocultos"]}]],
