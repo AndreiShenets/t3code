@@ -29,6 +29,7 @@ export function PullRequestGuideTab({
   reference,
   writer,
   workspaceRoot,
+  headSha,
   active,
   getShortcutContext,
   canComment,
@@ -44,6 +45,7 @@ export function PullRequestGuideTab({
   reference: PullRequestRef;
   writer: ReturnType<typeof useReviewGuideWriter>;
   workspaceRoot: string;
+  headSha: string | null;
   active: boolean;
   getShortcutContext: () => ShortcutMatchContext;
   canComment: boolean;
@@ -185,11 +187,19 @@ export function PullRequestGuideTab({
     ) : null;
 
   return (
-    <GuideProseContext value={{ environmentId, cwd: workspaceRoot }}>
+    <GuideProseContext
+      value={{
+        environmentId,
+        cwd: workspaceRoot,
+        snapshot: { reference, commit: headSha ?? currentHeadSha ?? guide.headSha },
+      }}
+    >
       <GuideTour
         environmentId={environmentId}
         reference={reference}
         guide={guide}
+        headSha={headSha}
+        currentHeadSha={currentHeadSha}
         banner={banner}
         active={active}
         getShortcutContext={getShortcutContext}

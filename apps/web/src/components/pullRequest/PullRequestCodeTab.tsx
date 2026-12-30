@@ -2241,6 +2241,12 @@ function PullRequestCodeTab({
           >
             <StyledDiffCodeView<ReviewAnnotationGroup>
               key={scopeKey}
+              workspace={{
+                environmentId,
+                cwd: detail.workspaceRoot,
+                snapshot: { reference, commit: commit ?? detail.headSha ?? null },
+                mutationId: `${refreshToken}:${backgroundRefreshToken}`,
+              }}
               className="@container h-full overflow-auto [scrollbar-gutter:stable]"
               containerRef={(node) => {
                 // Pierre sets tabIndex -1 on this root and forwards no data attributes.

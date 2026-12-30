@@ -101,6 +101,7 @@ it("steps with J and K beside a chat, also after a stop button or while the chat
       <PullRequestGuideTab
         environmentId={EnvironmentId.make("environment")}
         reference={reference}
+        headSha="head"
         writer={writer}
         workspaceRoot="/workspace"
         active
@@ -160,6 +161,7 @@ it("leaves a non-Latin key to a shortcut configured on it", async () => {
     <PullRequestGuideTab
       environmentId={EnvironmentId.make("environment")}
       reference={{ ...reference, number: 2 }}
+      headSha="head-1"
       writer={writer}
       workspaceRoot="/workspace"
       active
