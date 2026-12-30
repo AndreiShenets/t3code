@@ -54,69 +54,69 @@ export function useGuideDiffFiles({
   const query = useEnvironmentQuery(
     loading
       ? pullRequestEnvironment.diff({
-      environmentId,
-      input: {
-        ...reference,
-        cacheHeadSha: revisionKey,
-        ...(current.cursor === null ? {} : { cursor: current.cursor }),
-      },
-    })
-  : null,
-useMessages(),
-);
+          environmentId,
+          input: {
+            ...reference,
+            cacheHeadSha: revisionKey,
+            ...(current.cursor === null ? {} : { cursor: current.cursor }),
+          },
+        })
+      : null,
+    useMessages(),
+  );
 
-const data = query.data;
-const { isPending, isSuccess } = query;
-// oxlint-disable-next-line t3code/no-unreasoned-state-sync -- retains asynchronous guide diff pages
-useEffect(() => {
-if (!loading) return;
-let next = current;
-// Batch settled pages without render-phase updates, even for long cached chains.
-while (!next.done && wantedPaths.some((path) => !next.files.has(path))) {
-  const atom = pullRequestEnvironment.diff({
-    environmentId,
-    input: {
-      ...reference,
-      cacheHeadSha: revisionKey,
-      ...(next.cursor === null ? {} : { cursor: next.cursor }),
-    },
-    });
-    const result = registry.get(atom);
-    if (next === current && (isPending || !isSuccess || data === null)) break;
-    if (result.waiting || !AsyncResult.isSuccess(result)) break;
-    const page = result.value;
-    const parsed = getRenderablePatch(
-      page.patch,
-      `pull-request-guide:${key}:${next.cursor ?? "first"}`,
-    );
-    const files = new Map(next.files);
-    if (parsed?.kind === "files") {
-      for (const file of parsed.files) {
-        files.set(resolveFileDiffPath(file), file);
-        snapshots.set(file, { headSha: data.headSha, baseSha: data.baseSha });
+  const data = query.data;
+  const { isPending, isSuccess } = query;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- retains asynchronous guide diff pages
+  useEffect(() => {
+    if (!loading) return;
+    let next = current;
+    // Batch settled pages without render-phase updates, even for long cached chains.
+    while (!next.done && wantedPaths.some((path) => !next.files.has(path))) {
+      const atom = pullRequestEnvironment.diff({
+        environmentId,
+        input: {
+          ...reference,
+          cacheHeadSha: revisionKey,
+          ...(next.cursor === null ? {} : { cursor: next.cursor }),
+        },
+      });
+      const result = registry.get(atom);
+      if (next === current && (isPending || !isSuccess || data === null)) break;
+      if (result.waiting || !AsyncResult.isSuccess(result)) break;
+      const page = result.value;
+      const parsed = getRenderablePatch(
+        page.patch,
+        `pull-request-guide:${key}:${next.cursor ?? "first"}`,
+      );
+      const files = new Map(next.files);
+      if (parsed?.kind === "files") {
+        for (const file of parsed.files) {
+          files.set(resolveFileDiffPath(file), file);
+          snapshots.set(file, { headSha: page.headSha, baseSha: page.baseSha });
+        }
       }
+      // A host repeating its cursor would otherwise reread the same settled page forever.
+      const done = page.nextCursor === null || page.nextCursor === next.cursor;
+      next = { key, cursor: page.nextCursor, done, files };
     }
-    // A host repeating its cursor would otherwise reread the same settled page forever.
-    const done = page.nextCursor === null || page.nextCursor === next.cursor;
-    next = { key, cursor: page.nextCursor, done, files };
-  }
-  if (next !== current) {
-    // oxlint-disable-next-line react/set-state-in-effect -- Retain asynchronous query pages after advancing or unsubscribing.
-    setLoaded(next);
-  }
-}, [
-  current,
-  data,
-  environmentId,
-  isPending,
-  isSuccess,
-  key,
-  loading,
-  reference,
-  registry,
-  revisionKey,
-  wantedPaths,
-]);
+    if (next !== current) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Retain asynchronous query pages after advancing or unsubscribing.
+      setLoaded(next);
+    }
+  }, [
+    current,
+    data,
+    environmentId,
+    isPending,
+    isSuccess,
+    key,
+    loading,
+    reference,
+    registry,
+    revisionKey,
+    wantedPaths,
+  ]);
 
   return {
     files: current.files,

@@ -2693,6 +2693,8 @@ it.effect("restores and deletes checkpoints inside populated submodules", () =>
         `[submodule "${name}"]\n\tpath = ${name}\n\turl = ./${name}\n`,
       );
       yield* git(parent, ["add", ".gitmodules"]);
+      // Git recreates a removed checkout only for a submodule that `submodule add` has activated.
+      yield* git(parent, ["config", `submodule.${name}.url`, `./${name}`]);
       yield* git(parent, [
         "update-index",
         "--add",

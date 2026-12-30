@@ -1,5 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import { clearSubmittedReview } from "@t3tools/client-runtime/pull-request-review-drafts";
+import {
+  clearSubmittedReview,
+  reviewCommentsForSubmission,
+} from "@t3tools/client-runtime/pull-request-review-drafts";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import type { PullRequestReviewVerdict } from "@t3tools/contracts/pullRequest";
@@ -78,11 +81,15 @@ export function PullRequestReviewScreen() {
     store.ready &&
     (reviewing
       ? !stale &&
+        !store.draft.outcomeUnknown &&
         canSubmitComments &&
         verdict !== undefined &&
         (summaryRequired
           ? body.trim() !== ""
-          : verdict.value === "approve" || body.trim() !== "" || lineComments.length > 0)
+          : verdict.value === "approve" ||
+            (verdict.value === "request-changes" && pr?.capabilities.review.verdictOnly === true) ||
+            body.trim() !== "" ||
+            lineComments.length > 0)
       : permissions.canComment && body.trim() !== "");
   const loadError =
     detailResult._tag === "Failure" && pr === null ? formatQueryError(detailResult.cause) : null;
@@ -110,9 +117,7 @@ export function PullRequestReviewScreen() {
                 ...(reviewedHeadSha ? { expectedHeadSha: reviewedHeadSha } : {}),
                 verdict: verdict.value,
                 body: submitted.summary,
-                comments: submitted.comments.map(
-                  ({ id: _id, headSha: _sha, code: _code, ...comment }) => comment,
-                ),
+                comments: reviewCommentsForSubmission(submitted.comments),
               },
             },
             { reportFailure: false },
@@ -131,10 +136,11 @@ export function PullRequestReviewScreen() {
         setError(failure);
         return;
       }
+      const review = reviewing && AsyncResult.isSuccess(result) ? result.value : undefined;
       let clearedText = false;
       store.update((current) => {
         const next = reviewing
-          ? clearSubmittedReview(current, submitted)
+          ? clearSubmittedReview(current, submitted, review)
           : { ...current, comment: current.comment === submitted.comment ? "" : current.comment };
         clearedText = reviewing
           ? current.summary !== "" && next.summary === ""
@@ -144,6 +150,16 @@ export function PullRequestReviewScreen() {
       void store.flush();
       appAtomRegistry.refresh(pullRequests.detail(target));
       appAtomRegistry.refresh(pullRequests.activity(target));
+      if (review?.status === "partial") {
+        const feedbackPosted =
+          submitted.comments.every((_, index) => review.postedCommentIndexes.includes(index)) &&
+          (submitted.summary.trim() === "" || review.summaryPosted);
+        setError(
+          `${feedbackPosted ? m(msg("Review feedback posted; vote not confirmed.")) : m(msg("Some review feedback was not posted."))} ${review.message}`,
+        );
+        if (clearedText) completions.reset();
+        return;
+      }
       if (navigation.isFocused()) navigation.goBack();
       else if (clearedText) completions.reset();
     });
@@ -178,6 +194,25 @@ export function PullRequestReviewScreen() {
         paddingHorizontal={16}
         background={theme.screen}
       >
+        {reviewing && store.draft.outcomeUnknown ? (
+          <View key="outcome" layout={{ gap: 8 }}>
+            <Text fontSize={15} color={theme.foreground}>
+              {m(
+                msg(
+                  "The host may have accepted more of this review. Refresh and check the PR before retrying to avoid duplicates.",
+                ),
+              )}
+            </Text>
+            <PrimaryButton
+              label={m(msg("I checked the PR; allow retry"))}
+              enabled={!busy}
+              onPress={() => {
+                appAtomRegistry.refresh(pullRequests.detail(target));
+                store.update((draft) => ({ ...draft, outcomeUnknown: false }));
+              }}
+            />
+          </View>
+        ) : null}
         {reviewing && offered.length > 1 ? (
           <SegmentedControl
             key="verdict"

@@ -783,7 +783,7 @@ export function UsageOverview({
                     },
                   )}`}
                 </span>
-                {metric === "cost" && ` Â· ${gt`API estimate`}`}
+                {metric === "cost" && ` · ${gt`API estimate`}`}
               </span>
               {metric === "cost" && merged.costQuality.unpricedShare > 0 && (
                 <Popover>
@@ -887,14 +887,14 @@ export function UsageOverview({
                   )}
                 >
                   {metric === "cost"
-                    ? gt`${{ share: formatPercent(share, undefined, locale) }} of cost Â· ${{ tokens: formatTokens(totals?.totalTokens ?? 0, locale) }} ${plural(
+                    ? gt`${{ share: formatPercent(share, undefined, locale) }} of cost · ${{ tokens: formatTokens(totals?.totalTokens ?? 0, locale) }} ${plural(
                         { n: Math.round(totals?.totalTokens ?? 0) },
                         {
                           one: "token",
                           other: "tokens",
                         },
                       )}`
-                    : gt`${{ share: formatPercent(share, undefined, locale) }} of tokens Â· ${{ cost: formatUsd(totals?.costUsd ?? 0, locale) }}`}
+                    : gt`${{ share: formatPercent(share, undefined, locale) }} of tokens · ${{ cost: formatUsd(totals?.costUsd ?? 0, locale) }}`}
                 </p>
               </div>
             );
@@ -1392,11 +1392,11 @@ function UsageEnvironmentFilter({
                   )
                 ? gt`Update required`
                 : !environment.isConnected
-                  ? gt`Connectingâ€¦`
+                  ? gt`Connecting…`
                   : progress.phase === "loading"
-                    ? gt`Scanningâ€¦`
+                    ? gt`Scanning…`
                     : progress.phase === "stale"
-                      ? gt`Refreshingâ€¦`
+                      ? gt`Refreshing…`
                       : progress.phase === "partway"
                         ? updatingProvidersLabel(progress.providers, providerLabel, m)
                         : gt({ context: "environment usage status" })`Ready`;

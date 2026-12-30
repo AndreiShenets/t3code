@@ -28,6 +28,7 @@ export interface PullRequestViewState {
   code?: {
     scopeKey: string;
     slices: ReadonlyArray<DiffSlice>;
+    withheldPaths?: ReadonlyArray<string>;
     folds: PullRequestDiffFolds;
     visibleCommitCount: number;
     wordWrap: boolean | null;

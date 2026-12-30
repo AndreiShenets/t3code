@@ -69,7 +69,6 @@ import {
 import { mSource, msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
 
 import { observeIntersection } from "~/lib/observeIntersection";
-import { isElementOfAnyWindow } from "~/lib/ownerWindow";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useClientSettings, updateClientSettings } from "~/hooks/useSettings";
@@ -189,7 +188,7 @@ import { TooltipPath } from "../ui/tooltip";
 interface ReviewAnnotationGroup {
   readonly threads: ReadonlyArray<PullRequestReviewThread>;
   readonly pending: ReadonlyArray<PendingReviewComment>;
-  readonly draft: DraftAnchor | null;
+  readonly draft: PullRequestDraftAnchor | null;
   readonly image?: { readonly url: string; readonly path: string };
   readonly withheld?: { readonly path: string; readonly status: WithheldFileStatus };
 }
@@ -434,7 +433,7 @@ interface MutableAnnotationGroup {
   readonly line: number;
   readonly threads: PullRequestReviewThread[];
   readonly pending: PendingReviewComment[];
-  draft: DraftAnchor | null;
+  draft: PullRequestDraftAnchor | null;
 }
 
 const draftCommentTexts = new WeakMap<PullRequestDraftAnchor, string>();
@@ -736,7 +735,11 @@ function PullRequestCodeTab({
     readonly paths: ReadonlyArray<string>;
     /** The fold key each loaded file was last shown under, by its place in its path's answer. */
     readonly shownKeys: ReadonlyMap<string, string>;
-  }>({ scope: "", paths: NO_PATHS, shownKeys: new Map() });
+  }>(() => ({
+    scope: scopeKey,
+    paths: savedCode?.withheldPaths ?? NO_PATHS,
+    shownKeys: new Map(),
+  }));
   const withheldPaths = withheldLoads.scope === scopeKey ? withheldLoads.paths : NO_PATHS;
   const withheldInput = { ...reference, ...(commit === null ? {} : { commit }) };
   const atomRegistry = useContext(RegistryContext);
@@ -780,6 +783,7 @@ function PullRequestCodeTab({
   useEffect(() => {
     if (data !== null && !diffPending && diffError === null && dataUpdatedAt < revalidateAfter) {
       refreshDiffPage();
+      refreshWithheldFiles();
     }
   }, [data, diffPending, diffError, dataUpdatedAt, refreshDiffPage, revalidateAfter]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Retain the review snapshot in its owning tab's external store before unmount.
@@ -788,6 +792,7 @@ function PullRequestCodeTab({
       code: {
         scopeKey,
         slices: loadedSlices,
+        withheldPaths,
         folds,
         visibleCommitCount,
         wordWrap: wordWrapOverride,
@@ -801,6 +806,7 @@ function PullRequestCodeTab({
     viewState,
     scopeKey,
     loadedSlices,
+    withheldPaths,
     folds,
     visibleCommitCount,
     wordWrapOverride,
@@ -977,10 +983,15 @@ function PullRequestCodeTab({
       ? undefined
       : loadedFiles.find((file) => buildFileDiffIdentityKey(file) === draft.fileKey);
   const draftFileKey =
-    draft !== null && draftFile !== undefined && sourceContentVersion(draftFile) === draft.fileVersion
+    draft !== null &&
+    draftFile !== undefined &&
+    sourceContentVersion(draftFile) === draft.fileVersion
       ? draft.fileKey
       : null;
-  if (draft !== null && draftFileKey === null) {
+  // A separately read file is only a placeholder until its patch arrives, as on reopening the tab.
+  const draftStatus = draft === null ? undefined : withheldStatuses.get(draft.path);
+  const draftPatchMissing = draftStatus === "loading" || draftStatus === "error";
+  if (draft !== null && draftFileKey === null && !draftPatchMissing) {
     // Never attach the draft to lines of a changed file; one missing mid-refresh may come back.
     if (draftFile !== undefined || (loadedSlices.length > 0 && nextCursor === null)) {
       setDraft(null);
@@ -1162,8 +1173,6 @@ function PullRequestCodeTab({
       </div>
     );
 
-  const foldsAsViewed = (path: string) =>
-    filesViewedEnabled && isFileViewed(path) && !isFileViewedStale(path);
   const items: ReviewDiffItem[] = annotatedFiles.map(
     ({ fileKey, foldKey, path, fileDiff, annotations, annotationsVersion }) => {
       const group = foldGroup(path);
@@ -1758,21 +1767,21 @@ function PullRequestCodeTab({
               {fileFilter.active
                 ? gt`${{ count: files.length }} of ${{ total: reviewedFilteredFiles.length }} loaded files`
                 : displayedFileCountSuffix === ""
-                ? gt`${plural(
-                    { count: displayedFileCount },
-                    {
-                      one: part`${{ count: displayedFileCount }} file`,
-                      other: part`${{ count: displayedFileCount }} files`,
-                    },
-                  )}`
-                : gt`${plural(
-                    { count: displayedFileCount },
-                    {
-                      one: part`${{ count: displayedFileCount }}+ files`,
-                      other: part`${{ count: displayedFileCount }}+ files`,
-                    },
-                  )}`}
-            {fileFilter.active && nextCursor !== null ? "+" : null}
+                  ? gt`${plural(
+                      { count: displayedFileCount },
+                      {
+                        one: part`${{ count: displayedFileCount }} file`,
+                        other: part`${{ count: displayedFileCount }} files`,
+                      },
+                    )}`
+                  : gt`${plural(
+                      { count: displayedFileCount },
+                      {
+                        one: part`${{ count: displayedFileCount }}+ files`,
+                        other: part`${{ count: displayedFileCount }}+ files`,
+                      },
+                    )}`}
+              {fileFilter.active && nextCursor !== null ? "+" : null}
             </span>
             {hiddenTestFilesLabel !== null && (files.length > 0 || nextCursor !== null) ? (
               <span className="hidden items-center gap-1.5 @2xl:flex">
@@ -2375,7 +2384,7 @@ function PullRequestCodeTab({
           onKeyDownCapture={codeViewReveal.cancel}
           onClickCapture={(event) => {
             const fileKey = diffHeaderToggleFileKey(event.nativeEvent);
-                if (fileKey) toggleFile(fileKey);
+            if (fileKey) toggleFile(fileKey);
           }}
         >
           {/* The viewer must own its scroll element to position virtual rows within it. */}

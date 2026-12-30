@@ -11,6 +11,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
 import { isElectron } from "~/env";
+import { APP_VERSION } from "~/branding";
 import { useRunningAppVersion } from "~/state/desktopUpdate";
 import { useEnvironments } from "~/state/environments";
 import { environmentIdsKey } from "~/state/environmentAtomList";
@@ -103,10 +104,9 @@ export function useUpdateEverything(
       ? npmReleaseAtom(desktopUpdateChannelOf(appVersion))
       : noRegistryLookupAtom,
   );
-  const serverBaseVersion =
-    localUpdateVersion !== null && !isCustomBuildVersion(localUpdateVersion)
-      ? localUpdateVersion
-      : appVersion;
+  // Custom desktop builds are not on npm, so servers get the release the build is based on.
+  const offeredVersion = localUpdateVersion ?? appVersion;
+  const serverBaseVersion = isCustomBuildVersion(offeredVersion) ? APP_VERSION : offeredVersion;
   const targetVersion = resolveFleetTargetVersion(
     serverBaseVersion,
     AsyncResult.isSuccess(registry) ? (registry.value?.version ?? null) : null,
