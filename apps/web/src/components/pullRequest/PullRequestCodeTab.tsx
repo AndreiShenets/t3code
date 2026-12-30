@@ -703,7 +703,11 @@ function PullRequestCodeTab({
     readonly paths: ReadonlyArray<string>;
     /** The fold key each loaded file was last shown under, by its place in its path's answer. */
     readonly shownKeys: ReadonlyMap<string, string>;
-  }>(() => ({ key: scopeKey, cursor: null, slices: savedCode?.slices ?? NO_SLICES }));
+  }>(() => ({
+    scope: scopeKey,
+    paths: savedCode?.withheldPaths ?? NO_PATHS,
+    shownKeys: new Map(),
+  }));
   const withheldPaths = withheldLoads.scope === scopeKey ? withheldLoads.paths : NO_PATHS;
   const withheldInput = { ...reference, ...(commit === null ? {} : { commit }) };
   const atomRegistry = useContext(RegistryContext);
