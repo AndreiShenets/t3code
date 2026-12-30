@@ -25,19 +25,24 @@ export function reviewDraftReplacement(draft: ReviewDraft, headSha: string | nul
     : { resetOnReload: { replacingDraftId: undefined } };
 }
 
-export function pullRequestReviewKey(params: {
-  readonly environmentId: string;
-  readonly projectId: string;
-  readonly host?: string | undefined;
-  readonly repository: string;
-  readonly number: number;
-}) {
+/** With a discussion, the key of its unsent reply, which is that entry's `comment`. */
+export function pullRequestReviewKey(
+  params: {
+    readonly environmentId: string;
+    readonly projectId: string;
+    readonly host?: string | undefined;
+    readonly repository: string;
+    readonly number: number;
+  },
+  discussionId?: string,
+) {
   return JSON.stringify([
     params.environmentId,
     params.projectId,
     params.host ?? "",
     params.repository,
     params.number,
+    ...(discussionId === undefined ? [] : [discussionId]),
   ]);
 }
 const ReviewDraftDocument = Schema.Struct({
@@ -74,6 +79,14 @@ export function reviewCommentsForSubmission(
     ...(headSha.trim() ? { headSha } : {}),
     ...(baseSha?.trim() ? { baseSha } : {}),
   }));
+}
+
+/** Drafts edited while the file was loading take precedence, even if cleared. */
+export function mergeRestoredReviewDrafts(
+  saved: Readonly<Record<string, ReviewDraft>>,
+  typed: Readonly<Record<string, ReviewDraft>>,
+): Readonly<Record<string, ReviewDraft>> {
+  return Object.keys(typed).length ? { ...saved, ...typed } : saved;
 }
 
 export function clearSubmittedReview(
