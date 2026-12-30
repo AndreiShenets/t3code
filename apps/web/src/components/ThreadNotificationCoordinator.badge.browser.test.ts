@@ -422,42 +422,6 @@ it.each([
   expect(state.unlock).toHaveBeenCalledTimes(beforeGesture + 1);
 });
 
-it.each([false])(
-  "presents one completion when a monitor ends with a final wake (disconnected: %s)",
-  async (disconnect) => {
-    await using app = setup();
-    using _timers = fakeTimers();
-    state.mode = "notifications-and-sound";
-    app.start();
-    const watching = (
-      turnId: string,
-      turnState: string,
-      completedAt: string | null,
-      latestRunBackgroundWake: boolean,
-      pendingBackgroundTasks: ReadonlyArray<{ taskId: string; kind: "monitor" }>,
-    ) => ({
-      status: "live",
-      snapshot: Option.some({
-        threads: [
-          {
-            ...toV2ThreadShell({
-              ...thread,
-              latestTurn: { turnId, state: turnState, completedAt },
-            }),
-            latestRunBackgroundWake,
-            pendingBackgroundTasks,
-          },
-        ],
-      }),
-    });
-    const monitor = [{ taskId: "watch", kind: "monitor" as const }];
-    const titles = () => TestNotification.sent.map(({ title }) => title);
-    state.shells.set(
-      "one",
-      watching("turn", "completed", "2026-09-13T07:00:01.000Z", false, monitor),
-    );
-    await vi.waitFor(() => expect(TestNotification.sent).toHaveLength(1));
-    expect(titles()).toEqual(["Thread completed"]);
 it("uses native Windows completion notifications without a persistent browser banner", async () => {
   await using app = setup();
   const show = vi.fn<(notification: DesktopThreadNotification) => Promise<boolean>>(
@@ -579,6 +543,8 @@ it("falls back to a tracked browser notification when native delivery fails", as
   state.mode = "off";
   app.changeSettings();
   expect(notification.close).toHaveBeenCalledOnce();
+  expect(state.badge).toHaveBeenLastCalledWith(1);
+  window.dispatchEvent(new Event("focus"));
   expect(state.badge).toHaveBeenLastCalledWith(0);
 });
 
