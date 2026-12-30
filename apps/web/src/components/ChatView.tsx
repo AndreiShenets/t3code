@@ -1850,6 +1850,7 @@ export default function ChatView(props: ChatViewProps) {
     serverCompactionRows,
     activeThreadLiveTokenUsage,
     activeProviderThread,
+    serverThreadShell?.source.subagentCostUsd,
   );
   const shellBackgroundTasks = shellPendingBackgroundTasks(serverThreadShell);
   const projectedBackgroundTasks = useThreadStructureValue(
