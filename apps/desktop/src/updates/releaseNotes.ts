@@ -5,14 +5,24 @@ import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 interface ElectronReleaseNoteInfo {
   readonly version: string;
   readonly note: string | null | undefined;
+  readonly releasedAt?: string | null | undefined;
 }
 
 function isElectronReleaseNoteInfo(value: unknown): value is ElectronReleaseNoteInfo {
   if (typeof value !== "object" || value === null) return false;
-  const candidate = value as { readonly version?: unknown; readonly note?: unknown };
+  const candidate = value as {
+    readonly version?: unknown;
+    readonly note?: unknown;
+    readonly releasedAt?: unknown;
+  };
   return (
     typeof candidate.version === "string" &&
-    (typeof candidate.note === "string" || candidate.note === null || candidate.note === undefined)
+    (typeof candidate.note === "string" ||
+      candidate.note === null ||
+      candidate.note === undefined) &&
+    (typeof candidate.releasedAt === "string" ||
+      candidate.releasedAt === null ||
+      candidate.releasedAt === undefined)
   );
 }
 
@@ -208,7 +218,8 @@ export function normalizeDesktopUpdateReleaseNotes(
   const normalizedNotes = rawNotes.flatMap((entry) => {
     const note = extractReleaseNoteItems(entry.note);
     if (note.totalItems === 0 && !note.stats) return [];
-    const releasedAt = resolveReleasedAt(entry.version, fallbackVersion, releaseDate);
+    const releasedAt =
+      entry.releasedAt ?? resolveReleasedAt(entry.version, fallbackVersion, releaseDate);
     return [
       {
         version: entry.version,

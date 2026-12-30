@@ -123,6 +123,8 @@ export function reduceDesktopUpdateStateOnUpdateAvailable(
 export function reduceDesktopUpdateStateOnNoUpdate(
   state: DesktopUpdateState,
   checkedAt: string,
+  releaseNotes: ReadonlyArray<DesktopUpdateReleaseNote> = [],
+  omittedReleaseCount = 0,
 ): DesktopUpdateState {
   if (state.downloadedVersion !== null) {
     return {
@@ -142,8 +144,8 @@ export function reduceDesktopUpdateStateOnNoUpdate(
     status: "up-to-date",
     availableVersion: null,
     downloadedVersion: null,
-    releaseNotes: [],
-    omittedReleaseCount: 0,
+    releaseNotes,
+    omittedReleaseCount,
     downloadPercent: null,
     checkedAt,
     message: null,

@@ -5,6 +5,7 @@ import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as FileSystem from "effect/FileSystem";
+import * as HttpClient from "effect/http/HttpClient";
 import * as PlatformError from "effect/PlatformError";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -14,6 +15,7 @@ import * as DesktopAlwaysOn from "../backend/DesktopAlwaysOn.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
 import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
+import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as DesktopNetworkCost from "../app/DesktopNetworkCost.ts";
 import * as ElectronPowerMonitor from "../electron/ElectronPowerMonitor.ts";
 import * as ElectronUpdater from "../electron/ElectronUpdater.ts";
@@ -52,6 +54,10 @@ export interface UpdatesHarnessOptions {
   readonly installRecord?: string | undefined;
   readonly policy?: DesktopUpdatePolicy.UpdatePolicy;
   readonly appVersion?: string;
+  readonly customBuildStamp?: string;
+  readonly customBuildTimestamp?: string;
+  readonly httpClient?: HttpClient.HttpClient;
+  readonly useRealFileSystem?: boolean;
   /** Starts from in-memory settings with this track saved, as after a restart. */
   readonly savedChannel?: DesktopAppSettings.DesktopSettings["updateChannel"];
   /** Adds a WSL backend beside the primary, as on a Windows host with WSL enabled. */
@@ -213,6 +219,8 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     isPackaged: true,
     resourcesPath: "/missing/resources",
     runningUnderArm64Translation: false,
+    ...(options.customBuildStamp ? { customBuildStamp: options.customBuildStamp } : {}),
+    ...(options.customBuildTimestamp ? { customBuildTimestamp: options.customBuildTimestamp } : {}),
   }).pipe(
     Layer.provide(
       Layer.mergeAll(
@@ -280,11 +288,12 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     "/var/lib/dpkg/info/t3code.list": options.dpkgFileList,
   };
   let previousInstallRecord = options.installRecord;
+  const normalizePath = (path: string) => path.replaceAll("\\", "/");
   const isInstallRecord = (path: string) =>
     path.endsWith(DesktopUpdates.DESKTOP_UPDATE_INSTALL_RECORD_FILE);
   const layerFileSystem = FileSystem.layerNoop({
     stat: (path) =>
-      path === NodePath.join("/missing", "AppRun")
+      normalizePath(path) === "/missing/AppRun"
         ? Effect.succeed({
             type: "File",
             uid: Option.some(options.extractedAppImage ? 1000 : 0),
@@ -305,8 +314,8 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
         ? (installRecords.get(path) ?? previousInstallRecord)
         : undefined;
       if (installRecord !== undefined) return Effect.succeed(installRecord);
-      return packageFiles[path] !== undefined
-        ? Effect.succeed(packageFiles[path])
+      return packageFiles[normalizePath(path)] !== undefined
+        ? Effect.succeed(packageFiles[normalizePath(path)])
         : Effect.fail(
             PlatformError.systemError({
               module: "FileSystem",
@@ -322,7 +331,8 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
       Effect.sync(() => {
         if (isInstallRecord(path)) installRecords.set(path, data);
         else {
-          if (NodePath.basename(path) === "desktop-update-restart") updateRestartMarkers.add(path);
+          if (normalizePath(path).endsWith("/desktop-update-restart"))
+            updateRestartMarkers.add(path);
           updateMarkerContents.set(path, data);
         }
       }),
@@ -341,6 +351,16 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
       }),
   });
 
+  const layerHttpClient = Layer.succeed(
+    HttpClient.HttpClient,
+    options.httpClient ?? HttpClient.make(() => Effect.die("unexpected HTTP request")),
+  );
+  const layerElectronApp = Layer.mock(ElectronApp.ElectronApp, {
+    quit: Effect.sync(() => {
+      installSteps.push("app.quit");
+    }),
+  });
+
   const layer = DesktopUpdates.layer.pipe(
     Layer.provide(
       Layer.mock(ChildProcessSpawner.ChildProcessSpawner, {
@@ -350,7 +370,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     ),
     Layer.provide(Layer.succeed(HostProcess.UserId, 1000)),
     Layer.provide(Layer.succeed(HostProcess.ExecutablePath, "/srv/opt/T3 Code/t3code")),
-    Layer.provide(layerFileSystem),
+    Layer.provide(options.useRealFileSystem ? NodeServices.layer : layerFileSystem),
     Layer.provide(DesktopUpdatePolicy.layerTest(options.policy)),
     Layer.provide(
       Layer.succeed(DesktopAlwaysOn.DesktopAlwaysOn, {
@@ -367,6 +387,8 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
       }),
     ),
     Layer.provideMerge(layerUpdater),
+    Layer.provideMerge(layerElectronApp),
+    Layer.provideMerge(layerHttpClient),
     Layer.provideMerge(layerPowerMonitor),
     Layer.provideMerge(layerWindow),
     Layer.provideMerge(layerBackend),
@@ -392,8 +414,8 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     installSteps,
     updateRestartMarkers,
     updateInProgressMarker: () =>
-      [...updateMarkerContents].find(
-        ([path]) => NodePath.basename(path) === "desktop-update-in-progress",
+      [...updateMarkerContents].find(([path]) =>
+        normalizePath(path).endsWith("/desktop-update-in-progress"),
       )?.[1],
     installRecords,
     /** Contents of the other files the updater reads and writes. */
