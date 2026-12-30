@@ -16,7 +16,7 @@ import { DiffTextSelection } from "./diffTextSelection";
 import styledDiffCodeViewCss from "./styledDiffCodeView.css?inline";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import { CENTERED_LAYOUT_UNSAFE_CSS } from "./centeredLayout";
-import { isScopedSelectAllEvent } from "../files/fileSurfaceChrome";
+import { isScopedSelectAllEvent } from "~/lib/selectAll";
 import { isEditableOrSearchTarget } from "../files/sourceSelection";
 
 export const DIFF_VIEW_UNSAFE_CSS =
