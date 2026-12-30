@@ -13190,6 +13190,7 @@
   "7411bdeb7cecff5d": ["Desconectar todos os outros clientes em ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
   "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
+  "eb90ea210a721058": ["fork não oficial de ", ["upstream"]],
   "679d363a6d7ea46a": "Pasta base",
   "eff7084a512aa140": ["Adicionar projeto começa nesta pasta. Deixe em branco para usar ", ["path"], "."],
   "f40146e8bbf3761e": "Nenhuma",

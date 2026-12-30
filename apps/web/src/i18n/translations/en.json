@@ -12702,6 +12702,7 @@
   "7411bdeb7cecff5d": ["Sign out all other clients on ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Sign out all other clients on ", ["count"], " environments?"],
   "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."],
+  "eb90ea210a721058": ["unofficial ", ["upstream"], " fork"],
   "679d363a6d7ea46a": "Base folder",
   "eff7084a512aa140": ["Add project starts in this folder. Leave empty to use ", ["path"], "."],
   "f40146e8bbf3761e": "None",
