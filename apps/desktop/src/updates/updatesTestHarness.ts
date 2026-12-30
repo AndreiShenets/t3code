@@ -280,11 +280,12 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     "/var/lib/dpkg/info/t3code.list": options.dpkgFileList,
   };
   let previousInstallRecord = options.installRecord;
+  const normalizePath = (path: string) => path.replaceAll("\\", "/");
   const isInstallRecord = (path: string) =>
     path.endsWith(DesktopUpdates.DESKTOP_UPDATE_INSTALL_RECORD_FILE);
   const layerFileSystem = FileSystem.layerNoop({
     stat: (path) =>
-      path === NodePath.join("/missing", "AppRun")
+      normalizePath(path) === "/missing/AppRun"
         ? Effect.succeed({
             type: "File",
             uid: Option.some(options.extractedAppImage ? 1000 : 0),
@@ -322,7 +323,8 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
       Effect.sync(() => {
         if (isInstallRecord(path)) installRecords.set(path, data);
         else {
-          if (NodePath.basename(path) === "desktop-update-restart") updateRestartMarkers.add(path);
+          if (normalizePath(path).endsWith("/desktop-update-restart"))
+            updateRestartMarkers.add(path);
           updateMarkerContents.set(path, data);
         }
       }),
@@ -392,8 +394,8 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     installSteps,
     updateRestartMarkers,
     updateInProgressMarker: () =>
-      [...updateMarkerContents].find(
-        ([path]) => NodePath.basename(path) === "desktop-update-in-progress",
+      [...updateMarkerContents].find(([path]) =>
+        normalizePath(path).endsWith("/desktop-update-in-progress"),
       )?.[1],
     installRecords,
     /** Contents of the other files the updater reads and writes. */
