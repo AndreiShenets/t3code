@@ -178,7 +178,7 @@ import { TooltipPath } from "../ui/tooltip";
 interface ReviewAnnotationGroup {
   readonly threads: ReadonlyArray<PullRequestReviewThread>;
   readonly pending: ReadonlyArray<PendingReviewComment>;
-  readonly draft: DraftAnchor | null;
+  readonly draft: PullRequestDraftAnchor | null;
   readonly image?: { readonly url: string; readonly path: string };
   readonly withheld?: { readonly path: string; readonly status: WithheldFileStatus };
 }
@@ -422,7 +422,7 @@ interface MutableAnnotationGroup {
   readonly line: number;
   readonly threads: PullRequestReviewThread[];
   readonly pending: PendingReviewComment[];
-  draft: DraftAnchor | null;
+  draft: PullRequestDraftAnchor | null;
 }
 
 const draftCommentTexts = new WeakMap<PullRequestDraftAnchor, string>();
@@ -703,7 +703,7 @@ function PullRequestCodeTab({
     readonly paths: ReadonlyArray<string>;
     /** The fold key each loaded file was last shown under, by its place in its path's answer. */
     readonly shownKeys: ReadonlyMap<string, string>;
-  }>({ scope: "", paths: NO_PATHS, shownKeys: new Map() });
+  }>(() => ({ key: scopeKey, cursor: null, slices: savedCode?.slices ?? NO_SLICES }));
   const withheldPaths = withheldLoads.scope === scopeKey ? withheldLoads.paths : NO_PATHS;
   const withheldInput = { ...reference, ...(commit === null ? {} : { commit }) };
   const atomRegistry = useContext(RegistryContext);
@@ -747,6 +747,7 @@ function PullRequestCodeTab({
   useEffect(() => {
     if (data !== null && !diffPending && diffError === null && dataUpdatedAt < revalidateAfter) {
       refreshDiffPage();
+      refreshWithheldFiles();
     }
   }, [data, diffPending, diffError, dataUpdatedAt, refreshDiffPage, revalidateAfter]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Retain the review snapshot in its owning tab's external store before unmount.
@@ -755,6 +756,7 @@ function PullRequestCodeTab({
       code: {
         scopeKey,
         slices: loadedSlices,
+        withheldPaths,
         folds,
         visibleCommitCount,
         wordWrap: wordWrapOverride,
@@ -768,6 +770,7 @@ function PullRequestCodeTab({
     viewState,
     scopeKey,
     loadedSlices,
+    withheldPaths,
     folds,
     visibleCommitCount,
     wordWrapOverride,
@@ -933,7 +936,10 @@ function PullRequestCodeTab({
     draft !== null && draftFile !== undefined && sourceContentVersion(draftFile) === draft.fileVersion
       ? draft.fileKey
       : null;
-  if (draft !== null && draftFileKey === null) {
+  // A separately read file is only a placeholder until its patch arrives, as on reopening the tab.
+  const draftStatus = draft === null ? undefined : withheldStatuses.get(draft.path);
+  const draftPatchMissing = draftStatus === "loading" || draftStatus === "error";
+  if (draft !== null && draftFileKey === null && !draftPatchMissing) {
     // Never attach the draft to lines of a changed file; one missing mid-refresh may come back.
     if (draftFile !== undefined || (loadedSlices.length > 0 && nextCursor === null)) {
       setDraft(null);
