@@ -14103,6 +14103,8 @@
   "7411bdeb7cecff5d": ["Wylogować wszystkich pozostałych klientów na ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Wylogować wszystkich pozostałych klientów w środowiskach (", ["count"], ")?"],
   "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
+  "e06d5ad0cf3e00ae": "Usage: Period: Today",
+  "f86ad03d96a9e40a": "Resetuj wybrany zakres",
   "178b8ab368ccdcb2": "Session cost",
   "42f4f2c212b1c97c": ["Since ", ["start"], " · Includes subagents"],
   "46112fd002da2ab2": "Thread usage",

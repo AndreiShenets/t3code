@@ -211,6 +211,7 @@ export function canonicalModelFilter(
 export interface PreAggregatedDayBucket {
   readonly day: UsageDay;
   readonly provider: UsageRecord["provider"];
+  readonly upstreamProvider?: string;
   readonly model: string;
   readonly totals: UsageTokenTotals;
   readonly costUsd: number;
@@ -253,6 +254,7 @@ export function preAggregateFileRecords(
     {
       readonly day: UsageDay;
       readonly provider: UsageRecord["provider"];
+      readonly upstreamProvider: string;
       readonly model: string;
       readonly bucket: MutableBucket;
     }
@@ -277,19 +279,22 @@ export function preAggregateFileRecords(
           ? { ...rest, model: aliasedModel }
           : { ...rest, model: aliasedModel, rateModel };
     }
+    const upstreamProvider = record.upstreamProvider ?? "";
     let entry = previous;
     if (
       entry === undefined ||
       entry.day !== day ||
       entry.provider !== record.provider ||
-      entry.model !== record.model
+      entry.model !== record.model ||
+      entry.upstreamProvider !== upstreamProvider
     ) {
-      const key = `${day}\u0000${record.provider}\u0000${record.model}`;
+      const key = `${day}\u0000${record.provider}\u0000${record.model}\u0000${upstreamProvider}`;
       entry = buckets.get(key);
       if (entry === undefined) {
         entry = {
           day: day as UsageDay,
           provider: record.provider,
+          upstreamProvider,
           model: record.model,
           bucket: {
             totals: { ...EMPTY_TOTALS },
@@ -317,10 +322,11 @@ export function preAggregateFileRecords(
     if (sessionId.length > 0) entry.bucket.sessions.add(sessionId);
   }
   const result: PreAggregatedDayBucket[] = [];
-  for (const { day, provider, model, bucket } of buckets.values()) {
+  for (const { day, provider, upstreamProvider, model, bucket } of buckets.values()) {
     result.push({
       day,
       provider,
+      ...(upstreamProvider === "" ? {} : { upstreamProvider }),
       model,
       totals: { ...bucket.totals },
       costUsd: bucket.costUsd,
@@ -490,6 +496,7 @@ export class UsageAggregator {
     readonly provider: string;
     readonly model: string;
     readonly source: string;
+    readonly upstreamProvider: string;
     readonly bucket: MutableBucket;
   } | null = null;
 
@@ -556,7 +563,14 @@ export class UsageAggregator {
     ) {
       return false;
     }
-    const bucket = this.#bucketFor(entry.day, -1, entry.provider, entry.model, sourcePath ?? "");
+    const bucket = this.#bucketFor(
+      entry.day,
+      -1,
+      entry.provider,
+      entry.model,
+      sourcePath ?? "",
+      entry.upstreamProvider ?? "",
+    );
     const totals = bucket.totals;
     totals.uncachedInputTokens += entry.totals.uncachedInputTokens;
     totals.cachedInputTokens += entry.totals.cachedInputTokens;
@@ -616,7 +630,14 @@ export class UsageAggregator {
       this.#hourlyWindow === null
         ? -1
         : Math.floor((record.timestampMs - this.#hourlyWindow.sinceTimeMs) / HOUR_MS);
-    return this.#bucketFor(day, hourIndex, record.provider, record.model, source);
+    return this.#bucketFor(
+      day,
+      hourIndex,
+      record.provider,
+      record.model,
+      source,
+      record.upstreamProvider ?? "",
+    );
   }
 
   #ranByT3(provider: UsageRecord["provider"], sessionId: string): boolean {
@@ -652,6 +673,7 @@ export class UsageAggregator {
     provider: string,
     model: string,
     source: string,
+    upstreamProvider: string,
   ): MutableBucket {
     const last = this.#lastBucket;
     if (
@@ -659,6 +681,7 @@ export class UsageAggregator {
       last.day === day &&
       last.hourIndex === hourIndex &&
       last.provider === provider &&
+      last.upstreamProvider === upstreamProvider &&
       last.model === model &&
       last.source === source
     ) {
@@ -667,7 +690,7 @@ export class UsageAggregator {
     const window = this.#hourlyWindow;
     const hourStart =
       window === null ? "" : new Date(window.sinceTimeMs + hourIndex * HOUR_MS).toISOString();
-    const key = `${day}\u0000${hourStart}\u0000${provider}\u0000${model}\u0000${source}`;
+    const key = JSON.stringify([day, hourStart, provider, model, source, upstreamProvider]);
     let bucket = this.#buckets.get(key);
     if (bucket === undefined) {
       bucket = {
@@ -688,7 +711,7 @@ export class UsageAggregator {
       };
       this.#buckets.set(key, bucket);
     }
-    this.#lastBucket = { day, hourIndex, provider, model, source, bucket };
+    this.#lastBucket = { day, hourIndex, provider, model, source, upstreamProvider, bucket };
     return bucket;
   }
 
@@ -699,21 +722,25 @@ export class UsageAggregator {
     this.#seen.clear();
     const buckets: UsageBucket[] = [];
     for (const [key, bucket] of this.#buckets) {
-      const [day = "", hourStart = "", provider = ""] = key.split("\u0000", 3);
-      const modelStart = day.length + hourStart.length + provider.length + 3;
-      const sourceSeparator = key.lastIndexOf("\u0000");
-      const model = key.slice(modelStart, sourceSeparator);
-      const sourcePath = key.slice(sourceSeparator + 1);
+      const [day, hourStart, provider, model, sourcePath, upstreamProvider] = JSON.parse(key) as [
+        UsageDay,
+        string,
+        UsageBucket["provider"],
+        string,
+        string,
+        string,
+      ];
       const category = bucket.categoryCostUsd;
       const fastCostUsd = roundUsd(bucket.fastCostUsd);
       const ultrafastCostUsd = roundUsd(bucket.ultrafastCostUsd);
       const speedPremiumUsd = roundUsd(bucket.speedPremiumUsd);
       const t3CostUsd = roundUsd(bucket.t3CostUsd);
       buckets.push({
-        day: day as UsageDay,
+        day,
         ...(hourStart === "" ? {} : { hourStart }),
-        provider: provider as UsageBucket["provider"],
+        provider,
         model,
+        ...(upstreamProvider === "" ? {} : { upstreamProvider }),
         ...(sourcePath === "" ? {} : { sourcePath }),
         totals: { ...bucket.totals },
         costUsd: bucket.costUsd,
@@ -747,6 +774,7 @@ export class UsageAggregator {
         a.day.localeCompare(b.day) ||
         (a.hourStart ?? "").localeCompare(b.hourStart ?? "") ||
         a.provider.localeCompare(b.provider) ||
+        (a.upstreamProvider ?? "").localeCompare(b.upstreamProvider ?? "") ||
         a.model.localeCompare(b.model),
     );
 
