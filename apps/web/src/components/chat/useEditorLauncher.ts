@@ -25,13 +25,14 @@ const resolveOpenInOptions = (
   platform: string,
   availableEditors: ReadonlyArray<EditorId>,
   resolve: MessageResolver,
+  shiftHeld: boolean,
 ): ReadonlyArray<OpenInOption> => {
   const availableEditorSet = new Set(availableEditors);
   return editorIconOptions(platform)
     .filter((option) => availableEditorSet.has(option.value))
     .map((option) => ({
       ...option,
-      label: editorLabelForPlatform(option.value, platform, resolve),
+      label: editorLabelForPlatform(option.value, platform, resolve, shiftHeld),
     }));
 };
 
@@ -87,8 +88,13 @@ export function useEditorLauncher(
   };
 
   const messages = useMessages();
-  const options = resolveOpenInOptions(navigator.platform, effectiveEditors, messages);
-  const primaryOption = options.find(({ value }) => value === preferredEditor) ?? null;
+  const resolveOptions = (shiftHeld = false) => {
+    const options = resolveOpenInOptions(navigator.platform, effectiveEditors, messages, shiftHeld);
+    return {
+      options,
+      primaryOption: options.find(({ value }) => value === preferredEditor) ?? null,
+    };
+  };
   return {
     remote,
     remoteHintSeen,
@@ -96,8 +102,8 @@ export function useEditorLauncher(
     canOpenEditor,
     preferredEditor,
     setPreferredEditor,
-    options,
-    primaryOption,
+    effectiveEditors,
+    resolveOptions,
     open,
   };
 }

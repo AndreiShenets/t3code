@@ -13,11 +13,12 @@ export function useDiffEditorAction(
 ) {
   const gt = useGT();
   const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
-  const { primaryOption, canOpenEditor, open } = useEditorLauncher(
+  const { resolveOptions, canOpenEditor, open } = useEditorLauncher(
     environmentId,
     serverConfig?.availableEditors ?? [],
     true,
   );
+  const { primaryOption } = resolveOptions();
 
   return (filePath: string) => {
     if (environmentId === null || workspaceRoot === undefined || primaryOption === null)
