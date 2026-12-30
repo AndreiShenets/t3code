@@ -118,6 +118,14 @@ interface WatchedEnvironment {
   readonly gate: ReturnType<typeof createThreadNotificationGate<ThreadId>>;
 }
 
+interface PendingEntry {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+  readonly visitedAtMs: number;
+  /** Absent when only the badge announces the thread. */
+  notification?: PendingNotification;
+}
+
 /**
  * Turns thread status transitions in every connected environment into sounds, in-app toasts,
  * and desktop notifications, and keeps the dock badge in step with the unread ones.
@@ -126,15 +134,7 @@ export function startThreadNotifications(
   registry: AtomRegistry.AtomRegistry,
   router: AnyRouter,
 ): () => void {
-  const pending = new Map<
-    string,
-    {
-      environmentId: EnvironmentId;
-      threadId: ThreadId;
-      notification: PendingNotification;
-      visitedAtMs: number;
-    }
-  >();
+  const pending = new Map<string, PendingEntry>();
   const badged = new Set<string>();
   const macDesktop = window.desktopBridge?.getClientPlatform() === "darwin";
   const watched = new Map<EnvironmentId, WatchedEnvironment>();
@@ -187,19 +187,19 @@ export function startThreadNotifications(
       threadId,
       visitedAtMs,
     }: Pick<DesktopThreadNotification, "tag" | "environmentId" | "threadId" | "visitedAtMs">,
-    notification: PendingNotification,
+    notification?: PendingNotification,
     restoring = false,
   ) => {
-    pending.get(tag)?.notification.close();
+    pending.get(tag)?.notification?.close();
     pending.set(tag, {
       environmentId,
       threadId,
-      notification,
       visitedAtMs: visitedAtMs ?? Number.NEGATIVE_INFINITY,
+      ...(notification ? { notification } : {}),
     });
     badged.add(tag);
     if (!restoring) setNotificationBadge(badged.size);
-    if (macDesktop) {
+    if (macDesktop && notification) {
       notification.addEventListener?.("close", () => forgetNotification(tag, notification));
     }
   };
@@ -208,15 +208,20 @@ export function startThreadNotifications(
     const entry = pending.get(tag);
     if (entry === undefined || !(visitedAtMs(thread) > entry.visitedAtMs)) return;
     // Refocusing the already-open thread also marks it visited.
-    if (macDesktop) {
+    if (macDesktop && entry.notification) {
       if (
         (document.hasFocus() && isOnScreen(environmentId, thread)) ||
         isThreadPopoutFocused(entry)
       )
         return;
     }
-    entry.notification.close();
-    forgetNotification(tag, entry.notification);
+    if (entry.notification) {
+      entry.notification.close();
+      forgetNotification(tag, entry.notification);
+    } else {
+      pending.delete(tag);
+      if (badged.delete(tag)) setNotificationBadge(badged.size);
+    }
   };
   // Toast ids by thread key, so hiding or opening a thread, or removing its environment, closes them.
   const openToasts = new Map<string, Array<ToastId>>();
@@ -237,7 +242,7 @@ export function startThreadNotifications(
     const count = badged.size;
     for (const [tag, entry] of pending) {
       if (!shouldClose(threadKey(entry))) continue;
-      entry.notification.close();
+      entry.notification?.close();
       pending.delete(tag);
       badged.delete(tag);
     }
@@ -250,8 +255,12 @@ export function startThreadNotifications(
       const tag = threadNotificationTag(environmentId, threadId);
       const entry = pending.get(tag);
       if (entry && !badged.has(tag)) {
-        entry.notification.close();
-        forgetNotification(tag, entry.notification);
+        if (entry.notification) {
+          entry.notification.close();
+          forgetNotification(tag, entry.notification);
+        } else {
+          pending.delete(tag);
+        }
       }
     }
   };
@@ -295,7 +304,7 @@ export function startThreadNotifications(
     setNotificationBadge(0);
   };
   const clearPending = () => {
-    for (const { notification } of pending.values()) notification.close();
+    for (const { notification } of pending.values()) notification?.close();
     pending.clear();
     clearBadge();
   };
@@ -350,7 +359,9 @@ export function startThreadNotifications(
     const current = pending.get(input.tag)?.notification;
     if (current?.nativeId !== input.id) return;
     presentBrowserNotification(input);
-    forgetNotification(input.tag, current);
+    // The badge outlives a notification that could not be shown.
+    const entry = pending.get(input.tag);
+    if (entry?.notification === current) delete entry.notification;
   };
   const nativeHandle = (nativeId: string) => ({
     nativeId,
@@ -364,7 +375,7 @@ export function startThreadNotifications(
       const hydrated = isClientSettingsHydrated();
       const disabled = hydrated && !hasDesktopNotifications(getClientSettings().notificationMode);
       for (const input of event.notifications) {
-        if (pending.has(input.tag)) continue;
+        if (pending.get(input.tag)?.notification) continue;
         const notification = nativeHandle(input.id);
         if (disabled) {
           notification.close();
@@ -384,7 +395,7 @@ export function startThreadNotifications(
     const { id, environmentId, threadId } = event.target;
     const tag = threadNotificationTag(environmentId, threadId);
     const entry = pending.get(tag);
-    if (entry?.notification.nativeId === id) forgetNotification(tag, entry.notification);
+    if (entry?.notification?.nativeId === id) forgetNotification(tag, entry.notification);
     openNotification(event.target, false);
   });
 
@@ -430,6 +441,18 @@ export function startThreadNotifications(
     const threadRef = { environmentId, threadId: thread.id };
     // A thread watched in its own focused window needs no toast or OS notification.
     if (isThreadPopoutFocused(threadRef)) return;
+    const background = document.visibilityState !== "visible" || !document.hasFocus();
+    const input = {
+      tag: threadNotificationTag(environmentId, thread.id),
+      environmentId,
+      threadId: thread.id,
+      sideChatParentId: thread.lineage.sideChat ? thread.lineage.parentThreadId : null,
+      title,
+      body: thread.title,
+      visitedAtMs: thread.lastVisitedAt ? visitedAtMs(thread) : null,
+      completion: kind === "completion",
+    };
+    if (background) trackNotification(input);
     const openThread = () =>
       void router.navigate({
         to: "/$environmentId/$threadId",
@@ -480,16 +503,6 @@ export function startThreadNotifications(
       (document.visibilityState === "visible" && document.hasFocus())
     )
       return;
-    const input = {
-      tag: threadNotificationTag(environmentId, thread.id),
-      environmentId,
-      threadId: thread.id,
-      sideChatParentId: thread.lineage.sideChat ? thread.lineage.parentThreadId : null,
-      title,
-      body: thread.title,
-      visitedAtMs: thread.lastVisitedAt ? visitedAtMs(thread) : null,
-      completion: kind === "completion",
-    };
     if (!nativeNotifications) return presentBrowserNotification(input);
     const native = { ...input, id: randomUUID(), body: input.body.slice(0, 1024) };
     trackNotification(native, nativeHandle(native.id));
@@ -503,7 +516,7 @@ export function startThreadNotifications(
 
   function reconcileNativeNotifications(environmentId: EnvironmentId, entry: WatchedEnvironment) {
     for (const [tag, item] of pending) {
-      if (!item.notification.nativeId || item.environmentId !== environmentId) continue;
+      if (!item.notification?.nativeId || item.environmentId !== environmentId) continue;
       const raw =
         entry.previous.get(item.threadId)?.raw ?? entry.restingSideChats.get(item.threadId);
       if (
@@ -698,7 +711,7 @@ export function startThreadNotifications(
     const { notificationMode, inAppNotificationsEnabled } = getClientSettings();
     const enabled = notificationMode !== "off" || inAppNotificationsEnabled;
     if (!enabled) closeToasts(() => true);
-    const environmentIds = enabled ? registry.get(environmentSummaries.environmentIdsAtom) : [];
+    const environmentIds = registry.get(environmentSummaries.environmentIdsAtom);
     const activeIds = new Set(environmentIds);
     for (const [environmentId, entry] of watched) {
       if (activeIds.has(environmentId)) continue;
@@ -730,19 +743,16 @@ export function startThreadNotifications(
     const nextMode = getClientSettings().notificationMode;
     if (nextMode === appliedMode) return;
     stopModeListeners();
-    if (appliedMode !== null || !hasDesktopNotifications(nextMode)) clearPending();
-    else setNotificationBadge(badged.size);
     appliedMode = nextMode;
     const stops: Array<() => void> = [];
-    if (hasDesktopNotifications(nextMode)) {
-      const unsubscribeBadgeClear = window.desktopBridge?.onNotificationBadgeClear(clearOnFocus);
-      window.addEventListener("focus", clearOnFocus);
-      stops.push(() => {
-        unsubscribeBadgeClear?.();
-        window.removeEventListener("focus", clearOnFocus);
-        clearPending();
-      });
+    if (!hasDesktopNotifications(nextMode)) {
+      for (const entry of pending.values()) {
+        const { notification } = entry;
+        delete entry.notification;
+        notification?.close();
+      }
     }
+    setNotificationBadge(badged.size);
     if (hasNotificationSound(nextMode)) {
       // Electron's default autoplay policy needs no gesture, unlike browsers.
       if (window.desktopBridge) unlockNotificationAudio();
@@ -758,6 +768,8 @@ export function startThreadNotifications(
     };
   };
 
+  const unsubscribeBadgeClear = window.desktopBridge?.onNotificationBadgeClear(clearOnFocus);
+  window.addEventListener("focus", clearOnFocus);
   const syncSidebarScope = () => {
     const { sidebarExcludedEnvironmentIds, sidebarProjectScopeKeys } = useUiStateStore.getState();
     excludedEnvironmentIds = new Set(sidebarExcludedEnvironmentIds);
@@ -839,6 +851,9 @@ export function startThreadNotifications(
     for (const entry of watched.values()) entry.unsubscribe();
     watched.clear();
     stopModeListeners();
+    unsubscribeBadgeClear?.();
+    window.removeEventListener("focus", clearOnFocus);
+    clearPending();
     closeToasts(() => true);
   };
 }
